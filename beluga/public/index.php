@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+/**
+ * BELUGA.COM front controller — public + admin entry.
+ */
+define('BELUGA_ROOT', dirname(__DIR__));
+require_once BELUGA_ROOT . '/app/Core/bootstrap.php';
+
+use Beluga\Core\{Request, Response, Security, RBAC, Auth};
+
+// ----- Tiny router -----
+$uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$route = '/' . ltrim((string)preg_replace('#^' . preg_quote(BASE_URL, '#') . '#', '', $uri), '/');
+if ($route === '') $route = '/';
+
+// Maintenance Mode guard: staff can browse freely, non-staff get 503
+$mState = Beluga\Core\Database::i()->one("SELECT enabled, message FROM maintenance_state WHERE id=1");
+if (!empty($mState['enabled']) && !Auth::isStaff() && !str_starts_with($route, '/login') && !str_starts_with($route, '/admin')) {
+  http_response_code(503);
+  $maintenanceMsg = $mState['message'] ?: 'เว็บไซต์กำลังอยู่ระหว่างการปรับปรุงระบบ กรุณากลับมาใหม่ในภายหลัง';
+  require BELUGA_ROOT . '/views/errors/maintenance.php';
+  exit;
+}
+
+try {
+  // Route map: [pattern, file, guard-permission?]
+  $routes = [
+    '/'                        => ['pages/home.php', null],
+    '/login'                   => ['auth/login.php', null],
+    '/logout'                  => ['auth/logout.php', null],
+    '/packages'                => ['packages/index.php', null],
+    '/packages/checkout'       => ['packages/checkout.php', 'user'],
+    '/packages/payment'        => ['packages/payment.php', 'user'],
+    '/packages/success'        => ['packages/success.php', 'user'],
+    '/categories/{code}'       => ['categories/show.php', null],
+    '/listing/{id}'            => ['listings/show.php', null],
+    '/search'                  => ['search/index.php', null],
+    '/booking/new'             => ['bookings/new.php', 'user'],
+    '/chat'                    => ['chat/index.php', 'user'],
+    '/dashboard'               => ['dashboard/index.php', 'user'],
+    '/dashboard/new-listing'   => ['dashboard/new-listing.php', 'user'],
+    '/dashboard/seller'        => ['dashboard/seller.php', 'user'],
+    // ---- Admin Control Center ----
+    '/admin'                   => ['admin/dashboard.php', 'staff'],
+    '/admin/settings'          => ['admin/settings.php', 'settings.view'],
+    '/admin/homepage'          => ['admin/homepage.php', 'homepage.view'],
+    '/admin/pages'             => ['admin/pages.php', 'pages.view'],
+    '/admin/navigation'        => ['admin/navigation.php', 'nav.view'],
+    '/admin/seo'               => ['admin/seo.php', 'seo.view'],
+    '/admin/users'             => ['admin/users.php', 'users.view'],
+    '/admin/staff'             => ['admin/staff.php', 'staff.view'],
+    '/admin/packages'          => ['admin/packages.php', 'packages.view'],
+    '/admin/payments'          => ['admin/payments.php', 'payments.view'],
+    '/admin/finance'           => ['admin/finance.php', 'payments.view'],
+    '/admin/listings'          => ['admin/listings.php', 'listings.view'],
+    '/admin/audit'             => ['admin/audit.php', 'audit.view'],
+    '/admin/system'            => ['admin/system.php', 'system.status'],
+    '/admin/cms'               => ['admin/cms.php', 'settings.view'],
+    '/admin/universal'         => ['admin/universal.php', 'settings.view'],
+    '/admin/ops'               => ['admin/ops.php', 'seo.view'],
+    '/admin/interactive'       => ['admin/interactive.php', 'admin.access'],
+  ];
+
+  foreach ($routes as $pattern => [$file, $guard]) {
+    $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?P<$1>[A-Za-z0-9_-]+)', $pattern) . '$#';
+    if (preg_match($regex, $route, $m)) {
+      // Guards
+      if ($guard === 'staff') {
+        RBAC::guardStaff();
+      } elseif ($guard === 'user') {
+        RBAC::guardUser();
+      } elseif (is_string($guard)) {
+        RBAC::guard($guard);
+      }
+      if ($guard === 'staff' || (is_string($guard) && $guard !== 'user')) {
+        Security::checkCsrf();
+      }
+      extract($m, EXTR_SKIP);
+      require BELUGA_ROOT . '/views/' . $file;
+      exit;
+    }
+  }
+
+  // No route matched → try Page CMS slug, then 404
+  $slug = trim($route, '/');
+  if ($slug !== '' && !str_starts_with($slug, 'api/')) {
+    $page = Beluga\Core\Database::i()->one(
+      "SELECT * FROM pages WHERE slug=? AND status='published' AND (publish_at IS NULL OR publish_at<=NOW())",
+      [$slug]);
+    if ($page) {
+      // enforce 301 redirects on changed slugs
+      $red = Beluga\Core\Database::i()->one("SELECT to_path FROM redirects WHERE from_path=?", ['/' . $slug]);
+      if ($red) { header('Location: ' . $red['to_path'], true, 301); exit; }
+      require BELUGA_ROOT . '/views/pages/page.php';
+      exit;
+    }
+  }
+
+  http_response_code(404);
+  require BELUGA_ROOT . '/views/errors/404.php';
+} catch (Throwable $e) {
+  error_log('Beluga error: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+  http_response_code(500);
+  require BELUGA_ROOT . '/views/errors/500.php';
+}

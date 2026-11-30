@@ -1,0 +1,73 @@
+/* =====================================================================
+   BELUGA DESIGN TOKENS — Apple/iOS-inspired Liquid Glass system
+   Single source of truth for color, type, spacing, radius, shadow,
+   blur, z-index, breakpoints, motion curves.
+   ===================================================================== */
+:root {
+  /* -- Color: light surfaces with deep ink -- */
+  --c-bg: #f2f4f8;
+  --c-bg-alt: #e8ecf3;
+  --c-surface: rgba(255, 255, 255, .62);          /* liquid glass panel */
+  --c-surface-solid: #ffffff;
+  --c-surface-strong: rgba(255, 255, 255, .85);
+  --c-ink: #10141c;
+  --c-ink-2: #3c4353;
+  --c-ink-3: #6b7385;
+  --c-line: rgba(16, 20, 28, .08);
+
+  --c-primary: #0a63e8;
+  --c-primary-ink: #ffffff;
+  --c-seller: #f97316;
+  --c-seller-ink: #ffffff;
+  --c-success: #16a34a;
+  --c-warning: #d97706;
+  --c-danger: #dc2626;
+
+  /* -- Typography: Thai + English, tabular numerals for figures -- */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", "Noto Sans Thai", "Sarabun", system-ui, sans-serif;
+  --fs-2xs: .6875rem; --fs-xs: .75rem; --fs-sm: .8125rem;
+  --fs-base: .9375rem; --fs-md: 1rem; --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem; --fs-2xl: 1.75rem; --fs-3xl: 2.25rem; --fs-hero: 3.25rem;
+  --tnum: font-variant-numeric: tabular-nums;
+
+  /* -- Spacing scale (4pt base) -- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+
+  /* -- Radius: soft Apple-like -- */
+  --r-sm: 10px; --r-md: 16px; --r-lg: 22px; --r-xl: 30px; --r-full: 999px;
+
+  /* -- Shadows: soft, floating -- */
+  --sh-1: 0 1px 2px rgba(16,20,28,.06), 0 2px 8px rgba(16,20,28,.05);
+  --sh-2: 0 4px 12px rgba(16,20,28,.08), 0 12px 32px rgba(16,20,28,.08);
+  --sh-3: 0 12px 40px rgba(16,20,28,.14), 0 32px 80px rgba(16,20,28,.10);
+
+  /* -- Liquid Glass blur -- */
+  --blur-sm: saturate(1.4) blur(10px);
+  --blur-md: saturate(1.6) blur(22px);
+  --blur-lg: saturate(1.8) blur(40px);
+
+  /* -- Z-index layers -- */
+  --z-nav: 100; --z-drawer: 300; --z-popup: 500; --z-toast: 700; --z-modal-top: 900;
+
+  /* -- Breakpoints (reference) -- */
+  --bp-mobile: 640px; --bp-tablet: 900px; --bp-desktop: 1200px;
+
+  /* -- Motion: spring-ish curves -- */
+  --ease-spring: cubic-bezier(.34, 1.3, .5, 1);
+  --ease-out: cubic-bezier(.22, .8, .3, 1);
+  --dur-fast: 140ms; --dur-base: 240ms; --dur-slow: 420ms;
+}
+
+/* Enforce Light-Only Scheme (Disabled Dark Mode) */
+:root {
+  color-scheme: light only;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

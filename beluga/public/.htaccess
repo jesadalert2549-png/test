@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# If requesting /api/... pass through to api/index.php
+RewriteCond %{REQUEST_URI} /api/
+RewriteRule ^api/(.*)$ api/index.php [QSA,L]
+
+# Serve existing files directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Everything else → front controller
+RewriteRule ^ index.php [L]

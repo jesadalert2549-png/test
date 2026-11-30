@@ -1,0 +1,151 @@
+# BELUGA.COM — Universal Marketplace Empire & Admin Control Center
+
+ระบบแพลตฟอร์มตลาดแบบครบวงจร (Universal Marketplace Empire) ที่สร้างขึ้นใหม่ทั้งหมดด้วยสถาปัตยกรรม Clean Modular Architecture บน PHP, MariaDB/MySQL, Vanilla JS และ CSS Design System (Apple / iOS 27 Liquid Glass & Fluid Physics)
+
+Founder และทีมงานสามารถควบคุมทุกส่วนของเว็บไซต์ผ่าน **Admin Control Center** เพียงแห่งเดียว โดยไม่ต้องแก้ไขซอร์สโค้ดในงานประจำวัน
+
+---
+
+## 1. จุดเด่นและสถาปัตยกรรมสำคัญ (Key Architectural Highlights)
+
+1. **Modular Architecture & Anti-Mock Rule:**
+   - ฐานข้อมูล Relational Schema 33 ตาราง พร้อม Indexing, Foreign Keys และ Transactions
+   - ข้อมูลทุกส่วนเชื่อมต่อ Database จริงทั้งหมด (ไม่มี Mock Data)
+   - หน้าตาและ Action ทุกปุ่มผูกกับ Backend พร้อม Server-side Verification
+
+2. **Apple / iOS 27 + Liquid Glass Design System:**
+   - Design Tokens (`tokens.css`) ควบคุม Color, Typography (รองรับภาษาไทย + อังกฤษ + tabular-nums), Spacing, Border Radius, Shadows, Blur และ Spring Motion Curves
+   - พื้นผิวโปร่งแสง Layered Liquid Glass panels พร้อม Backdrop Blur สบายตา
+   - Fluid Physics & Matched Geometry Transitions (View Transitions API พร้อม JS Fallback)
+
+3. **Universal Drawer & Smart Popup Framework:**
+   - Collapsible Sidebar Desktop (ย่อเหลือเฉพาะ Icon พร้อม Tooltip) และ Slide-in Mobile Drawer (สไลด์เปิด-ปิด, รองรับ Swipe Gesture, ESC, Backdrop)
+   - กรองเมนูตามสิทธิ์ RBAC ของผู้ใช้งานโดยอัตโนมัติ
+   - Smart Popups ครบวงจร (Add/Edit User, Package, Category, Approve/Reject Payment พร้อมบังคับระบุเหตุผล, Delete/Suspend แสดงผลกระทบก่อนยืนยัน)
+   - Loading State ป้องกันการกดซ้ำ, Validation ใต้ช่องกรอก, Focus Management และ Toast Notifications หลัง Backend ยืนยันผล
+
+4. **Multi-Category Marketplace Engine:**
+   - หมวดหลักเปิดพร้อมใช้งานจริง: Estates (อสังหาฯ), Motors (ยานยนต์), Tech (มือถือ & ไอที), Everything (สรรพสิ่ง) พร้อมตารางเปรียบเทียบสเปกและราคา
+   - หมวดหมู่อนาคตเตรียมโครงสร้างไว้ล่วงหน้า (Fashion, Home & Living, Services, Auction) ปิดไว้จนกว่าจะพร้อม
+   - ระบบค้นหา Full-Text Search, ลงประกาศตามโควตาแพ็กเกจ, นัดชม (Booking), แชทเจรจา และระบบ Escrow กลางถือเงิน
+
+5. **Payment Approval Center & Financial Security:**
+   - รองรับทุกสถานะ: `pending`, `pending_verification`, `processing`, `paid`, `rejected`, `failed`, `expired`, `refunded`
+   - ป้องกันการอนุมัติซ้ำด้วย **Database Transaction + Idempotency Key**
+   - ตรวจสอบยอดเงินและเลขอ้างอิงจากธนาคารฝั่ง Server ทุกครั้ง
+
+6. **RBAC 8 บทบาท, One-Time Staff Invites & Immutable Audit Logs:**
+   - สิทธิ์ 8 บทบาทระบบ: Founder / Super Admin, Administrator, Finance Officer, Payment Administrator, Content Moderator, Customer Support, Marketing Manager, Developer
+   - ระบบเชิญพนักงาน One-Time Hashed Invitation Code (`BLG-...`)
+   - Immutable Audit Logs บันทึกแบบ Hash-Chain (`prev_hash` + `this_hash` HMAC-SHA256) ตรวจสอบความสมบูรณ์ได้แบบ Tamper-Evident
+
+7. **Universal CMS & Website Builder:**
+   - Homepage Visual Builder เพิ่ม/ลบ/ซ่อน/สลับลำดับ Section และตั้งค่า Hero/Categories/Banners
+   - Page CMS พร้อมระบบ Draft / Published / Scheduled และ Snapshot Rollback
+   - SEO Manager และระบบสร้าง 301 Redirect อัตโนมัติเมื่อมีการเปลี่ยน Slug
+
+---
+
+## 2. โครงสร้างโฟลเดอร์ (Directory Structure)
+
+```
+c:\xampp\htdocs\test\beluga\
+├── app/
+│   ├── Api/                     # Server-guarded REST-like JSON API Endpoints
+│   │   ├── auth/                # Login, Logout, Invite Redeem
+│   │   ├── bookings/            # Create, Update Status
+│   │   ├── chat/                # Send, Fetch Messages
+│   │   ├── escrow/              # Open, Release, Refund
+│   │   ├── homepage/            # Builder Save & Get
+│   │   ├── listings/            # Save, Moderate (Approve/Reject)
+│   │   ├── nav/                 # Navigation Save
+│   │   ├── notifications/       # List, Mark Read
+│   │   ├── packages/            # Save, Archive
+│   │   ├── payments/            # Create, Approve, Reject, Refund
+│   │   ├── pages/               # Save, Delete, Rollback
+│   │   ├── seo/                 # SEO & Redirects Save
+│   │   ├── settings/            # System & Site Settings Save/Get
+│   │   ├── staff/               # One-time Invite Creation
+│   │   ├── system/              # Backup Test & Probes
+│   │   └── users/               # Index, Save, Suspend
+│   └── Core/                    # Clean Core Foundation
+│       ├── Audit.php            # Immutable Hash-chain Logger
+│       ├── Auth.php             # Hardened Session & Guard
+│       ├── Database.php         # PDO Singleton & Transactions
+│       ├── RBAC.php             # Role-based Server Authorization
+│       ├── Request.php          # Input & Body Sanitizer
+│       ├── Response.php         # Strict JSON & Redirect Responses
+│       ├── Security.php         # CSRF, Pepper Password Hashing, XSS escape, Rate Limiter
+│       └── bootstrap.php        # App Bootstrapper
+├── bin/
+│   └── seed.php                 # CLI Seeder (Founder & Default Packages)
+├── config/
+│   └── config.php               # Environment Configuration & Pepper Keys
+├── database/
+│   └── schema.sql               # Complete MySQL Schema & Initial Seed
+├── public/
+│   ├── assets/
+│   │   ├── css/
+│   │   │   ├── tokens.css       # Apple / iOS Design Tokens
+│   │   │   └── beluga.css       # Liquid Glass, Drawer, Popups, Form Styling
+│   │   └── js/
+│   │       └── beluga.js        # Shared Modules (API, Popup, Drawer, Toast, Form)
+│   ├── api/index.php            # API Front Controller & Router
+│   ├── .htaccess                # Apache URL Rewriting
+│   └── index.php                # Public / Admin Web Front Controller & Router
+├── tests/
+│   ├── verify_all.php           # Automated 11-step E2E Test Suite
+│   ├── verify_design.php        # Design Tokens & Responsive CSS Checks
+│   └── verify_routes.php        # HTTP Route & Template Render Tests
+└── views/
+    ├── admin/                   # Admin Control Center Views
+    │   ├── audit.php
+    │   ├── dashboard.php
+    │   ├── homepage.php
+    │   ├── listings.php
+    │   ├── navigation.php
+    │   ├── packages.php
+    │   ├── pages.php
+    │   ├── payments.php
+    │   ├── seo.php
+    │   ├── settings.php
+    │   ├── staff.php
+    │   └── system.php
+    ├── auth/                    # Unified Entry Point (Login & Invite Redeem)
+    ├── bookings/                # Booking Views
+    ├── categories/              # Category Browsing & Specs Comparison
+    ├── chat/                    # Real-time Chat & Escrow View
+    ├── dashboard/               # Buyer/Seller Dashboards & New Listing Form
+    ├── errors/                  # 403, 404, 500, Maintenance View
+    ├── layouts/                 # Shared Head, Footer, Admin Shell Drawer
+    ├── listings/                # Detail View & Booking Triggers
+    ├── packages/                # Public Live-synced Packages Picker
+    ├── pages/                   # Public Homepage & CMS Page View
+    └── search/                  # Full-Text Search View
+```
+
+---
+
+## 3. ข้อมูลบัญชีผู้ดูแลระบบเริ่มต้น (Default Founder Account)
+
+- **URL เข้าสู่ระบบ (Unified Entry):** `http://localhost/test/beluga/public/login`
+- **Email:** `founder@beluga.com`
+- **Password:** `Founder@2026`
+- **บทบาท:** Founder / Super Admin (สิทธิ์ครอบคลุมครบทั้ง 32 Permissions)
+
+---
+
+## 4. วิธีการรันชุดทดสอบ (Automated Verification)
+
+เปิด PowerShell หรือ Terminal แล้วสั่งรัน:
+
+```powershell
+# รันชุดทดสอบ E2E ทั้งหมด (11 ขั้นตอน: DB, RBAC, Pepper, RateLimit, Auth, Audit Hash Chain, Payment Idempotency, Staff Invites, Categories, CMS 301, Escrow)
+c:\xampp\php\php.exe c:\xampp\htdocs\test\beluga\tests\verify_all.php
+
+# รันชุดทดสอบความถูกต้องของหน้าเว็บและ Route
+c:\xampp\php\php.exe c:\xampp\htdocs\test\beluga\tests\verify_routes.php
+
+# รันชุดทดสอบ Design Tokens และ Responsive Drawer
+c:\xampp\php\php.exe c:\xampp\htdocs\test\beluga\tests\verify_design.php
+```

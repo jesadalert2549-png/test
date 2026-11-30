@@ -1,0 +1,37 @@
+[30-Nov-2026 14:46:38 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[21S01]: Insert value list does not match column list: 1136 Column count doesn't match value count at row 1 in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('INSERT INTO use...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(48): Beluga\Core\Database->q('INSERT INTO use...', Array)
+#2 C:\xampp\htdocs\test\beluga\bin\seed.php(26): Beluga\Core\Database->insert('INSERT INTO use...', Array)
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[30-Nov-2026 14:46:53 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[21S01]: Insert value list does not match column list: 1136 Column count doesn't match value count at row 1 in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('INSERT INTO use...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(48): Beluga\Core\Database->q('INSERT INTO use...', Array)
+#2 C:\xampp\htdocs\test\beluga\bin\seed.php(26): Beluga\Core\Database->insert('INSERT INTO use...', Array)
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[30-Nov-2026 14:58:32 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[21S01]: Insert value list does not match column list: 1136 Column count doesn't match value count at row 1 in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('INSERT INTO use...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(48): Beluga\Core\Database->q('INSERT INTO use...', Array)
+#2 C:\xampp\htdocs\test\beluga\bin\seed.php(26): Beluga\Core\Database->insert('INSERT INTO use...', Array)
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[30-Nov-2026 14:59:07 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[21S01]: Insert value list does not match column list: 1136 Column count doesn't match value count at row 1 in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('INSERT INTO use...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(48): Beluga\Core\Database->q('INSERT INTO use...', Array)
+#2 C:\xampp\htdocs\test\beluga\bin\seed.php(26): Beluga\Core\Database->insert('INSERT INTO use...', Array)
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[30-Nov-2026 15:05:12 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:05:33 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:06:00 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:11:22 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:28:22 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:20) in C:\xampp\htdocs\test\beluga\views\auth\login.php on line 6
+[30-Nov-2026 15:28:50 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\app\Core\RBAC.php on line 58
+[30-Nov-2026 15:29:55 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\app\Core\RBAC.php on line 58
+[30-Nov-2026 15:30:00 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\app\Core\RBAC.php on line 58
+[30-Nov-2026 15:30:34 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
