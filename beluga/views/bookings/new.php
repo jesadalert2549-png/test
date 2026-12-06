@@ -17,20 +17,9 @@ $listing = $listingId ? $db->one(
 $title = 'นัดชมโครงการ & ทดลองขับ — Beluga.com';
 include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
-<header class="topbar">
-  <div class="brand" style="font-size:var(--fs-xl);font-weight:800;">
-    <a href="<?= BASE_URL ?>/" style="color:inherit;text-decoration:none;">Beluga<span>.com</span></a>
-  </div>
-  <div class="row spread" style="flex:1">
-    <div></div>
-    <div class="row" style="gap:var(--sp-2)">
-      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/dashboard">แดชบอร์ด</a>
-      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/">← หน้าแรก</a>
-    </div>
-  </div>
-</header>
+<?php include BELUGA_ROOT . '/views/layouts/marketplace-nav.php'; ?>
 
-<main style="max-width:760px;margin:0 auto;padding:var(--sp-6) var(--sp-4)">
+<main class="marketplace-main" style="max-width:760px;margin:0 auto;padding:var(--sp-6) var(--sp-4)">
   <div class="glass panel squircle mb-4" style="padding:var(--sp-6);">
     <div style="font-size:2.5rem;margin-bottom:var(--sp-2);">📅</div>
     <h1 style="font-size:var(--fs-2xl);font-weight:800;margin-bottom:var(--sp-1);">

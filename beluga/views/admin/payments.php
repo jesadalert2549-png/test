@@ -29,7 +29,7 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
 
 <div class="glass panel mt-4" style="overflow-x:auto">
   <table class="table">
-    <tr><th>เลขรายการ</th><th>ผู้ชำระ</th><th>แพ็กเกจ</th><th>ยอด</th><th>อ้างอิง</th><th>สถานะ</th><th></th></tr>
+    <tr><th>เลขรายการ</th><th>ผู้ชำระ</th><th>แพ็กเกจ</th><th>ยอด</th><th>อ้างอิง</th><th>หลักฐาน</th><th>สถานะ</th><th></th></tr>
     <?php foreach ($payments as $p): ?>
       <tr>
         <td class="num"><strong><?= Security::e($p['payment_no']) ?></strong></td>
@@ -37,6 +37,13 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
         <td><?= Security::e($p['package_name'] ?? '—') ?></td>
         <td class="price"><strong>฿<?= number_format((float)$p['amount'], 2) ?></strong></td>
         <td class="num"><?= Security::e($p['reference_no'] ?: '—') ?></td>
+        <td>
+          <?php if (!empty($p['slip_path'])): ?>
+            <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/api/payments/proof?payment_id=<?= (int)$p['id'] ?>" target="_blank" rel="noopener noreferrer">ดูสลิป</a>
+          <?php else: ?>
+            <span class="muted">ไม่มีไฟล์</span>
+          <?php endif; ?>
+        </td>
         <td><span class="badge <?= in_array($p['status'], ['paid'], true) ? 'success' : (in_array($p['status'], ['rejected', 'failed'], true) ? 'danger' : 'warning') ?>"><?= Security::e($p['status']) ?></span></td>
         <td class="row" style="justify-content:flex-end">
           <?php if ($canApprove && in_array($p['status'], ['pending', 'pending_verification', 'processing'], true)): ?>
@@ -51,7 +58,7 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
         </td>
       </tr>
     <?php endforeach; if (!$payments): ?>
-      <tr><td colspan="7" class="muted">ไม่มีรายการในสถานะนี้</td></tr>
+      <tr><td colspan="8" class="muted">ไม่มีรายการในสถานะนี้</td></tr>
     <?php endif; ?>
   </table>
 </div>

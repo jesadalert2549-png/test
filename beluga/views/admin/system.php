@@ -42,8 +42,22 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
     <div><button class="btn btn-sm btn-primary mt-2" onclick="testBackup()">ทดสอบ Backup</button></div>
     <div id="backupResult" class="muted mt-2" style="font-size:var(--fs-xs)"></div>
   </div>
+  <div class="card" style="cursor:default">
+    <div class="muted">Autonomous Cron Worker</div>
+    <div><button class="btn btn-sm btn-primary mt-2" onclick="runCron()">รัน Cron Worker</button></div>
+    <div id="cronResult" class="muted mt-2" style="font-size:var(--fs-xs)"></div>
+  </div>
 </div>
 <script>
+async function runCron() {
+  const el = document.getElementById('cronResult');
+  el.textContent = 'กำลังทำงาน…';
+  try {
+    const r = await BelugaAPI.get('/system/cron-run');
+    el.textContent = '✓ สำเร็จ (' + r.execution_time_ms + ' ms) • แพ็กเกจ: ' + r.expired_packages + ' • ประกาศ: ' + r.expired_listings;
+    BelugaToast.success('รัน Cron Worker เรียบร้อยแล้ว');
+  } catch (e) { el.textContent = '✗ ' + e.message; BelugaToast.error(e.message); }
+}
 async function testBackup() {
   const el = document.getElementById('backupResult');
   el.textContent = 'กำลังทดสอบ…';

@@ -35,6 +35,7 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
       <th>หมวดหมู่</th>
       <th>ความพร้อมฝั่ง Backend</th>
       <th>การเปิดใช้งาน</th>
+      <th>จัดการ</th>
     </tr>
     <?php foreach ($categories as $c): ?>
       <tr>
@@ -51,6 +52,11 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
           <span class="badge <?= $c['is_enabled'] ? 'info' : '' ?>">
             <?= $c['is_enabled'] ? 'เปิดออนไลน์' : 'ปิดอยู่' ?>
           </span>
+        </td>
+        <td>
+          <a class="btn btn-xs btn-ghost" href="<?= BASE_URL ?>/admin/categories?category_id=<?= (int)$c['id'] ?>">
+            ⚙️ ตัวกรอง & สเปก
+          </a>
         </td>
       </tr>
     <?php endforeach; ?>

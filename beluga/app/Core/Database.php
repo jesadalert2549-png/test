@@ -49,6 +49,18 @@ final class Database {
     return (int)$this->pdo->lastInsertId();
   }
 
+  public function query(string $sql, array $params = []): \PDOStatement {
+    return $this->q($sql, $params);
+  }
+
+  public function lastInsertId(): int {
+    return (int)$this->pdo->lastInsertId();
+  }
+
+  public function lastId(): int {
+    return $this->lastInsertId();
+  }
+
   /** Run a set of operations atomically; roll back and rethrow on error. */
   public function transaction(callable $fn): mixed {
     $this->pdo->beginTransaction();

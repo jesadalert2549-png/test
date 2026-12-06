@@ -1,22 +1,46 @@
 <?php
-use Beluga\Core\{Database, Security, Auth};
+use Beluga\Core\{Database, Security, Auth, SearchParser};
 $db = Database::i();
 
 $q = trim((string)($_GET['q'] ?? ''));
-$catId = (int)($_GET['category'] ?? 0);
-$minP = $_GET['min_price'] ?? '';
-$maxP = $_GET['max_price'] ?? '';
+$parsedQuery = SearchParser::parse($q);
+$categoryParam = (string)($_GET['category'] ?? '');
+$catId = ctype_digit($categoryParam) ? (int)$categoryParam : 0;
+$forceAllCategories = $categoryParam === 'all';
+$rawMinPrice = $_GET['min_price'] ?? '';
+$rawMaxPrice = $_GET['max_price'] ?? '';
+$minP = $rawMinPrice !== '' ? $rawMinPrice : ($parsedQuery['min_price'] ?? '');
+$maxP = $rawMaxPrice !== '' ? $rawMaxPrice : ($parsedQuery['max_price'] ?? '');
 $sort = $_GET['sort'] ?? 'latest';
+
+if ($catId < 1 && !$forceAllCategories && $parsedQuery['category']) {
+  $catId = (int)($db->val('SELECT id FROM categories WHERE code=? AND is_enabled=1', [$parsedQuery['category']]) ?? 0);
+}
+$activeSearchCategory = $catId
+  ? $db->one('SELECT id, code, name_th FROM categories WHERE id=? AND is_enabled=1', [$catId])
+  : null;
+$selectedAttributes = $catId
+  ? $db->all('SELECT * FROM category_attributes WHERE category_id=? AND is_filterable=1 ORDER BY sort_order, id', [$catId])
+  : [];
+$dynamicValues = [];
+foreach ($selectedAttributes as $attribute) {
+  $key = (string)$attribute['attr_key'];
+  $value = $_GET['attr_' . $key] ?? null;
+  if ($value === null && $parsedQuery['year'] && $key === 'year') $value = $parsedQuery['year'];
+  if ($value === null && $parsedQuery['condition'] && $key === 'condition') $value = $parsedQuery['condition'];
+  if ($value === null && $parsedQuery['location'] && in_array($key, ['location', 'area'], true)) $value = $parsedQuery['location'];
+  $dynamicValues[$key] = $value;
+}
 
 $conds = ["l.status = 'active'"];
 $params = [];
 
-if ($q !== '') {
+if ($parsedQuery['search_text'] !== '') {
   // Support both full-text and fallback like
   $conds[] = "(MATCH(l.title, l.description) AGAINST(? IN NATURAL LANGUAGE MODE) OR l.title LIKE ? OR l.description LIKE ?)";
-  $params[] = $q;
-  $params[] = "%$q%";
-  $params[] = "%$q%";
+  $params[] = $parsedQuery['search_text'];
+  $params[] = '%' . $parsedQuery['search_text'] . '%';
+  $params[] = '%' . $parsedQuery['search_text'] . '%';
 }
 if ($catId > 0) {
   $conds[] = "l.category_id = ?";
@@ -30,20 +54,87 @@ if ($maxP !== '' && is_numeric($maxP)) {
   $conds[] = "l.price <= ?";
   $params[] = (float)$maxP;
 }
+$filterChips = [];
+if ($activeSearchCategory) {
+  $filterChips[] = 'หมวด: ' . $activeSearchCategory['name_th'];
+}
+if ($minP !== '' && is_numeric($minP)) $filterChips[] = 'ราคาตั้งแต่ ' . number_format((float)$minP) . ' ฿';
+if ($maxP !== '' && is_numeric($maxP)) $filterChips[] = 'ราคา ≤ ' . number_format((float)$maxP) . ' ฿';
+if ($parsedQuery['condition']) $filterChips[] = 'สภาพ: ' . $parsedQuery['condition'];
+if ($parsedQuery['year']) $filterChips[] = 'ปี ' . $parsedQuery['year'];
+if ($parsedQuery['location']) $filterChips[] = 'ทำเล: ' . $parsedQuery['location'];
+
+foreach ($selectedAttributes as $attribute) {
+  $key = (string)$attribute['attr_key'];
+  $path = '$.' . $key;
+  $value = $dynamicValues[$key] ?? null;
+  if (in_array($attribute['attr_type'], ['number', 'range'], true)) {
+    foreach (['min' => '>=', 'max' => '<='] as $bound => $operator) {
+      $boundValue = $_GET['attr_' . $key . '_' . $bound] ?? '';
+      if ($boundValue !== '' && is_numeric($boundValue)) {
+        $conds[] = "CAST(JSON_UNQUOTE(JSON_EXTRACT(l.attrs_json, ?)) AS DECIMAL(20,4)) {$operator} ?";
+        $params[] = $path;
+        $params[] = (float)$boundValue;
+      }
+    }
+    if ($value !== null && $value !== '' && is_numeric($value)) {
+      $conds[] = "CAST(JSON_UNQUOTE(JSON_EXTRACT(l.attrs_json, ?)) AS DECIMAL(20,4)) = ?";
+      $params[] = $path;
+      $params[] = (float)$value;
+    }
+  } elseif ($attribute['attr_type'] === 'multiselect' && is_array($value)) {
+    $options = json_decode((string)$attribute['options_json'], true) ?: [];
+    foreach (array_intersect(array_map('strval', $value), $options) as $selected) {
+      $conds[] = 'JSON_CONTAINS(JSON_EXTRACT(l.attrs_json, ?), JSON_QUOTE(?))';
+      $params[] = $path;
+      $params[] = $selected;
+    }
+  } elseif (is_scalar($value) && (string)$value !== '') {
+    $value = trim((string)$value);
+    if (in_array($attribute['attr_type'], ['select', 'boolean'], true)) {
+      $options = $attribute['attr_type'] === 'boolean' ? ['0', '1'] : (json_decode((string)$attribute['options_json'], true) ?: []);
+      if (in_array($value, $options, true)) {
+        $conds[] = 'JSON_UNQUOTE(JSON_EXTRACT(l.attrs_json, ?)) = ?';
+        $params[] = $path;
+        $params[] = $value;
+      }
+    } else {
+      $conds[] = 'JSON_UNQUOTE(JSON_EXTRACT(l.attrs_json, ?)) LIKE ?';
+      $params[] = $path;
+      $params[] = '%' . $value . '%';
+    }
+  }
+}
 
 $orderBy = "l.published_at DESC";
-if ($sort === 'price_asc') $orderBy = "l.price ASC";
-if ($sort === 'price_desc') $orderBy = "l.price DESC";
+if ($sort === 'latest') $orderBy = "l.boosted_at DESC, l.published_at DESC";
+if ($sort === 'price_asc') $orderBy = "l.price ASC, l.boosted_at DESC, l.published_at DESC";
+if ($sort === 'price_desc') $orderBy = "l.price DESC, l.boosted_at DESC, l.published_at DESC";
 
 $results = $db->all(
-  "SELECT l.id, l.title, l.price, l.province, l.attrs_json, c.id AS cat_id, c.code AS cat_code, c.name_th AS category, u.first_name
+  "SELECT l.id, l.title, l.price, l.province, l.attrs_json, l.boosted_at, l.published_at, l.owner_name,
+          c.id AS cat_id, c.code AS cat_code, c.name_th AS category,
+          u.first_name, u.last_name, u.avatar_path,
+          v.user_id AS verified_seller_id,
+          li.image_url, li.thumb_url, li.file_path
    FROM listings l
    JOIN categories c ON c.id = l.category_id
    JOIN users u ON u.id = l.user_id
+   LEFT JOIN listing_images li ON li.listing_id = l.id AND li.is_cover = 1
+   LEFT JOIN (SELECT user_id, MAX(reviewed_at) AS reviewed_at FROM user_verifications
+              WHERE status='approved' GROUP BY user_id) v ON v.user_id=l.user_id
    WHERE " . implode(' AND ', $conds) . "
    ORDER BY $orderBy LIMIT 80",
   $params
 );
+
+$userFavIds = [];
+if (Auth::check()) {
+  $userFavIds = array_column(
+    $db->all("SELECT listing_id FROM listing_favorites WHERE user_id = ?", [Auth::id()]),
+    'listing_id'
+  );
+}
 
 if ($q !== '') {
   $db->q("INSERT INTO search_queries (user_id, q, category_id, result_count) VALUES (?, ?, ?, ?)",
@@ -51,6 +142,10 @@ if ($q !== '') {
 }
 
 $cats = $db->all("SELECT * FROM categories WHERE is_enabled=1 ORDER BY sort_order");
+$comparableAttributes = [];
+foreach ($db->all('SELECT category_id, attr_key, attr_label FROM category_attributes WHERE is_comparable=1 ORDER BY sort_order') as $attribute) {
+  $comparableAttributes[(int)$attribute['category_id']][] = $attribute;
+}
 
 // Count per category tab
 $catCounts = [];
@@ -61,20 +156,9 @@ foreach ($cats as $c) {
 $title = ($q ? "ผลการค้นหา \"$q\"" : "ค้นหาข้ามทุกอาณาจักร") . " — Beluga.com";
 include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
-<header class="topbar">
-  <div class="brand" style="font-size:var(--fs-xl);font-weight:800;">
-    <a href="<?= BASE_URL ?>/" style="color:inherit;text-decoration:none;">Beluga<span>.com</span></a>
-  </div>
-  <div class="row spread" style="flex:1">
-    <div></div>
-    <div class="row" style="gap:var(--sp-2)">
-      <a class="btn btn-sm btn-seller" href="<?= BASE_URL ?>/dashboard/new-listing">+ ลงประกาศขาย</a>
-      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/">← หน้าแรก</a>
-    </div>
-  </div>
-</header>
+<?php include BELUGA_ROOT . '/views/layouts/marketplace-nav.php'; ?>
 
-<main style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)">
+<main class="marketplace-main" style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)">
   <!-- Big Search Bar with Tabs -->
   <div class="glass panel squircle mb-6" style="padding:var(--sp-6);">
     <h1 style="font-size:var(--fs-2xl);font-weight:800;margin-bottom:var(--sp-4);text-align:center;">
@@ -89,8 +173,8 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 
       <!-- Category Filter Tabs -->
       <div class="row mb-3" style="gap:6px;flex-wrap:wrap;">
-        <a href="<?= BASE_URL ?>/search?q=<?= urlencode($q) ?>&category=0" class="btn btn-sm <?= $catId === 0 ? 'btn-primary' : 'btn-ghost' ?>">
-          ทั้งหมด (<?= count($results) ?>)
+        <a href="<?= BASE_URL ?>/search?q=<?= urlencode($q) ?>&category=all" class="btn btn-sm <?= $catId === 0 ? 'btn-primary' : 'btn-ghost' ?>">
+          ทั้งหมด (<?= number_format((int)$db->val("SELECT COUNT(*) FROM listings WHERE status='active'")) ?>)
         </a>
         <?php foreach ($cats as $c): ?>
           <a href="<?= BASE_URL ?>/search?q=<?= urlencode($q) ?>&category=<?= (int)$c['id'] ?>" class="btn btn-sm <?= $catId === (int)$c['id'] ? 'btn-primary' : 'btn-ghost' ?>">
@@ -98,6 +182,13 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           </a>
         <?php endforeach; ?>
       </div>
+      <?php if ($filterChips): ?>
+        <div class="row mb-3" style="gap:6px;flex-wrap:wrap;" aria-label="ระบบเข้าใจการค้นหา">
+          <?php foreach ($filterChips as $chip): ?><span class="badge info"><?= Security::e($chip) ?></span><?php endforeach; ?>
+          <?php if ($parsedQuery['search_text'] !== ''): ?><span class="badge"><?= Security::e('คำค้น: ' . $parsedQuery['search_text']) ?></span><?php endif; ?>
+          <a class="btn btn-xs btn-ghost" href="<?= BASE_URL ?>/search">ล้างเงื่อนไข</a>
+        </div>
+      <?php endif; ?>
 
       <!-- Secondary Filters: Price Range & Sort Order -->
       <div class="row spread" style="flex-wrap:wrap;gap:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--c-line);">
@@ -108,6 +199,36 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           <input type="number" name="max_price" value="<?= Security::e((string)$maxP) ?>" placeholder="สูงสุด" class="input num" style="width:110px;padding:4px 8px;font-size:var(--fs-xs);">
           <button type="submit" class="btn btn-sm btn-ghost">กรอง</button>
         </div>
+        <?php foreach ($selectedAttributes as $attribute): ?>
+          <?php
+            $key = (string)$attribute['attr_key'];
+            $filterValue = $dynamicValues[$key] ?? '';
+            $options = json_decode((string)$attribute['options_json'], true) ?: [];
+          ?>
+          <div class="field">
+            <label><?= Security::e($attribute['attr_label']) ?></label>
+            <?php if (in_array($attribute['attr_type'], ['number', 'range'], true)): ?>
+              <div class="row" style="gap:6px;">
+                <input type="number" step="any" name="attr_<?= Security::e($key) ?>_min" value="<?= Security::e((string)($_GET['attr_' . $key . '_min'] ?? '')) ?>" placeholder="ต่ำสุด" class="input num" style="width:110px;">
+                <input type="number" step="any" name="attr_<?= Security::e($key) ?>_max" value="<?= Security::e((string)($_GET['attr_' . $key . '_max'] ?? '')) ?>" placeholder="สูงสุด" class="input num" style="width:110px;">
+              </div>
+            <?php elseif (in_array($attribute['attr_type'], ['select', 'boolean'], true)): ?>
+              <select name="attr_<?= Security::e($key) ?>" class="input">
+                <option value="">ทั้งหมด</option>
+                <?php foreach (($attribute['attr_type'] === 'boolean' ? ['1' => 'ใช่', '0' => 'ไม่ใช่'] : $options) as $optionValue => $optionLabel): ?>
+                  <?php if (is_int($optionValue)) $optionValue = $optionLabel; ?>
+                  <option value="<?= Security::e((string)$optionValue) ?>" <?= (string)$filterValue === (string)$optionValue ? 'selected' : '' ?>><?= Security::e((string)$optionLabel) ?></option>
+                <?php endforeach; ?>
+              </select>
+            <?php elseif ($attribute['attr_type'] === 'multiselect'): ?>
+              <select name="attr_<?= Security::e($key) ?>[]" class="input" multiple>
+                <?php foreach ($options as $option): ?><option value="<?= Security::e((string)$option) ?>" <?= is_array($filterValue) && in_array((string)$option, $filterValue, true) ? 'selected' : '' ?>><?= Security::e((string)$option) ?></option><?php endforeach; ?>
+              </select>
+            <?php else: ?>
+              <input type="text" name="attr_<?= Security::e($key) ?>" value="<?= Security::e(is_scalar($filterValue) ? (string)$filterValue : '') ?>" class="input">
+            <?php endif; ?>
+          </div>
+        <?php endforeach; ?>
 
         <div class="row" style="gap:6px;">
           <span class="muted" style="font-size:var(--fs-xs)">จัดเรียง:</span>
@@ -128,36 +249,16 @@ include BELUGA_ROOT . '/views/layouts/head.php';
     </div>
   </div>
 
-  <div class="card-grid">
+  <div class="kingdom-listing-grid">
     <?php foreach ($results as $r): 
-      $attrs = json_decode((string)$r['attrs_json'], true) ?: [];
-    ?>
-      <div class="card squircle glass" onclick="location='<?= BASE_URL ?>/listing/<?= (int)$r['id'] ?>'" style="display:flex;flex-direction:column;justify-content:space-between;padding:var(--sp-4);">
-        <div>
-          <div class="row spread mb-2">
-            <span class="badge info"><?= Security::e($r['category']) ?></span>
-            <span class="badge-verified">✓ ยืนยันตัวตน</span>
-          </div>
-          <h3 style="font-size:var(--fs-md);font-weight:700;margin-bottom:6px;line-height:1.4;">
-            <?= Security::e($r['title']) ?>
-          </h3>
-          <div class="row mb-2" style="gap:4px;flex-wrap:wrap;">
-            <?php if (!empty($attrs['brand'])): ?><span class="tag-pill"><?= Security::e($attrs['brand']) ?></span><?php endif; ?>
-            <?php if (!empty($attrs['year'])): ?><span class="tag-pill">ปี <?= Security::e($attrs['year']) ?></span><?php endif; ?>
-            <?php if (!empty($attrs['condition'])): ?><span class="tag-pill"><?= Security::e($attrs['condition']) ?></span><?php endif; ?>
-          </div>
-        </div>
-        <div style="border-top:1px solid var(--c-line);padding-top:var(--sp-3);">
-          <div class="price" style="font-size:var(--fs-xl);font-weight:800;color:var(--c-primary);margin-bottom:4px;">
-            ฿<?= number_format((float)$r['price'], 0) ?>
-          </div>
-          <div class="row spread" style="font-size:var(--fs-xs);">
-            <span class="muted">📍 <?= Security::e($r['province'] ?: 'กรุงเทพมหานคร') ?></span>
-            <span class="muted">โดย <?= Security::e($r['first_name']) ?></span>
-          </div>
-        </div>
-      </div>
-    <?php endforeach; if (!$results): ?>
+      $cardItem = $r;
+      $cardCategory = [
+        'name_th' => $r['category'],
+        'code' => $r['cat_code'],
+      ];
+      $cardFavorites = $userFavIds;
+      include BELUGA_ROOT . '/views/components/listing-card.php';
+    endforeach; if (!$results): ?>
       <div class="glass panel squircle" style="grid-column:1/-1;text-align:center;padding:var(--sp-8);">
         <div style="font-size:3rem;margin-bottom:var(--sp-3);">🔎</div>
         <h3 style="font-size:var(--fs-lg);font-weight:700;">ไม่พบรายการประกาศที่ตรงกับคำค้นหา</h3>

@@ -10,6 +10,12 @@ final class Auth {
 
   public static function bootSession(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
+    if (headers_sent()) {
+      if (session_status() !== PHP_SESSION_ACTIVE) {
+        @session_start();
+      }
+      return;
+    }
     session_name('BELUGA_SID');
     session_set_cookie_params([
       'lifetime' => 0,
@@ -52,7 +58,10 @@ final class Auth {
       return ['ok' => false, 'error' => 'บัญชีนี้ถูกระงับการใช้งาน'];
     }
 
-    session_regenerate_id(true);                       // anti session-fixation
+    self::bootSession();
+    if (session_status() === PHP_SESSION_ACTIVE) {
+      session_regenerate_id(true);                       // anti session-fixation
+    }
     $_SESSION['uid'] = (int)$user['id'];
     $_SESSION['role_id'] = $user['role_id'] ? (int)$user['role_id'] : null;
     $_SESSION['is_staff'] = (int)$user['is_staff'] === 1;
@@ -63,6 +72,27 @@ final class Auth {
     $db->q("UPDATE users SET last_login_at = NOW() WHERE id = ?", [$user['id']]);
     Audit::log('auth.login', 'user', (int)$user['id'], []);
     return ['ok' => true, 'user' => $user];
+  }
+
+  public static function loginAsUser(int $userId): ?array {
+    $db = Database::i();
+    $user = $db->one("SELECT * FROM users WHERE id = ?", [$userId]);
+    if (!$user || $user['status'] !== 'active') return null;
+
+    self::bootSession();
+    if (session_status() === PHP_SESSION_ACTIVE) {
+      session_regenerate_id(true);
+    }
+    $_SESSION['uid'] = (int)$user['id'];
+    $_SESSION['role_id'] = $user['role_id'] ? (int)$user['role_id'] : null;
+    $_SESSION['is_staff'] = (int)$user['is_staff'] === 1;
+    $_SESSION['login_at'] = time();
+    $_SESSION['last_activity'] = time();
+    unset($_SESSION['csrf']);
+
+    $db->q("UPDATE users SET last_login_at = NOW() WHERE id = ?", [$user['id']]);
+    Audit::log('auth.social_login', 'user', (int)$user['id'], []);
+    return $user;
   }
 
   public static function logout(): void {
@@ -88,4 +118,5 @@ final class Auth {
   public static function id(): ?int { return isset($_SESSION['uid']) ? (int)$_SESSION['uid'] : null; }
   public static function check(): bool { return self::id() !== null; }
   public static function isStaff(): bool { return self::check() && !empty($_SESSION['is_staff']); }
+  public static function role(): ?string { $u = self::user(); return $u['role_code'] ?? null; }
 }

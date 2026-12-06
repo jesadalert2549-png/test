@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-use Beluga\Core\{Request, Response, Database, Audit};
+use Beluga\Core\{Request, Response, Database, Audit, DealNotifier};
 
 if (!Beluga\Core\Auth::check()) Response::fail('กรุณาเข้าสู่ระบบ', 401);
 
@@ -19,9 +19,8 @@ if ((int)$b['seller_id'] !== Beluga\Core\Auth::id() && (int)$b['buyer_id'] !== B
 }
 
 $db->q("UPDATE bookings SET status=? WHERE id=?", [$status, $id]);
-$other = ((int)$b['buyer_id'] === Beluga\Core\Auth::id()) ? (int)$b['seller_id'] : (int)$b['buyer_id'];
-$db->q("INSERT INTO notifications (user_id, type, title, body) VALUES (?,?,?,?)",
-  [$other, 'booking_' . $status, 'สถานะการนัดชมเปลี่ยนเป็น: ' . $status, '']);
+$currentUserId = Beluga\Core\Auth::id();
+DealNotifier::bookingStatusChanged($b, $status, $currentUserId);
 
 Audit::log('booking.status', 'bookings', $id, ['status' => $status]);
 Response::ok();

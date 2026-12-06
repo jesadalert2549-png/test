@@ -15,7 +15,13 @@ final class Request {
   public static function isPost(): bool { return self::method() === 'POST'; }
 
   public static function input(string $key, mixed $default = null): mixed {
-    $v = $_POST[$key] ?? $_GET[$key] ?? $default;
+    static $json = null;
+    if ($json === null) {
+      $raw = file_get_contents('php://input');
+      $decoded = json_decode($raw ?: '[]', true);
+      $json = is_array($decoded) ? $decoded : [];
+    }
+    $v = $_POST[$key] ?? $json[$key] ?? $_GET[$key] ?? $default;
     if (is_string($v)) return trim($v);
     return $v;
   }
@@ -39,8 +45,12 @@ final class Request {
   }
 
   public static function jsonBody(): array {
-    $raw = file_get_contents('php://input');
-    $d = json_decode($raw ?: '[]', true);
-    return is_array($d) ? $d : [];
+    static $json = null;
+    if ($json === null) {
+      $raw = file_get_contents('php://input');
+      $decoded = json_decode($raw ?: '[]', true);
+      $json = is_array($decoded) ? $decoded : [];
+    }
+    return $json;
   }
 }

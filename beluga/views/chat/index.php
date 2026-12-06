@@ -3,7 +3,7 @@ use Beluga\Core\{Auth, Database, Security, RBAC};
 RBAC::guardUser();
 $db = Database::i();
 $uid = Auth::id();
-
+$embedded = (string)($_GET['embed'] ?? '') === '1';
 $listingId = (int)($_GET['listing'] ?? 0);
 $threadId = (int)($_GET['thread'] ?? 0);
 
@@ -33,11 +33,15 @@ if ($listingId && !$threadId && php_sapi_name() !== 'cli') {
 }
 
 $thread = $threadId ? $db->one(
-  "SELECT t.*, l.title, l.id AS lid, l.price AS listing_price,
+  "SELECT t.*, l.title, l.id AS lid, l.price AS listing_price, l.category_id,
+          c.code AS category_code, c.name_th AS category_name,
+          li.thumb_url, li.file_path,
           ub.first_name AS buyer_name, ub.last_name AS buyer_lname,
           us.first_name AS seller_name, us.last_name AS seller_lname
    FROM chat_threads t
    LEFT JOIN listings l ON l.id = t.listing_id
+   LEFT JOIN categories c ON c.id = l.category_id
+   LEFT JOIN listing_images li ON li.listing_id = l.id AND li.is_cover = 1
    JOIN users ub ON ub.id = t.buyer_id
    JOIN users us ON us.id = t.seller_id
    WHERE t.id = ?",
@@ -50,31 +54,42 @@ if ($thread && (int)$thread['buyer_id'] !== $uid && (int)$thread['seller_id'] !=
 }
 
 $threads = $db->all(
-  "SELECT t.*, l.title, ub.first_name AS buyer_name, us.first_name AS seller_name
+  "SELECT t.*, l.title, ub.first_name AS buyer_name, us.first_name AS seller_name,
+          li.thumb_url, li.file_path,
+          (SELECT COUNT(*) FROM chat_messages WHERE thread_id=t.id AND sender_id<>? AND is_read=0) AS unread_count
    FROM chat_threads t
    LEFT JOIN listings l ON l.id = t.listing_id
+   LEFT JOIN listing_images li ON li.listing_id = l.id AND li.is_cover = 1
    JOIN users ub ON ub.id = t.buyer_id
    JOIN users us ON us.id = t.seller_id
    WHERE t.buyer_id = ? OR t.seller_id = ?
    ORDER BY t.last_message_at DESC LIMIT 40",
-  [$uid, $uid]
+  [$uid, $uid, $uid]
 );
-
-$escrow = $thread ? $db->one("SELECT * FROM escrows WHERE thread_id = ? ORDER BY id DESC LIMIT 1", [$threadId]) : null;
 
 $isBuyer = $thread && ((int)$thread['buyer_id'] === $uid);
 $otherPartyName = $thread ? ($isBuyer ? $thread['seller_name'] : $thread['buyer_name']) : '';
 
-$title = 'แชทเจรจา & ชำระเงิน Escrow — Beluga.com';
+$listingCover = '';
+if ($thread && !empty($thread['lid'])) {
+  $listingCover = !empty($thread['thumb_url']) ? $thread['thumb_url'] : ($thread['file_path'] ?? '');
+  if ($listingCover !== '') $listingCover = BASE_URL . '/' . Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $listingCover), '/'));
+}
+
+$bodyClass = $embedded ? 'dashboard-embed' : '';
+$title = 'แชทเจรจาซื้อขาย — Beluga.com';
 include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
+<?php if (!$embedded): ?>
+  <?php include BELUGA_ROOT . '/views/layouts/marketplace-nav.php'; ?>
+<?php else: ?>
 <header class="topbar">
   <div class="brand" style="font-size:var(--fs-xl);font-weight:800;">
     <a href="<?= BASE_URL ?>/" style="color:inherit;text-decoration:none;">Beluga<span>.com</span></a>
   </div>
   <div class="row spread" style="flex:1">
     <div style="margin-left:var(--sp-4);" class="muted">
-      ห้องแชทเจรจาซื้อขาย &amp; ระบบพักเงินปลอดภัย Beluga Escrow
+      ห้องสนทนาซื้อขาย Beluga Messenger
     </div>
     <div class="row" style="gap:var(--sp-2)">
       <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/dashboard">แดชบอร์ด</a>
@@ -82,25 +97,44 @@ include BELUGA_ROOT . '/views/layouts/head.php';
     </div>
   </div>
 </header>
+<?php endif; ?>
 
-<main style="max-width:1280px;margin:0 auto;padding:var(--sp-5) var(--sp-4)">
-  <div class="row" style="align-items:stretch;gap:var(--sp-4);height:calc(100vh - 140px);">
+<main class="<?= !$embedded ? 'marketplace-main' : '' ?>" style="max-width:1280px;margin:0 auto;padding:var(--sp-5) var(--sp-4)">
+  <div class="row dashboard-chat-layout" style="align-items:stretch;gap:var(--sp-4);height:calc(100vh - 140px);">
     <!-- Left Thread List -->
-    <div class="glass panel squircle" style="width:340px;flex-shrink:0;padding:var(--sp-4);display:flex;flex-direction:column;">
-      <h3 style="font-size:var(--fs-md);font-weight:700;margin-bottom:var(--sp-3);">กล่องข้อความทั้งหมด</h3>
-      <div style="flex:1;overflow-y:auto;">
+    <div class="glass panel squircle dashboard-chat-thread-list" style="width:340px;flex-shrink:0;padding:var(--sp-4);display:flex;flex-direction:column;">
+      <div class="row spread mb-3">
+        <h3 style="font-size:var(--fs-md);font-weight:700;margin:0;">กล่องข้อความ</h3>
+        <span class="muted" style="font-size:11px;"><?= count($threads) ?> บทสนทนา</span>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding-right:2px;">
         <?php foreach ($threads as $t): 
           $activeClass = (int)$t['id'] === $threadId ? 'active' : '';
           $partner = (int)$t['buyer_id'] === $uid ? $t['seller_name'] : $t['buyer_name'];
+          $tImg = !empty($t['thumb_url']) ? $t['thumb_url'] : ($t['file_path'] ?? '');
+          if ($tImg !== '') $tImg = BASE_URL . '/' . Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $tImg), '/'));
+          $unread = (int)($t['unread_count'] ?? 0);
         ?>
-          <a class="nav-item <?= $activeClass ?> squircle mb-2" href="?thread=<?= (int)$t['id'] ?>" style="display:block;padding:10px 14px;border:1px solid var(--c-line);">
-            <strong style="display:block;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              <?= Security::e($t['title'] ?: 'สอบถามสินค้า') ?>
-            </strong>
-            <div class="row spread muted" style="font-size:var(--fs-2xs);margin-top:4px;">
-              <span>สนทนากับ: <?= Security::e($partner) ?></span>
-              <span><?= Security::e(substr((string)$t['last_message_at'], 5, 11)) ?></span>
+          <a class="nav-item <?= $activeClass ?> squircle mb-2" href="?<?= $embedded ? 'embed=1&amp;' : '' ?>thread=<?= (int)$t['id'] ?>" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--c-line);border-radius:14px;position:relative;text-decoration:none;color:inherit;">
+            <div style="width:42px;height:42px;border-radius:10px;overflow:hidden;background:#f0f2f5;flex-shrink:0;">
+              <?php if ($tImg): ?>
+                <img src="<?= $tImg ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
+              <?php else: ?>
+                <div style="width:100%;height:100%;display:grid;place-items:center;font-size:18px;">💬</div>
+              <?php endif; ?>
             </div>
+            <div style="flex:1;min-width:0;">
+              <strong style="display:block;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;">
+                <?= Security::e($t['title'] ?: 'สอบถามสินค้า') ?>
+              </strong>
+              <div class="muted" style="font-size:11px;margin-top:2px;display:flex;justify-content:space-between;">
+                <span><?= Security::e($partner) ?></span>
+                <span><?= Security::e(substr((string)$t['last_message_at'], 5, 11)) ?></span>
+              </div>
+            </div>
+            <?php if ($unread > 0): ?>
+              <span class="cart-count-badge" style="position:static;margin-left:auto;min-width:18px;height:18px;font-size:10px;"><?= $unread ?></span>
+            <?php endif; ?>
           </a>
         <?php endforeach; if (!$threads): ?>
           <p class="muted" style="text-align:center;padding:var(--sp-6);font-size:var(--fs-xs);">
@@ -110,65 +144,84 @@ include BELUGA_ROOT . '/views/layouts/head.php';
       </div>
     </div>
 
-    <!-- Center & Right: Active Chat & Escrow Controller -->
-    <div class="glass panel squircle" style="flex:1;display:flex;flex-direction:column;padding:var(--sp-4);overflow:hidden;">
+    <!-- Active conversation -->
+    <div class="glass panel squircle dashboard-chat-current" style="flex:1;display:flex;flex-direction:column;padding:0;overflow:hidden;background:rgba(255,255,255,0.95);box-shadow:var(--sh-2);">
       <?php if ($thread): ?>
-        <!-- Top Chat Header & Listing Summary -->
-        <div class="row spread mb-3 pb-3" style="border-bottom:1px solid var(--c-line);padding-bottom:12px;">
-          <div>
-            <div class="row" style="gap:8px;">
-              <strong style="font-size:var(--fs-md);"><?= Security::e($thread['title']) ?></strong>
-              <span class="badge info"><?= $isBuyer ? 'คุณเป็นผู้ซื้อ' : 'คุณเป็นผู้ขาย' ?></span>
-            </div>
-            <div class="muted" style="font-size:var(--fs-xs);">
-              กำลังสนทนากับ <strong><?= Security::e($otherPartyName) ?></strong> • ราคาอ้างอิง: ฿<?= number_format((float)$thread['listing_price'], 0) ?>
-            </div>
-          </div>
-
-          <!-- Escrow Status Badge -->
-          <div>
-            <?php if ($escrow): ?>
-              <?php if ($escrow['status'] === 'funds_held'): ?>
-                <span class="badge warning" style="padding:6px 12px;">🔒 Escrow พักเงินแล้ว ฿<?= number_format((float)$escrow['amount'], 0) ?></span>
-              <?php elseif ($escrow['status'] === 'released'): ?>
-                <span class="badge success" style="padding:6px 12px;">✓ เงินถูกปล่อยเรียบร้อย ฿<?= number_format((float)$escrow['amount'], 0) ?></span>
-              <?php elseif ($escrow['status'] === 'refunded'): ?>
-                <span class="badge danger" style="padding:6px 12px;">↩ คืนเงินสำเร็จ</span>
-              <?php endif; ?>
+        <!-- Apple-Style Chat Top Header with Listing Quick Checkout -->
+        <div class="apple-chat-header">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <?php if (!empty($thread['lid'])): ?>
+              <a href="<?= BASE_URL ?>/listing/<?= (int)$thread['lid'] ?>" class="apple-chat-item-card" title="คลิกดูหน้าประกาศสินค้า">
+                <?php if ($listingCover): ?>
+                  <img src="<?= $listingCover ?>" alt="" class="apple-chat-item-img">
+                <?php else: ?>
+                  <div class="apple-chat-item-img" style="display:grid;place-items:center;font-size:20px;">📦</div>
+                <?php endif; ?>
+                <div style="min-width:0;">
+                  <strong style="display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;">
+                    <?= Security::e($thread['title']) ?>
+                  </strong>
+                  <div style="font-size:14px;font-weight:800;color:var(--c-primary);margin-top:1px;">
+                    ฿<?= number_format((float)$thread['listing_price'], 0) ?>
+                  </div>
+                </div>
+              </a>
             <?php else: ?>
-              <span class="badge">ยังไม่มี Escrow ในบทสนทนานี้</span>
+              <div>
+                <strong style="font-size:var(--fs-md);"><?= Security::e($otherPartyName) ?></strong>
+                <div class="muted" style="font-size:11px;">การสอบถามทั่วไป</div>
+              </div>
+            <?php endif; ?>
+          </div>
+
+          <!-- Right Action: Buy Now from Chat (for Buyer) or View Status -->
+          <div class="row" style="gap:8px;align-items:center;">
+            <?php if ($isBuyer && !empty($thread['lid']) && ($thread['category_code'] ?? '') !== 'estates'): 
+              $chatListingPayload = [
+                'id' => (int)$thread['lid'],
+                'title' => $thread['title'],
+                'price' => (float)$thread['listing_price'],
+                'image' => $listingCover,
+                'category' => $thread['category_name'] ?? '',
+                'seller_name' => $thread['seller_name'] ?? ''
+              ];
+              $chatListingJson = json_encode($chatListingPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+            ?>
+              <button type="button" class="btn-apple-buy" onclick='BelugaCart.buyNow(<?= $chatListingJson ?>)' style="padding:8px 16px;font-size:13px;border-radius:10px;">
+                <span>⚡ สั่งซื้อจากในแชท (฿<?= number_format((float)$thread['listing_price'], 0) ?>)</span>
+              </button>
+            <?php elseif (!empty($thread['lid'])): ?>
+              <a href="<?= BASE_URL ?>/listing/<?= (int)$thread['lid'] ?>" class="btn btn-sm btn-ghost" style="border:1px solid var(--c-line);">
+                ดูหน้าประกาศ →
+              </a>
             <?php endif; ?>
           </div>
         </div>
 
-        <!-- Escrow Offer Box Banner -->
-        <div class="glass-soft panel mb-3" style="padding:10px 14px;background:rgba(10,99,232,0.05);display:flex;align-items:center;justify-content:space-between;border-radius:var(--r-md);">
-          <div style="font-size:var(--fs-xs);line-height:1.4;">
-            <strong>🛡️ Beluga Safe Escrow:</strong> ผู้ซื้อเปิด Escrow เพื่อโอนเงินเข้าพักในระบบกลาง เมื่อตรวจรับสินค้าเรียบร้อย จึงกดยืนยันปล่อยเงินให้ผู้ขาย
-          </div>
-          <div class="row" style="gap:6px;">
-            <?php if ($isBuyer && (!$escrow || $escrow['status'] === 'released' || $escrow['status'] === 'refunded')): ?>
-              <button class="btn btn-sm btn-primary" onclick="openOffer()">🔒 ยื่นข้อเสนอราคา &amp; พักเงิน Escrow</button>
-            <?php endif; ?>
-            <?php if ($escrow && $escrow['status'] === 'funds_held' && $isBuyer): ?>
-              <button class="btn btn-sm btn-primary" onclick="releaseEscrow(<?= (int)$escrow['id'] ?>)">✅ ตรวจรับของแล้ว ปล่อยเงิน</button>
-            <?php endif; ?>
-          </div>
+        <div style="padding:6px 16px;background:rgba(0,113,227,0.03);border-bottom:1px solid rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--c-muted);">
+          <span>🔒 <strong>Beluga Secure Chat:</strong> สนทนาและตกลงสั่งซื้อผ่านแพลตฟอร์ม เพื่อรับความคุ้มครองคำสั่งซื้อสูงสุด</span>
+          <span>คุยกับ: <strong><?= Security::e($otherPartyName) ?></strong></span>
         </div>
 
-        <!-- Messages Feed -->
-        <div id="msgs" style="flex:1;overflow-y:auto;padding:var(--sp-3);background:var(--c-surface-solid);border-radius:var(--r-md);border:1px solid var(--c-line);margin-bottom:var(--sp-3);"></div>
+        <!-- Messages Feed (iMessage Style) -->
+        <div id="msgs" style="flex:1;overflow-y:auto;padding:16px 20px;background:#fbfbfd;display:flex;flex-direction:column;gap:10px;"></div>
+        <p id="chatStatus" class="muted" role="status" aria-live="polite" style="min-height:1.2em;font-size:11px;margin:0;padding:0 20px;"></p>
 
-        <!-- Message Input Row -->
-        <div class="row" style="gap:var(--sp-2);">
-          <input type="text" id="msgInput" class="input" placeholder="พิมพ์ข้อความเจรจา ยื่นข้อเสนอ หรือสอบถามเพิ่มเติม..." style="flex:1;" onkeydown="if(event.key==='Enter')sendMsg()">
-          <button class="btn btn-primary" onclick="sendMsg()" style="padding:10px 20px;">ส่งข้อความ</button>
+        <!-- Message Input Row (Apple Pill Composer) -->
+        <div style="padding:12px 18px 16px;background:#ffffff;border-top:1px solid rgba(0,0,0,0.06);">
+          <div class="dashboard-chat-attachment-preview" id="chatAttachmentPreview" hidden></div>
+          <div class="chat-composer-pill">
+            <label for="chatAttachmentInput" class="chat-attach-btn" title="แนบรูปภาพ">📷</label>
+            <input type="file" id="chatAttachmentInput" accept="image/jpeg,image/png,image/webp" hidden>
+            <input type="text" id="msgInput" class="chat-composer-input" placeholder="พิมพ์ข้อความที่นี่..." onkeydown="if(event.key==='Enter')sendMsg()">
+            <button class="chat-send-btn" id="sendChatMessage" onclick="sendMsg()" title="ส่งข้อความ">➤</button>
+          </div>
         </div>
       <?php else: ?>
-        <div style="margin:auto;text-align:center;">
-          <div style="font-size:3rem;margin-bottom:var(--sp-2);">💬</div>
-          <h3>เลือกบทสนทนาจากรายการทางด้านซ้าย</h3>
-          <p class="muted">หรือเริ่มแชทจากหน้ารายละเอียดสินค้าที่คุณสนใจ</p>
+        <div style="margin:auto;text-align:center;padding:40px 20px;">
+          <div style="font-size:3.5rem;margin-bottom:var(--sp-2);">💬</div>
+          <h3 style="font-weight:700;">เลือกบทสนทนาจากรายการทางด้านซ้าย</h3>
+          <p class="muted" style="font-size:13px;">หรือเริ่มแชทจากหน้ารายละเอียดสินค้าที่คุณสนใจ</p>
         </div>
       <?php endif; ?>
     </div>
@@ -179,86 +232,179 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 <script>
 const THREAD_ID = <?= (int)$threadId ?>;
 let lastMsgId = 0;
+let chatPollFailed = false;
 
 async function pollMsgs() {
   try {
     const r = await BelugaAPI.get('/chat/messages?thread_id=' + THREAD_ID + '&after_id=' + lastMsgId);
     if (r.messages && r.messages.length > 0) {
+      const msgsBox = document.getElementById('msgs');
+      const isAtBottom = msgsBox.scrollHeight - msgsBox.scrollTop <= msgsBox.clientHeight + 60;
+
       r.messages.forEach(m => {
         lastMsgId = Math.max(lastMsgId, parseInt(m.id));
         const mine = parseInt(m.sender_id) === <?= (int)$uid ?>;
-        const bubble = `
-          <div style="margin:8px 0;text-align:${mine ? 'right' : 'left'}">
-            <div class="glass-soft" style="display:inline-block;padding:8px 14px;max-width:70%;border-radius:var(--r-md);text-align:left;background:${mine ? 'var(--c-primary)' : 'var(--c-surface-strong)'};color:${mine ? '#fff' : 'inherit'}">
-              ${m.body.replace(/</g, '&lt;')}
-            </div>
-            <div class="muted" style="font-size:10px;margin-top:2px;">
-              ${mine ? 'คุณ' : m.first_name} • ${m.created_at.substr(11, 5)}
-            </div>
-          </div>`;
-        document.getElementById('msgs').insertAdjacentHTML('beforeend', bubble);
+        const row = document.createElement('div');
+        row.style.cssText = `display:flex;flex-direction:column;align-items:${mine ? 'flex-end' : 'flex-start'};`;
+
+        // Check if this message is an automated Deal Status Card
+        const isDealCard = m.body && (
+          m.body.startsWith('📦 [ดีลคำสั่งซื้อใหม่]') ||
+          m.body.startsWith('🚚 [อัปเดตการจัดส่งพัสดุ]') ||
+          m.body.startsWith('📍 [พัสดุนำจ่ายสำเร็จ]') ||
+          m.body.startsWith('✅ [ดีลสำเร็จ') ||
+          m.body.startsWith('💵 [ปิดการซื้อขายสมบูรณ์]') ||
+          m.body.startsWith('📅 [ส่งคำขอนัดหมายใหม่]') ||
+          m.body.startsWith('📅 [อัปเดตการนัดหมาย]')
+        );
+
+        if (isDealCard) {
+          const card = document.createElement('div');
+          card.className = 'chat-deal-card';
+
+          const lines = m.body.split('\n');
+          const headerText = lines[0] || 'การแจ้งเตือนสถานะดีล';
+          const restText = lines.slice(1).join('\n');
+
+          const header = document.createElement('div');
+          header.className = 'chat-deal-card-header';
+          header.innerHTML = `<span>⚡</span> <span>${escapeHtml(headerText)}</span>`;
+          card.appendChild(header);
+
+          const cardContent = document.createElement('div');
+          cardContent.className = 'chat-deal-card-body';
+          cardContent.textContent = restText;
+          card.appendChild(cardContent);
+
+          // Extract Order No if available to offer quick tracking action
+          const matchOrder = m.body.match(/ORD-\d+-[A-Za-z0-9]+/);
+          if (matchOrder) {
+            const orderNo = matchOrder[0];
+            const actions = document.createElement('div');
+            actions.className = 'chat-deal-card-actions';
+
+            const trackBtn = document.createElement('button');
+            trackBtn.type = 'button';
+            trackBtn.className = 'chat-deal-btn';
+            trackBtn.innerHTML = '📦 ดูสถานะพัสดุ &amp; แผนที่';
+            trackBtn.onclick = () => BelugaTracker.open({ orderNo: orderNo });
+            actions.appendChild(trackBtn);
+
+            card.appendChild(actions);
+          }
+
+          const cardMeta = document.createElement('div');
+          cardMeta.className = 'muted';
+          cardMeta.style.cssText = 'font-size:10px;margin-top:6px;text-align:right;';
+          cardMeta.textContent = `${m.created_at ? m.created_at.substr(11, 5) : ''} • ระบบแจ้งเตือนดีล Beluga`;
+          card.appendChild(cardMeta);
+
+          msgsBox.appendChild(card);
+          return;
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = mine ? 'chat-bubble-mine' : 'chat-bubble-other';
+        bubble.style.cssText = 'padding:10px 16px;max-width:72%;position:relative;';
+
+        if (m.body) {
+          const text = document.createElement('div');
+          text.className = 'chat-bubble-text';
+          text.textContent = m.body;
+          bubble.appendChild(text);
+        }
+
+        if (m.attachment_mime) {
+          const image = document.createElement('img');
+          image.src = BELUGA_BASE + '/api/chat/attachment?message_id=' + encodeURIComponent(m.id);
+          image.alt = 'รูปภาพที่แนบ';
+          image.loading = 'lazy';
+          image.className = 'dashboard-chat-image';
+          image.style.cssText = 'cursor:pointer;border-radius:12px;margin-top:6px;max-width:100%;';
+          image.onclick = () => window.open(image.src, '_blank');
+          bubble.appendChild(image);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'muted';
+        meta.style.cssText = `font-size:10px;margin-top:3px;padding:0 4px;${mine ? 'text-align:right;' : ''}`;
+        meta.textContent = `${m.created_at ? m.created_at.substr(11, 5) : ''} ${mine ? '✓' : '• ' + m.first_name}`;
+
+        row.append(bubble, meta);
+        msgsBox.appendChild(row);
       });
-      const box = document.getElementById('msgs');
-      box.scrollTop = box.scrollHeight;
+
+      if (isAtBottom || lastMsgId === parseInt(r.messages[r.messages.length - 1].id)) {
+        msgsBox.scrollTop = msgsBox.scrollHeight;
+      }
+
+      // Update global unread badge counter if inbox badge is present
+      if (window.BelugaInboxBadge) {
+        window.BelugaInboxBadge.fetchUnread();
+      }
     }
-  } catch (err) {}
+    if (chatPollFailed) document.getElementById('chatStatus').textContent = '';
+    chatPollFailed = false;
+  } catch (err) {
+    const status = document.getElementById('chatStatus');
+    if (status) {
+      status.textContent = err.message || 'โหลดข้อความไม่สำเร็จ กำลังลองอีกครั้ง';
+      status.style.color = 'var(--c-danger)';
+    }
+    chatPollFailed = true;
+  }
 }
 
 async function sendMsg() {
   const inp = document.getElementById('msgInput');
   const val = inp.value.trim();
-  if (!val) return;
-  inp.value = '';
+  const fileInput = document.getElementById('chatAttachmentInput');
+  const file = fileInput.files && fileInput.files[0];
+  if (!val && !file) return;
+  const button = document.getElementById('sendChatMessage');
+  button.disabled = true;
   try {
-    await BelugaAPI.post('/chat/send', { thread_id: THREAD_ID, body: val });
-    pollMsgs();
+    if (file) {
+      const formData = new FormData();
+      formData.append('thread_id', String(THREAD_ID));
+      formData.append('body', val);
+      formData.append('attachment', file);
+      await BelugaAPI.upload('/chat/send', formData);
+    } else {
+      await BelugaAPI.post('/chat/send', { thread_id: THREAD_ID, body: val });
+    }
+    inp.value = '';
+    fileInput.value = '';
+    document.getElementById('chatAttachmentPreview').hidden = true;
+    document.getElementById('chatAttachmentPreview').replaceChildren();
+    document.getElementById('chatStatus').textContent = '';
+    document.getElementById('chatStatus').style.color = '';
+    await pollMsgs();
   } catch (err) {
     BelugaToast.error(err.message || 'ส่งข้อความไม่สำเร็จ');
+  } finally {
+    button.disabled = false;
+    inp.focus();
   }
 }
 
-function openOffer() {
-  BelugaPopup.open({
-    title: 'กล่องยื่นข้อเสนอ &amp; เปิดเงินพัก Escrow',
-    content: `
-      <p class="muted" style="font-size:var(--fs-xs);margin-bottom:var(--sp-3);">
-        เงินจำนวนนี้จะถูกพักไว้ในระบบกลางอย่างปลอดภัย และผู้ขายจะยังไม่ได้รับเงินจนกว่าคุณจะได้รับสินค้า
-      </p>
-      <div class="field" data-required="1">
-        <label>ยอดเงินข้อเสนอ (บาท) *</label>
-        <input class="input num" type="number" name="amount" required min="1" value="<?= (float)$thread['listing_price'] ?>">
-        <div class="field-error">กรุณาระบุจำนวนเงิน</div>
-      </div>`,
-    confirmLabel: 'ยืนยันเปิด Escrow',
-    onConfirm: async (ov) => {
-      const d = BelugaForm.collect(ov);
-      if (!d.amount || d.amount <= 0) {
-        BelugaToast.error('ยอดเงินไม่ถูกต้อง');
-        return;
-      }
-      await BelugaAPI.post('/escrow/open', {
-        thread_id: THREAD_ID,
-        amount: parseFloat(d.amount)
-      });
-      BelugaToast.success('เปิด Escrow สำเร็จ เงินถูกพักในระบบแล้ว');
-      setTimeout(() => location.reload(), 600);
-    }
-  });
-}
-
-function releaseEscrow(escrowId) {
-  BelugaPopup.confirm({
-    title: 'ยืนยันตรวจรับสินค้า &amp; ปล่อยเงินให้ผู้ขาย?',
-    message: 'เมื่อยืนยันแล้ว เงินจะถูกโอนไปยังกระเป๋าของผู้ขายทันที และรายการนี้จะปิดสมบูรณ์',
-    danger: true,
-    confirmLabel: 'ยืนยันปล่อยเงินทันที',
-    onConfirm: async () => {
-      await BelugaAPI.post('/escrow/release', { id: escrowId, action: 'release' });
-      BelugaToast.success('ปล่อยเงินให้ผู้ขายเรียบร้อยแล้ว ขอบคุณที่ไว้วางใจ Beluga');
-      setTimeout(() => location.reload(), 600);
-    }
-  });
-}
+document.getElementById('chatAttachmentInput').addEventListener('change', event => {
+  const file = event.target.files && event.target.files[0];
+  const preview = document.getElementById('chatAttachmentPreview');
+  preview.replaceChildren();
+  if (!file) {
+    preview.hidden = true;
+    return;
+  }
+  if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+    BelugaToast.error('รูปภาพในแชทต้องมีขนาดไม่เกิน 5 MB');
+    event.target.value = '';
+    preview.hidden = true;
+    return;
+  }
+  preview.textContent = `📷 แนบรูปภาพ: ${file.name} · ${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+  preview.hidden = false;
+});
 
 setInterval(pollMsgs, 3000);
 pollMsgs();

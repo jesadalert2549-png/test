@@ -1,0 +1,16 @@
+# Local environment secrets
+.env
+beluga/.env
+
+# Runtime logs
+beluga/storage/logs/*.log
+*.log
+
+# Debug screenshots
+/*.png
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -35,3 +35,569 @@ Stack trace:
 [30-Nov-2026 15:29:55 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\app\Core\RBAC.php on line 58
 [30-Nov-2026 15:30:00 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\app\Core\RBAC.php on line 58
 [30-Nov-2026 15:30:34 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:53:52 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:55:18 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:55:29 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 15:59:01 Asia/Bangkok] PHP Warning:  Undefined variable $db in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 15:59:01 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to a member function one() on null in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php:20
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(62): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 15:59:02 Asia/Bangkok] PHP Warning:  Undefined variable $db in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 15:59:02 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to a member function one() on null in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php:20
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(62): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 16:07:52 Asia/Bangkok] Beluga error: Class "Auth" not found @ C:\xampp\htdocs\test\beluga\views\admin\users.php:34
+[30-Nov-2026 16:08:57 Asia/Bangkok] PHP Warning:  Undefined variable $db in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 16:08:57 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to a member function one() on null in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php:20
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(62): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 16:08:58 Asia/Bangkok] PHP Warning:  Undefined variable $db in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 16:08:58 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to a member function one() on null in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php:20
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(62): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[30-Nov-2026 16:19:43 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 16:19:54 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 16:20:06 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 16:37:08 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 16:43:01 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 16:43:06 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 16:43:13 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 17:00:47 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 17:00:53 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 21:38:15 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 21:38:23 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 21:47:58 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 21:48:20 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 22:28:10 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 22:28:23 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 22:43:07 Asia/Bangkok] Beluga error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'p.allow_video' in 'field list' @ C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+[30-Nov-2026 22:46:16 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 22:46:34 Asia/Bangkok] Beluga error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'p.allow_video' in 'field list' @ C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+[30-Nov-2026 22:47:52 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 22:48:41 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_routes.php:12) in C:\xampp\htdocs\test\beluga\views\auth\login.php on line 10
+[30-Nov-2026 22:48:56 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_routes.php:12) in C:\xampp\htdocs\test\beluga\views\auth\login.php on line 10
+[30-Nov-2026 22:50:29 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, name...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, name...', Array)
+#2 Command line code(1): Beluga\Core\Database->all('SELECT id, name...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[30-Nov-2026 22:51:13 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 22:51:26 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 22:51:47 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::execute() in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[30-Nov-2026 22:55:05 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 22:55:17 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 22:57:46 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Class "Beluga\Core\Database" not found in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[30-Nov-2026 22:58:11 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 22:58:23 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:01:05 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 23:01:25 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:02:05 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:08:04 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 23:08:14 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:11:47 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 23:19:08 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::query() in C:\xampp\htdocs\test\migrate_fix.php:9
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\test\migrate_fix.php on line 9
+[30-Nov-2026 23:23:58 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 23:27:27 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::query() in C:\xampp\htdocs\test\migrate_fix.php:9
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\test\migrate_fix.php on line 9
+[30-Nov-2026 23:27:32 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::query() in C:\xampp\htdocs\test\migrate_fix.php:9
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\test\migrate_fix.php on line 9
+[30-Nov-2026 23:29:53 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::query() in C:\xampp\htdocs\test\migrate_fix.php:9
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\test\migrate_fix.php on line 9
+[30-Nov-2026 23:30:02 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::query() in C:\xampp\htdocs\test\migrate_fix.php:9
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\test\migrate_fix.php on line 9
+[30-Nov-2026 23:30:39 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'code' in 'packages' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:29
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(29): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(53): Beluga\Core\Database->q('ALTER TABLE pac...', Array)
+#2 C:\xampp\htdocs\test\migrate_fix.php(9): Beluga\Core\Database->query('ALTER TABLE pac...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 29
+[30-Nov-2026 23:36:02 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 23:37:41 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:37:55 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:38:10 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:38:19 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:38:23 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:41:12 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[30-Nov-2026 23:42:03 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[30-Nov-2026 23:51:16 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'code' in 'packages' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:29
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(29): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(53): Beluga\Core\Database->q('ALTER TABLE pac...', Array)
+#2 C:\xampp\htdocs\test\migrate_fix.php(9): Beluga\Core\Database->query('ALTER TABLE pac...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 29
+[30-Nov-2026 23:51:21 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'code' in 'packages' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:29
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(29): PDOStatement->execute(Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(53): Beluga\Core\Database->q('ALTER TABLE pac...', Array)
+#2 C:\xampp\htdocs\test\migrate_fix.php(9): Beluga\Core\Database->query('ALTER TABLE pac...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 29
+[01-Dec-2026 06:16:44 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[01-Dec-2026 06:16:53 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[01-Dec-2026 07:20:16 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[01-Dec-2026 07:20:31 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[01-Dec-2026 07:21:56 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Request::query() in C:\xampp\htdocs\test\beluga\app\Api\media\upload.php:7
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(64): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\media\upload.php on line 7
+[01-Dec-2026 07:22:01 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Request::query() in C:\xampp\htdocs\test\beluga\app\Api\media\upload.php:7
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(64): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\media\upload.php on line 7
+[01-Dec-2026 07:22:13 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Request::query() in C:\xampp\htdocs\test\beluga\app\Api\media\upload.php:7
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(64): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\media\upload.php on line 7
+[01-Dec-2026 07:29:24 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[01-Dec-2026 07:34:49 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[01-Dec-2026 08:20:44 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[01-Dec-2026 11:53:55 Asia/Bangkok] PHP Warning:  Undefined variable $db in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[01-Dec-2026 11:53:55 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to a member function one() on null in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php:20
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(68): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[01-Dec-2026 11:53:56 Asia/Bangkok] PHP Warning:  Undefined variable $db in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[01-Dec-2026 11:53:56 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to a member function one() on null in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php:20
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(68): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\packages\save.php on line 20
+[01-Dec-2026 11:54:52 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[01-Dec-2026 11:57:18 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[01-Dec-2026 11:58:03 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[01-Dec-2026 11:58:09 Asia/Bangkok] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\test\beluga\tests\verify_32_screens.php:16) in C:\xampp\htdocs\test\beluga\views\packages\checkout.php on line 15
+[01-Dec-2026 12:34:12 Asia/Bangkok] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 55
+[01-Dec-2026 13:22:32 Asia/Bangkok] PHP Warning:  session_name(): Session name cannot be changed after headers have already been sent in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 13
+[01-Dec-2026 13:22:32 Asia/Bangkok] PHP Warning:  session_set_cookie_params(): Session cookie parameters cannot be changed after headers have already been sent in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 14
+[01-Dec-2026 13:22:32 Asia/Bangkok] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in C:\xampp\htdocs\test\beluga\app\Core\Auth.php on line 22
+[02-Dec-2026 20:15:38 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Class "Database" not found in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[02-Dec-2026 20:15:43 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Class "Database" not found in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[02-Dec-2026 20:41:09 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'beluga.subcategories' doesn't exist in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT s.*, c.c...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT s.*, c.c...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\debug_subcategories.php(7): Beluga\Core\Database->all('SELECT s.*, c.c...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 21:58:56 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'images_json' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, titl...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, titl...', Array)
+#2 Command line code(1): Beluga\Core\Database->all('SELECT id, titl...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 22:05:04 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, code...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, code...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\verify_visual_upgrade.php(14): Beluga\Core\Database->all('SELECT id, code...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 22:05:12 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, code...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, code...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\verify_visual_upgrade.php(14): Beluga\Core\Database->all('SELECT id, code...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 22:51:20 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'role' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, emai...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, emai...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\check_packages.php(7): Beluga\Core\Database->all('SELECT id, emai...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 22:54:42 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'role' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, emai...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, emai...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\debug_upload_status.php(7): Beluga\Core\Database->all('SELECT id, emai...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 23:01:43 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'code' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, code...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, code...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\debug_upload_status.php(11): Beluga\Core\Database->all('SELECT id, code...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 23:03:02 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'role' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, emai...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, emai...', Array)
+#2 C:\xampp\htdocs\test\inspect_db.php(14): Beluga\Core\Database->all('SELECT id, emai...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 23:06:23 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'code' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, code...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, code...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\check_upload_env.php(7): Beluga\Core\Database->all('SELECT id, code...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 23:13:34 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'role' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, emai...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, emai...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\check_user_packages.php(7): Beluga\Core\Database->all('SELECT id, emai...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 23:14:41 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT id, name...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT id, name...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\check_packages_status.php(7): Beluga\Core\Database->all('SELECT id, name...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[02-Dec-2026 23:15:12 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'u.display_name' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT u.id, u....')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT u.id, u....', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\check_no_pkg.php(9): Beluga\Core\Database->all('SELECT u.id, u....')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[03-Dec-2026 07:41:21 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'c.title_th' in 'field list' in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT ca.id, c...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT ca.id, c...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\debug_select_attrs.php(6): Beluga\Core\Database->all('SELECT ca.id, c...')
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[03-Dec-2026 15:31:08 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '?' at line 1 in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SHOW COLUMNS FR...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(34): Beluga\Core\Database->q('SHOW COLUMNS FR...', Array)
+#2 C:\xampp\htdocs\test\beluga\scripts\update_verifications_table.php(19): Beluga\Core\Database->one('SHOW COLUMNS FR...', Array)
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[03-Dec-2026 23:38:14 Asia/Bangkok] Beluga error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'slug' in 'field list' @ C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+[03-Dec-2026 23:44:55 Asia/Bangkok] Beluga error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'slug' in 'field list' @ C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+[05-Dec-2026 21:41:17 Asia/Bangkok] Beluga error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'slug' in 'field list' @ C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+[05-Dec-2026 22:46:34 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:46:49 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:47:04 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:47:04 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\views\pages\home.php(3): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\tests\verify_routes.php(19): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:47:19 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:47:34 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:47:49 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:14 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:19 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:24 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:34 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:36 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:44 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:49 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:49:54 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:50:04 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:50:06 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:50:14 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:50:19 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:50:24 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:50:56 Asia/Bangkok] Beluga error: SQLSTATE[HY000]: General error: 2006 MySQL server has gone away @ C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+[05-Dec-2026 22:50:56 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000]: General error: 2006 MySQL server has gone away in C:\xampp\htdocs\test\beluga\app\Core\Database.php:28
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(28): PDO->prepare('SELECT key_name...')
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(39): Beluga\Core\Database->q('SELECT key_name...', Array)
+#2 C:\xampp\htdocs\test\beluga\views\layouts\head.php(6): Beluga\Core\Database->all('SELECT key_name...')
+#3 C:\xampp\htdocs\test\beluga\views\errors\500.php(1): include('C:\\xampp\\htdocs...')
+#4 C:\xampp\htdocs\test\beluga\public\index.php(125): require('C:\\xampp\\htdocs...')
+#5 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 28
+[05-Dec-2026 22:50:58 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\public\index.php(17): Beluga\Core\Database::i()
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:51:00 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\public\index.php(17): Beluga\Core\Database::i()
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:51:03 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\homepage\stats.php(5): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:51:05 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\app\Api\inbox\index.php(6): Beluga\Core\Database::i()
+#3 C:\xampp\htdocs\test\beluga\public\api\index.php(97): require('C:\\xampp\\htdocs...')
+#4 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:51:35 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\scripts\test_db_describe.php(4): Beluga\Core\Database::i()
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:53:22 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\public\index.php(17): Beluga\Core\Database::i()
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 22:53:51 Asia/Bangkok] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it in C:\xampp\htdocs\test\beluga\app\Core\Database.php:16
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\app\Core\Database.php(16): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\xampp\htdocs\test\beluga\app\Core\Database.php(24): Beluga\Core\Database->__construct()
+#2 C:\xampp\htdocs\test\beluga\public\index.php(17): Beluga\Core\Database::i()
+#3 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Core\Database.php on line 16
+[05-Dec-2026 23:36:12 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::lastId() in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php:44
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\scripts\test_social_auth.php(13): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php on line 44
+[05-Dec-2026 23:53:10 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::lastId() in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php:44
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(98): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php on line 44
+[05-Dec-2026 23:53:11 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::lastId() in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php:44
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(98): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php on line 44
+[05-Dec-2026 23:53:12 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::lastId() in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php:44
+Stack trace:
+#0 C:\xampp\htdocs\test\beluga\public\api\index.php(98): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\test\beluga\app\Api\auth\social.php on line 44
+[06-Dec-2026 12:08:41 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::instance() in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[06-Dec-2026 12:08:55 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::instance() in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[06-Dec-2026 12:09:00 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Call to undefined method Beluga\Core\Database::instance() in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[06-Dec-2026 14:08:57 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 60
+[06-Dec-2026 14:08:57 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 75
+[06-Dec-2026 14:08:57 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 90
+[06-Dec-2026 14:08:57 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 147
+[06-Dec-2026 14:08:57 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 167
+[06-Dec-2026 14:08:57 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 168
+[06-Dec-2026 14:13:08 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 60
+[06-Dec-2026 14:13:08 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 75
+[06-Dec-2026 14:13:08 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 90
+[06-Dec-2026 14:13:08 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 147
+[06-Dec-2026 14:13:08 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 167
+[06-Dec-2026 14:13:08 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 168
+[06-Dec-2026 14:13:26 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 60
+[06-Dec-2026 14:13:26 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 75
+[06-Dec-2026 14:13:26 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 90
+[06-Dec-2026 14:13:26 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 147
+[06-Dec-2026 14:13:26 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 167
+[06-Dec-2026 14:13:26 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 168
+[06-Dec-2026 14:13:43 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 60
+[06-Dec-2026 14:13:43 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 75
+[06-Dec-2026 14:13:43 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 90
+[06-Dec-2026 14:13:43 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 147
+[06-Dec-2026 14:13:43 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 167
+[06-Dec-2026 14:13:43 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 168
+[06-Dec-2026 14:27:16 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 60
+[06-Dec-2026 14:27:16 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 75
+[06-Dec-2026 14:27:16 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 90
+[06-Dec-2026 14:27:16 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 147
+[06-Dec-2026 14:27:16 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 167
+[06-Dec-2026 14:27:16 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 168
+[06-Dec-2026 14:33:25 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 60
+[06-Dec-2026 14:33:25 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 75
+[06-Dec-2026 14:33:25 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 90
+[06-Dec-2026 14:33:25 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 147
+[06-Dec-2026 14:33:25 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 167
+[06-Dec-2026 14:33:25 Asia/Bangkok] PHP Warning:  Object of class PDOStatement could not be converted to int in C:\xampp\htdocs\test\beluga\bin\cron_worker.php on line 168

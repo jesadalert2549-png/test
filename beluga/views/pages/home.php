@@ -2,243 +2,392 @@
 use Beluga\Core\{Database, Security, Auth};
 $db = Database::i();
 
-$siteName = (string)($db->val("SELECT value_text FROM settings WHERE group_name='site' AND key_name='site_name'") ?: 'Beluga.com');
-$tagline = (string)($db->val("SELECT value_text FROM settings WHERE group_name='site' AND key_name='site_tagline'") ?: 'ศูนย์รวมมหาตลาดครบวงจร อสังหาฯ ยานยนต์ ไอที และสรรพสิ่ง');
+// Fetch all dynamic settings
+$settingsRows = $db->all("SELECT key_name, value_text FROM settings WHERE group_name='site'");
+$settings = array_column($settingsRows, 'value_text', 'key_name');
 
+$logoAsset = $db->one("SELECT file_path FROM site_assets WHERE asset_key='site_logo' AND is_active=1");
+$heroAsset = $db->one("SELECT file_path FROM site_assets WHERE asset_key='homepage_hero' AND is_active=1");
+$bannerAsset = $db->one("SELECT file_path FROM site_assets WHERE asset_key='homepage_banner' AND is_active=1");
+
+$siteName = !empty($settings['site_name']) ? $settings['site_name'] : 'Beluga.com';
+$tagline = !empty($settings['site_tagline']) ? $settings['site_tagline'] : 'ศูนย์รวมมหาตลาดครบวงจร อสังหาฯ ยานยนต์ ไอที และสรรพสิ่ง';
+
+// Top Announcement Bar settings
+$announcementEnabled = !empty($settings['announcement_enabled']) && $settings['announcement_enabled'] !== '0';
+$announcementText = !empty($settings['announcement_text']) ? $settings['announcement_text'] : '🎉 ยินดีต้อนรับสู่อาณาจักร Beluga ซื้อขายปลอดภัย โปร่งใส ตรวจสอบได้';
+$announcementLink = !empty($settings['announcement_link']) ? $settings['announcement_link'] : '/packages';
+$announcementBg = !empty($settings['announcement_bg']) ? $settings['announcement_bg'] : 'linear-gradient(90deg, var(--c-primary) 0%, #00c6ff 100%)';
+
+// Active categories & real stats
 $cats = $db->all("SELECT * FROM categories WHERE is_enabled=1 ORDER BY sort_order");
-$catIcons = ['estates' => '🏢', 'motors' => '🏎️', 'tech' => '💻', 'everything' => '💎'];
-$catBanners = [
-  'estates' => ['desc' => 'คอนโดหรู บ้านเดี่ยว วิลล่า และที่ดินทำเลทอง BTS/MRT', 'count' => (int)$db->val("SELECT COUNT(*) FROM listings WHERE category_id=1 AND status='active'")],
-  'motors' => ['desc' => 'รถยนต์นำเข้า ยานยนต์มือสอง ตรวจสภาพ 200 จุดพร้อมการันตี', 'count' => (int)$db->val("SELECT COUNT(*) FROM listings WHERE category_id=2 AND status='active'")],
-  'tech' => ['desc' => 'สมาร์ตโฟน แล็ปท็อป แท็บเล็ต อุปกรณ์ไอทีชั้นนำ เช็กสุขภาพแบต', 'count' => (int)$db->val("SELECT COUNT(*) FROM listings WHERE category_id=3 AND status='active'")],
-  'everything' => ['desc' => 'นาฬิกาแบรนด์เนม สนีกเกอร์ ของสะสมระดับ Rare Item ของแท้ 100%', 'count' => (int)$db->val("SELECT COUNT(*) FROM listings WHERE category_id=4 AND status='active'")],
-];
+$catCounts = [];
+foreach ($cats as $c) {
+  $catCounts[$c['code']] = (int)$db->val("SELECT COUNT(*) FROM listings WHERE category_id=? AND status='active'", [$c['id']]);
+}
 
-// Daily Recommended / Featured Listings (Real DB)
+$totalListingCount = (int)$db->val("SELECT COUNT(*) FROM listings WHERE status='active'");
+$totalUserCount = (int)$db->val("SELECT COUNT(*) FROM users WHERE status='active'");
+$verifiedSellerCount = (int)$db->val("SELECT COUNT(DISTINCT user_id) FROM user_verifications WHERE status='approved'");
+$categoryAttributeCount = (int)$db->val(
+  "SELECT COUNT(*) FROM category_attributes WHERE category_id IN (SELECT id FROM categories WHERE is_enabled=1)"
+);
+$categoryAttributes = [];
+foreach ($db->all(
+  "SELECT category_id, attr_label FROM category_attributes WHERE category_id IN (SELECT id FROM categories WHERE is_enabled=1) ORDER BY sort_order, id"
+) as $attribute) {
+  $categoryAttributes[(int)$attribute['category_id']][] = $attribute['attr_label'];
+}
+foreach ($cats as $c) {
+  $asset = $db->one("SELECT file_path FROM site_assets WHERE asset_key=? AND is_active=1", ['category_' . $c['code']]);
+  $catAssets[$c['code']] = $asset['file_path'] ?? null;
+}
+
+// Recommended listings (Real DB)
 $feat = $db->all(
-  "SELECT l.id, l.title, l.price, l.province, l.attrs_json, c.code AS cat_code, c.name_th AS cat_name
+  "SELECT l.id, l.category_id, l.title, l.price, l.province, l.attrs_json, l.boosted_at, l.published_at, l.owner_name,
+          c.code AS cat_code, c.name_th AS cat_name,
+          li.file_path, li.image_url, li.thumb_url,
+          u.first_name, u.last_name, u.avatar_path,
+          v.user_id AS verified_seller_id
    FROM listings l
-   JOIN categories c ON c.id=l.category_id WHERE l.status='active'
-   ORDER BY l.published_at DESC LIMIT 8");
+   JOIN categories c ON c.id=l.category_id
+   JOIN users u ON u.id=l.user_id
+   LEFT JOIN listing_images li ON li.listing_id=l.id AND li.is_cover=1
+   LEFT JOIN (SELECT user_id, MAX(reviewed_at) AS reviewed_at FROM user_verifications
+              WHERE status='approved' GROUP BY user_id) v ON v.user_id=l.user_id
+   WHERE l.status='active'
+   ORDER BY l.boosted_at DESC, l.published_at DESC LIMIT 8"
+);
 
+$userFavIds = [];
+if (Auth::check()) {
+  $userFavIds = array_column(
+    $db->all("SELECT listing_id FROM listing_favorites WHERE user_id = ?", [Auth::id()]),
+    'listing_id'
+  );
+}
+
+// Navigation menu
 $menu = $db->all(
   "SELECT n.label, n.url FROM nav_items n
    JOIN nav_menus m ON m.id=n.menu_id
    WHERE m.slug='header' AND n.is_visible=1
      AND (n.permission_code IS NULL)
-   ORDER BY n.sort_order");
+   ORDER BY n.sort_order"
+);
 
-$title = 'Beluga.com — ' . $tagline;
+// Homepage Sections from Visual Builder
+$sections = $db->all(
+  "SELECT * FROM homepage_sections WHERE is_visible=1 ORDER BY sort_order ASC"
+);
+foreach ($sections as &$sec) {
+  $sec['config'] = json_decode((string)$sec['config_json'], true) ?: [];
+}
+unset($sec);
+
+$title = $siteName . ' — ' . $tagline;
 include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
-<!-- Top Navigation (No Admin Link on Public Screen as required) -->
-<header class="topbar">
-  <div class="brand" style="font-size:var(--fs-xl);font-weight:800;letter-spacing:-.02em;">
-    Beluga<span style="color:var(--c-primary)">.com</span>
-  </div>
-  
-  <nav class="row" style="flex:1;gap:6px;margin-left:var(--sp-4);">
-    <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/">หน้าแรก</a>
-    <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/categories/motors">🏎️ ยานยนต์</a>
-    <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/categories/estates">🏢 อสังหาริมทรัพย์</a>
-    <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/categories/tech">💻 ไอที</a>
-    <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/categories/everything">💎 สรรพสิ่ง</a>
-    <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/packages">แพ็กเกจ</a>
-  </nav>
+<?php include BELUGA_ROOT . '/views/layouts/marketplace-nav.php'; ?>
 
-  <div class="row" style="gap:var(--sp-2)">
-    <a class="btn btn-sm btn-seller" href="<?= BASE_URL ?>/dashboard/new-listing">
-      <span>+</span> ลงประกาศขาย
-    </a>
-    <?php if (Auth::check()): ?>
-      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/dashboard">แดชบอร์ดของฉัน</a>
-      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/logout">ออกจากระบบ</a>
-    <?php else: ?>
-      <a class="btn btn-sm btn-primary" href="<?= BASE_URL ?>/login">เข้าสู่ระบบ / สมาชิก</a>
-    <?php endif; ?>
-  </div>
-</header>
+<main class="marketplace-main" style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)">
 
-<main style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)">
-  <!-- Cross-Category Search Bar -->
-  <section class="glass panel squircle mb-6" style="padding:var(--sp-6);box-shadow:var(--sh-2)">
-    <div style="text-align:center;max-width:700px;margin:0 auto var(--sp-5);">
-      <h1 style="font-size:var(--fs-3xl);font-weight:800;letter-spacing:-.02em;margin-bottom:var(--sp-2);">
-        ค้นพบทุกสรรพสิ่งในอาณาจักรเดียว
-      </h1>
-      <p class="muted" style="font-size:var(--fs-md);margin:0;">
-        แพลตฟอร์มตลาดสากลที่เชื่อมต่อผู้ซื้อและผู้ขายผ่านระบบ Escrow ปลอดภัย 100%
-      </p>
-    </div>
-
-    <form action="<?= BASE_URL ?>/search" method="get" class="row" style="gap:var(--sp-2);background:var(--c-surface-solid);padding:6px;border-radius:var(--r-full);border:1px solid var(--c-line);box-shadow:var(--sh-1)">
-      <select name="category" class="input" style="width:160px;border:none;background:transparent;font-weight:600;padding-left:16px;">
-        <option value="0">ทุกหมวดหมู่</option>
-        <?php foreach ($cats as $c): ?>
-          <option value="<?= (int)$c['id'] ?>"><?= Security::e($c['name_th']) ?></option>
-        <?php endforeach; ?>
-      </select>
-      <div style="width:1px;height:24px;background:var(--c-line)"></div>
-      <input type="text" name="q" placeholder="ค้นหารถยนต์, คอนโดใกล้รถไฟฟ้า, MacBook M3, นาฬิกา Rolex..." class="input" style="flex:1;border:none;background:transparent;padding-left:12px;">
-      <button type="submit" class="btn btn-primary" style="padding:10px 24px;">
-        🔍 ค้นหาทันที
-      </button>
-    </form>
-  </section>
-
-  <!-- Bento Grid 4 Main Market Realms -->
-  <section class="mb-6">
-    <div class="row spread mb-4">
-      <div>
-        <h2 style="font-size:var(--fs-xl);font-weight:700;margin:0;">4 มหาตลาดหลัก</h2>
-        <p class="muted" style="font-size:var(--fs-sm);margin:2px 0 0;">เลือกเข้าชมตลาดที่คุณต้องการ พร้อมตัวกรองสเปกละเอียด</p>
-      </div>
-      <span class="badge info">Realtime Database Sync</span>
-    </div>
-
-    <div class="bento-grid">
-      <!-- Motors Card -->
-      <div class="bento-col-6">
-        <a href="<?= BASE_URL ?>/categories/motors" class="card squircle glass" style="display:block;height:100%;text-decoration:none;color:inherit;padding:var(--sp-5);border-top:4px solid #0a63e8;">
-          <div class="row spread mb-2">
-            <span style="font-size:2.4rem;">🏎️</span>
-            <span class="badge info"><?= $catBanners['motors']['count'] ?> รายการพร้อมขาย</span>
+  <?php if ($sections): ?>
+    <!-- DYNAMIC HOMEPAGE SECTIONS FROM VISUAL BUILDER -->
+    <?php foreach ($sections as $s): 
+      $cfg = $s['config'];
+      $type = $s['component_type'];
+    ?>
+      <?php if ($type === 'hero'): ?>
+        <!-- Apple Keynote Style Hero Section -->
+        <section class="apple-hero-keynote">
+          <div class="apple-hero-tag">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--apple-blue);animation:pulse 2s infinite;"></span>
+            <span><?= number_format($totalListingCount) ?> รายการคุณภาพพร้อมส่งมอบ</span>
           </div>
-          <h3 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:4px;">ตลาดรถยนต์ (Motors)</h3>
-          <p class="muted" style="font-size:var(--fs-sm);line-height:1.6;margin-bottom:var(--sp-4);">
-            <?= $catBanners['motors']['desc'] ?>
+          
+          <h1 class="apple-hero-headline">
+            ศูนย์รวมมหาตลาดครบวงจร<br>
+            <span class="apple-hero-headline-gradient">อสังหาฯ ยานยนต์ ไอที และสินค้าพรีเมียม</span>
+          </h1>
+          
+          <p class="apple-hero-sub">
+            สัมผัสประสบการณ์ซื้อขายระดับพรีเมียม ปลอดภัย โปร่งใส ค้นหาและเปรียบเทียบสเปกได้ง่ายดายในที่เดียว
           </p>
-          <div class="row" style="gap:6px;flex-wrap:wrap;">
-            <span class="tag-pill">✓ ตรวจ 200 จุด</span>
-            <span class="tag-pill">✓ การันตีไมล์แท้</span>
-            <span class="tag-pill">✓ รถยุโรป / ญี่ปุ่น</span>
-            <span class="tag-pill">✓ นัดทดลองขับ</span>
-          </div>
-        </a>
-      </div>
 
-      <!-- Estates Card -->
-      <div class="bento-col-6">
-        <a href="<?= BASE_URL ?>/categories/estates" class="card squircle glass" style="display:block;height:100%;text-decoration:none;color:inherit;padding:var(--sp-5);border-top:4px solid #16a34a;">
-          <div class="row spread mb-2">
-            <span style="font-size:2.4rem;">🏢</span>
-            <span class="badge success"><?= $catBanners['estates']['count'] ?> โครงการ</span>
-          </div>
-          <h3 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:4px;">ตลาดอสังหาริมทรัพย์ (Estates)</h3>
-          <p class="muted" style="font-size:var(--fs-sm);line-height:1.6;margin-bottom:var(--sp-4);">
-            <?= $catBanners['estates']['desc'] ?>
-          </p>
-          <div class="row" style="gap:6px;flex-wrap:wrap;">
-            <span class="tag-pill">✓ ติด BTS/MRT</span>
-            <span class="tag-pill">✓ วิวแม่น้ำ</span>
-            <span class="tag-pill">✓ ตารางเปรียบเทียบ</span>
-            <span class="tag-pill">✓ นัดชมโครงการ</span>
-          </div>
-        </a>
-      </div>
+          <form action="<?= BASE_URL ?>/search" method="get" class="apple-search-pill" style="max-width:680px;margin:0 auto 20px;padding:6px 8px 6px 20px;background:#ffffff;box-shadow:0 8px 24px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.08);">
+            <select name="category" class="input" style="width:140px;border:none;background:transparent;font-weight:600;font-size:13px;color:#1d1d1f;cursor:pointer;">
+              <option value="0">ทุกหมวดหมู่</option>
+              <?php foreach ($cats as $c): ?>
+                <option value="<?= (int)$c['id'] ?>"><?= Security::e($c['name_th']) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <span style="color:#cbd5e1;">|</span>
+            <input type="text" name="q" placeholder="ค้นหารถยนต์, คอนโด, MacBook, iPhone, Rolex..." class="input" style="flex:1;border:none;background:transparent;padding-left:12px;font-size:14px;">
+            <button type="submit" class="btn-apple-primary" style="padding:10px 24px;border-radius:9999px;">
+              <span>⌕</span> ค้นหา
+            </button>
+          </form>
 
-      <!-- Tech Card -->
-      <div class="bento-col-6">
-        <a href="<?= BASE_URL ?>/categories/tech" class="card squircle glass" style="display:block;height:100%;text-decoration:none;color:inherit;padding:var(--sp-5);border-top:4px solid #8b5cf6;">
-          <div class="row spread mb-2">
-            <span style="font-size:2.4rem;">💻</span>
-            <span class="badge" style="background:rgba(139,92,246,0.12);color:#8b5cf6;"><?= $catBanners['tech']['count'] ?> เครื่อง</span>
+          <div class="kingdom-popular" style="margin-top:16px;">
+            <span style="color:#86868b;font-size:12px;font-weight:600;">ค้นหายอดนิยม:</span>
+            <a href="<?= BASE_URL ?>/search?q=คอนโดติด BTS" class="apple-category-item" style="display:inline-flex;">คอนโดติด BTS</a>
+            <a href="<?= BASE_URL ?>/search?q=รถไฟฟ้า มือสอง" class="apple-category-item" style="display:inline-flex;">รถไฟฟ้า EV</a>
+            <a href="<?= BASE_URL ?>/search?q=iPhone 16 Pro Max" class="apple-category-item" style="display:inline-flex;">iPhone 16 Pro Max</a>
+            <a href="<?= BASE_URL ?>/search?q=Rolex" class="apple-category-item" style="display:inline-flex;">Rolex</a>
           </div>
-          <h3 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:4px;">ตลาดมือถือ & ไอที (Tech)</h3>
-          <p class="muted" style="font-size:var(--fs-sm);line-height:1.6;margin-bottom:var(--sp-4);">
-            <?= $catBanners['tech']['desc'] ?>
-          </p>
-          <div class="row" style="gap:6px;flex-wrap:wrap;">
-            <span class="tag-pill">✓ เช็กสุขภาพแบต</span>
-            <span class="tag-pill">✓ สเปกเทียบ Apple</span>
-            <span class="tag-pill">✓ ประกันศูนย์เหลือ</span>
-            <span class="tag-pill">✓ Escrow ปลอดภัย</span>
-          </div>
-        </a>
-      </div>
+        </section>
 
-      <!-- Everything Card -->
-      <div class="bento-col-6">
-        <a href="<?= BASE_URL ?>/categories/everything" class="card squircle glass" style="display:block;height:100%;text-decoration:none;color:inherit;padding:var(--sp-5);border-top:4px solid #f59e0b;">
-          <div class="row spread mb-2">
-            <span style="font-size:2.4rem;">💎</span>
-            <span class="badge warning"><?= $catBanners['everything']['count'] ?> ชิ้น</span>
+      <?php elseif ($type === 'category_grid'): ?>
+        <!-- Bento Grid Main Market Realms -->
+        <section class="kingdom-section mb-6">
+          <div class="kingdom-section-head mb-4">
+            <div>
+              <h2>เลือกอาณาจักรหมวดหมู่</h2>
+              <p class="muted">เริ่มต้นสำรวจตลาดเฉพาะของคุณ พร้อมตัวกรองและข้อมูลสเปก</p>
+            </div>
+            <span class="kingdom-count"><?= count($cats) ?> หมวดหมู่ที่เปิด <b>•</b> <?= $categoryAttributeCount ?> ฟิลด์สเปก</span>
           </div>
-          <h3 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:4px;">ตลาดสรรพสิ่ง (Everything)</h3>
-          <p class="muted" style="font-size:var(--fs-sm);line-height:1.6;margin-bottom:var(--sp-4);">
-            <?= $catBanners['everything']['desc'] ?>
-          </p>
-          <div class="row" style="gap:6px;flex-wrap:wrap;">
-            <span class="tag-pill">✓ นาฬิกาหรู</span>
-            <span class="tag-pill">✓ สนีกเกอร์แท้</span>
-            <span class="tag-pill">✓ ของสะสม Rare</span>
-            <span class="tag-pill">✓ ระบุปีผลิต/สภาพ</span>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
 
-  <!-- Daily Recommended Items (Featured) -->
-  <section class="mb-6">
-    <div class="row spread mb-4">
-      <div>
-        <h2 style="font-size:var(--fs-xl);font-weight:700;margin:0;">สินค้าแนะนำประจำวัน (Daily Picks)</h2>
-        <p class="muted" style="font-size:var(--fs-sm);margin:2px 0 0;">คัดสรรรายการเด่น ผ่านการยืนยันตัวตนผู้ขายและตรวจสภาพแล้ว</p>
-      </div>
-      <a href="<?= BASE_URL ?>/search" class="btn btn-sm btn-ghost">ดูทั้งหมด →</a>
-    </div>
+          <div class="kingdom-bento">
+            <?php 
+              $catColors = [
+                'motors' => ['icon' => '🏎️', 'color' => 'var(--c-primary)', 'bg' => 'rgba(240,247,255,0.55)'],
+                'estates' => ['icon' => '🏢', 'color' => 'var(--c-success)', 'bg' => 'rgba(240,253,244,0.55)'],
+                'tech' => ['icon' => '💻', 'color' => 'var(--c-primary)', 'bg' => 'rgba(240,247,255,0.55)'],
+                'fashion' => ['icon' => '👗', 'color' => 'var(--c-seller)', 'bg' => 'rgba(255,247,237,0.55)'],
+                'home_living' => ['icon' => '🛋️', 'color' => 'var(--c-primary)', 'bg' => 'rgba(240,247,255,0.55)'],
+                'beauty_health' => ['icon' => '💄', 'color' => 'var(--c-danger)', 'bg' => 'rgba(255,241,242,0.55)'],
+                'food_beverage' => ['icon' => '🍱', 'color' => 'var(--c-warning)', 'bg' => 'rgba(254,243,199,0.55)'],
+                'mom_baby' => ['icon' => '🧸', 'color' => 'var(--c-seller)', 'bg' => 'rgba(255,247,237,0.55)'],
+                'sports_travel' => ['icon' => '⛺', 'color' => 'var(--c-success)', 'bg' => 'rgba(240,253,244,0.55)'],
+                'everything' => ['icon' => '💎', 'color' => 'var(--c-seller)', 'bg' => 'rgba(255,247,237,0.55)'],
+              ];
+            ?>
+            <?php foreach ($cats as $c): 
+              $theme = $catColors[$c['code']] ?? ['icon' => (!empty($c['icon']) ? $c['icon'] : '📦'), 'color' => 'var(--c-primary)', 'bg' => '#ffffff'];
+            ?>
+              <?php
+                $kingdomClass = 'kingdom-' . Security::e($c['code']);
+                $titles = [
+                  'estates' => ['Beluga Estates', 'อสังหาริมทรัพย์', 'สำรวจประกาศบ้าน คอนโด และที่ดิน', 'เข้าสู่หมวดอสังหาฯ'],
+                  'motors' => ['Beluga Motors', 'รถยนต์ & ยานยนต์', 'สำรวจรถยนต์และยานยนต์', 'เข้าสู่หมวดรถยนต์'],
+                  'tech' => ['Beluga Tech', 'อิเล็กทรอนิกส์ & ไอที', 'คอมพิวเตอร์ มือถือ แกดเจ็ต', 'เข้าสู่หมวดไอที'],
+                  'fashion' => ['Beluga Fashion', 'แฟชั่น & เครื่องแต่งกาย', 'เสื้อผ้า รองเท้า กระเป๋า นาฬิกา', 'เข้าสู่หมวดแฟชั่น'],
+                  'home_living' => ['Beluga Home', 'บ้าน & การอยู่อาศัย', 'เฟอร์นิเจอร์ ของแต่งบ้าน เครื่องใช้ไฟฟ้า', 'เข้าสู่หมวดบ้าน'],
+                  'beauty_health' => ['Beluga Beauty', 'ความงาม & สุขภาพ', 'สกินแคร์ เครื่องสำอาง อาหารเสริม', 'เข้าสู่หมวดความงาม'],
+                  'food_beverage' => ['Beluga Food', 'อาหาร & เครื่องดื่ม', 'อาหารแห้ง ขนม เครื่องดื่ม วัตถุดิบ', 'เข้าสู่หมวดอาหาร'],
+                  'mom_baby' => ['Beluga Kids', 'แม่และเด็ก & ของเล่น', 'ของใช้เด็ก นมผง ของเล่นเสริมพัฒนาการ', 'เข้าสู่หมวดแม่และเด็ก'],
+                  'sports_travel' => ['Beluga Sports', 'กีฬา & การเดินทาง', 'อุปกรณ์กีฬา แคมป์ปิ้ง กระเป๋าเดินทาง', 'เข้าสู่หมวดกีฬา'],
+                  'everything' => ['Beluga Everything', 'ตลาดสรรพสิ่ง', 'ค้นหาสินค้าหลากหลายประเภท', 'สำรวจสรรพสิ่ง'],
+                ];
+                $titleInfo = $titles[$c['code']] ?? ['Beluga ' . $c['name_en'], $c['name_th'], 'ยืนยันตัวตนผู้ขาย', 'เข้าสู่หมวดหมู่'];
+                $assetPath = $catAssets[$c['code']] ?? null;
+              ?>
+              <a href="<?= BASE_URL ?>/categories/<?= Security::e($c['code']) ?>" class="kingdom-card <?= $kingdomClass ?>">
+                <div class="kingdom-card-media">
+                  <?php 
+                    $isVideo = $assetPath && preg_match('/\.(mp4|webm)$/i', $assetPath);
+                  ?>
+                  <?php if ($isVideo): ?>
+                    <video src="<?= BASE_URL ?>/<?= Security::e($assetPath) ?>" autoplay loop muted playsinline poster=""></video>
+                    <span class="kingdom-media-badge">▶ Video Loop</span>
+                  <?php elseif ($assetPath): ?>
+                    <img src="<?= BASE_URL ?>/<?= Security::e($assetPath) ?>" alt="<?= Security::e($titleInfo[1]) ?>" loading="lazy">
+                  <?php else: ?>
+                    <div class="kingdom-card-placeholder"><?= $theme['icon'] ?></div>
+                  <?php endif ?>
+                  <span class="kingdom-glass-label"><?= $theme['icon'] ?> <?= Security::e($c['name_th']) ?></span>
+                  
+                  <div class="kingdom-media-title-overlay">
+                    <span><?= Security::e($titleInfo[0]) ?></span>
+                    <h3><?= Security::e($titleInfo[1]) ?></h3>
+                  </div>
+                </div>
+                <div class="kingdom-card-body">
+                  <div class="kingdom-card-title-row">
+                    <span class="muted" style="font-size: 11px;">พบ <?= $catCounts[$c['code']] ?? 0 ?> รายการในหมวดนี้</span>
+                    <span class="kingdom-card-count"><?= $catCounts[$c['code']] ?? 0 ?> รายการ</span>
+                  </div>
+                  <p>ศูนย์รวม<?= Security::e($c['name_th']) ?> พร้อมค้นหาตามสเปกและฟิลเตอร์เฉพาะ</p>
+                  <?php if (!empty($categoryAttributes[(int)$c['id']])): ?>
+                    <div class="kingdom-card-pills">
+                      <?php foreach (array_slice($categoryAttributes[(int)$c['id']], 0, 3) as $attributeLabel): ?>
+                        <span><?= Security::e($attributeLabel) ?></span>
+                      <?php endforeach ?>
+                    </div>
+                  <?php endif ?>
+                  <div class="kingdom-card-foot">
+                    <span class="kingdom-verified"><?= Security::e($titleInfo[2]) ?></span>
+                    <strong><?= Security::e($titleInfo[3]) ?> <b>↗</b></strong>
+                  </div>
+                </div>
+              </a>
+            <?php endforeach; ?>
+          </div>
 
-    <div class="card-grid">
-      <?php foreach ($feat as $f): ?>
-        <a href="<?= BASE_URL ?>/listing/<?= (int)$f['id'] ?>" class="card squircle glass" style="text-decoration:none;color:inherit;padding:var(--sp-4);">
-          <div class="row spread mb-2">
-            <span class="badge info"><?= Security::e($f['cat_name']) ?></span>
-            <span class="badge-verified">✓ ยืนยันตัวตน</span>
+          <div class="kingdom-expand-grid">
+            <a href="<?= BASE_URL ?>/search?category=work"><span>💼</span><strong>งาน &amp; ฟรีแลนซ์</strong><b>→</b></a>
+            <a href="<?= BASE_URL ?>/search?category=business"><span>🏪</span><strong>ธุรกิจ &amp; แฟรนไชส์</strong><b>→</b></a>
+            <a href="<?= BASE_URL ?>/search?category=b2b"><span>⚙️</span><strong>เครื่องจักร &amp; B2B</strong><b>→</b></a>
+            <a href="<?= BASE_URL ?>/search?category=pet"><span>🌾</span><strong>สัตว์เลี้ยง &amp; เกษตร</strong><b>→</b></a>
           </div>
-          <strong style="display:block;font-size:var(--fs-md);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?= Security::e($f['title']) ?>">
-            <?= Security::e($f['title']) ?>
-          </strong>
-          <div class="price" style="font-size:var(--fs-xl);font-weight:800;color:var(--c-primary);margin-bottom:6px;">
-            ฿<?= number_format((float)$f['price'], 0) ?>
+        </section>
+
+      <?php elseif ($type === 'featured_listings'): ?>
+        <!-- Daily Recommended Items (Featured) -->
+        <section class="kingdom-trending mb-6">
+          <div class="kingdom-trending-head mb-4">
+            <div>
+              <h2>รายการยอดนิยมล่าสุดทั่วอาณาจักร</h2>
+              <p class="muted">ประกาศออนไลน์ล่าสุดจากผู้ขายในแต่ละหมวดหมู่</p>
+            </div>
+            <div class="kingdom-tabs" role="tablist" aria-label="กรองรายการยอดนิยม">
+              <button type="button" class="active" data-filter="all">ทั้งหมด</button>
+              <button type="button" data-filter="estates">อสังหาฯ</button>
+              <button type="button" data-filter="motors">รถยนต์</button>
+              <button type="button" data-filter="tech">มือถือ</button>
+              <button type="button" data-filter="everything">สรรพสิ่ง</button>
+            </div>
           </div>
-          <div class="muted" style="font-size:var(--fs-xs)">
-            📍 <?= Security::e($f['province'] ?: 'กรุงเทพมหานคร') ?>
+
+          <div class="kingdom-trending-grid">
+            <?php foreach ($feat as $f): 
+              $cardItem = $f;
+              $cardCategory = [
+                'name_th' => $f['cat_name'],
+                'code' => $f['cat_code'],
+              ];
+              $cardFavorites = $userFavIds;
+              include BELUGA_ROOT . '/views/components/listing-card.php';
+            endforeach; if (!$feat): ?>
+              <div class="glass panel kingdom-empty" style="grid-column:1/-1;text-align:center;padding:var(--sp-6);">
+                <p class="muted">ยังไม่มีรายการประกาศแนะนำ — เริ่มลงประกาศคนแรกได้ทันที</p>
+                <a class="btn btn-seller" href="<?= BASE_URL ?>/dashboard/new-listing">+ ลงประกาศขาย</a>
+              </div>
+            <?php endif; ?>
           </div>
-        </a>
-      <?php endforeach; if (!$feat): ?>
-        <div class="glass panel" style="grid-column:1/-1;text-align:center;padding:var(--sp-6);">
-          <p class="muted">ยังไม่มีรายการประกาศแนะนำ — เริ่มลงประกาศคนแรกได้ทันที</p>
-          <a class="btn btn-seller" href="<?= BASE_URL ?>/dashboard/new-listing">+ ลงประกาศขาย</a>
-        </div>
+        </section>
+
+      <?php elseif ($type === 'cta_banner'): ?>
+        <!-- Seller Callout Banner -->
+        <section class="kingdom-cta mb-6">
+          <div class="kingdom-cta-copy">
+            <span>สำหรับผู้ขายมืออาชีพ</span>
+            <h2>เปิดร้านใน Beluga Empire<br>และเข้าถึงผู้ซื้อทั่วอาณาจักร</h2>
+            <p>เพิ่มโควตาประกาศ ควบคุมร้านค้า พร้อมระบบยืนยันตัวตนผู้ขายเพื่อสร้างความมั่นใจในการซื้อขาย</p>
+          </div>
+          <div class="kingdom-cta-actions">
+            <a href="<?= BASE_URL ?>/dashboard/new-listing" class="btn btn-seller">＋ ลงประกาศขาย</a>
+            <a href="<?= BASE_URL ?>/packages" class="btn btn-primary">ดูแพ็กเกจร้านค้า</a>
+            <div class="kingdom-cta-stats" id="kingdomCtaStats">
+              <div><strong id="statUsers"><?= number_format($totalUserCount) ?></strong><span>ผู้ใช้งาน</span></div>
+              <div><strong id="statListings"><?= number_format($totalListingCount) ?></strong><span>ประกาศออนไลน์</span></div>
+              <div><strong id="statVerified"><?= number_format($verifiedSellerCount) ?></strong><span>ผู้ขายยืนยันตัวตน</span></div>
+            </div>
+          </div>
+        </section>
+
+      <?php elseif ($type === 'rich_text'): ?>
+        <!-- Rich Text Block -->
+        <section class="glass panel squircle mb-6">
+          <div style="line-height:1.7;">
+            <?= $cfg['html'] ?? '' ?>
+          </div>
+        </section>
       <?php endif; ?>
-    </div>
-  </section>
 
-  <!-- Seller Callout Banner -->
-  <section class="glass panel squircle" style="background:linear-gradient(135deg, rgba(249,115,22,0.1), rgba(10,99,232,0.08));padding:var(--sp-6);text-align:center;">
-    <h2 style="font-size:var(--fs-2xl);font-weight:800;margin-bottom:var(--sp-2);">พร้อมเปิดร้านหรือขายสินค้าของคุณแล้วหรือยัง?</h2>
-    <p class="muted" style="max-width:600px;margin:0 auto var(--sp-4);">
-      เข้าร่วมอาณาจักร Beluga เชื่อมโยงกับผู้ซื้อนับล้าน พร้อมระบบ Escrow ดูแลความปลอดภัยทุกยอดชำระ
-    </p>
-    <div class="row" style="justify-content:center;gap:var(--sp-3);">
-      <a href="<?= BASE_URL ?>/packages" class="btn btn-primary">ดูแพ็กเกจลงประกาศ</a>
-      <a href="<?= BASE_URL ?>/dashboard/new-listing" class="btn btn-seller">+ เริ่มลงประกาศฟรี</a>
-    </div>
-  </section>
+    <?php endforeach; ?>
+
+  <?php endif; ?>
+
 </main>
 
-<footer class="topbar" style="position:static;margin-top:var(--sp-8);border-top:1px solid var(--c-line);border-bottom:none;padding:var(--sp-6) var(--sp-4);">
-  <div style="max-width:1280px;width:100%;margin:0 auto;" class="row spread">
-    <div class="muted" style="font-size:var(--fs-sm)">
-      © <?= date('Y') ?> Beluga.com — Universal Marketplace Empire. ระบบเชื่อมโยงความปลอดภัยระดับสูง.
+<footer class="kingdom-footer">
+  <div class="kingdom-footer-inner">
+    <div class="kingdom-footer-brand">
+      <span class="kingdom-footer-mark">🐋</span>
+      <div><strong>Beluga.com</strong><span>เบลูก้า • อาณาจักรซื้อขาย</span></div>
     </div>
-    <div class="row" style="gap:var(--sp-3)">
-      <a href="<?= BASE_URL ?>/categories/motors" class="muted" style="font-size:var(--fs-sm)">ยานยนต์</a>
-      <a href="<?= BASE_URL ?>/categories/estates" class="muted" style="font-size:var(--fs-sm)">อสังหาริมทรัพย์</a>
-      <a href="<?= BASE_URL ?>/categories/tech" class="muted" style="font-size:var(--fs-sm)">ไอที</a>
-      <a href="<?= BASE_URL ?>/categories/everything" class="muted" style="font-size:var(--fs-sm)">สรรพสิ่ง</a>
+    <div class="kingdom-footer-links">
+      <div><strong>อาณาจักรหลัก</strong><a href="<?= BASE_URL ?>/categories/estates">อสังหาริมทรัพย์</a><a href="<?= BASE_URL ?>/categories/motors">รถยนต์ &amp; มอเตอร์</a><a href="<?= BASE_URL ?>/categories/tech">มือถือ &amp; ไอที</a><a href="<?= BASE_URL ?>/categories/everything">สรรพสิ่ง</a></div>
+      <div><strong>Beluga</strong><a href="<?= BASE_URL ?>/packages">แพ็กเกจร้านค้า</a><a href="<?= BASE_URL ?>/dashboard/new-listing">ลงประกาศขาย</a><a href="<?= BASE_URL ?>/search">ค้นหารายการ</a></div>
+      <div><strong>ศูนย์ช่วยเหลือ</strong><a href="<?= BASE_URL ?>/search">ค้นหาข้อมูล</a><a href="<?= BASE_URL ?>/packages">แพ็กเกจและบริการ</a><a href="<?= BASE_URL ?>/dashboard">ศูนย์ผู้ใช้</a></div>
     </div>
   </div>
+  <div class="kingdom-footer-bottom">© <?= date('Y') ?> <?= Security::e($siteName) ?> — Universal Marketplace Empire.</div>
 </footer>
+
+<?php 
+// Include iOS 27 Fluid Auth Modal component
+require_once BELUGA_ROOT . '/views/auth/modal.php'; 
+?>
+<?php if (!Auth::check() && (!empty($_GET['auth']) || !empty($_GET['login']) || !empty($_GET['invite']))): ?>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  openAuthModal('<?= !empty($_GET['invite']) ? 'invite' : (!empty($_GET['register']) ? 'register' : 'login') ?>');
+});
+</script>
+<?php endif; ?>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.kingdom-tabs button').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.kingdom-tabs button').forEach(b => b.classList.remove('active'));
+      button.classList.add('active');
+      const filter = button.dataset.filter;
+      document.querySelectorAll('.kingdom-listing-card').forEach(card => {
+        card.style.display = filter === 'all' || card.dataset.category === filter ? '' : 'none';
+      });
+    });
+  });
+
+  // Real-time Platform Counter Animation & Live Polling
+  function animateValue(el, start, end, duration = 800) {
+    if (!el || start === end) return;
+    const range = end - start;
+    const startTime = performance.now();
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + range * ease);
+      el.textContent = current.toLocaleString('th-TH');
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  async function pollPlatformStats() {
+    try {
+      const res = await fetch(BELUGA_BASE + '/api/homepage/stats');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok) return;
+
+      const userEl = document.getElementById('statUsers');
+      const listingEl = document.getElementById('statListings');
+      const verifiedEl = document.getElementById('statVerified');
+
+      if (userEl && typeof data.users === 'number') {
+        const cur = parseInt(userEl.textContent.replace(/,/g, ''), 10) || 0;
+        if (cur !== data.users) animateValue(userEl, cur, data.users);
+      }
+      if (listingEl && typeof data.listings === 'number') {
+        const cur = parseInt(listingEl.textContent.replace(/,/g, ''), 10) || 0;
+        if (cur !== data.listings) animateValue(listingEl, cur, data.listings);
+      }
+      if (verifiedEl && typeof data.verified_sellers === 'number') {
+        const cur = parseInt(verifiedEl.textContent.replace(/,/g, ''), 10) || 0;
+        if (cur !== data.verified_sellers) animateValue(verifiedEl, cur, data.verified_sellers);
+      }
+    } catch (_) {}
+  }
+
+  // Poll every 10 seconds for real-time live count updates
+  setInterval(pollPlatformStats, 10000);
+});
+</script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

@@ -7,22 +7,99 @@ $siteSettings = $db->all("SELECT * FROM settings WHERE group_name='site'");
 $settingsMap = array_column($siteSettings, 'value_text', 'key_name');
 
 $categories = $db->all("SELECT * FROM categories ORDER BY sort_order ASC");
+$attributeCounts = [];
+foreach ($db->all(
+  'SELECT category_id, COUNT(*) AS total, SUM(is_filterable=1) AS filterable
+   FROM category_attributes GROUP BY category_id'
+) as $row) {
+  $attributeCounts[(int)$row['category_id']] = $row;
+}
 
 $active = '/admin/cms';
 include BELUGA_ROOT . '/views/layouts/admin-shell.php';
 ?>
 <div class="row spread mb-4">
   <div>
-    <h1 style="font-size:var(--fs-2xl);font-weight:800;margin:0;">ระบบหลังบ้านควบคุมเว็บไซต์ (Admin CMS)</h1>
-    <p class="muted" style="font-size:var(--fs-sm);margin:4px 0 0;">แก้ไขพาดหัวหน้าแรก เปิด-ปิดหมวดหมู่ ฟีเจอร์เฉพาะหมวด ธีม และ SEO โดยไม่ต้องแก้โค้ด</p>
+    <h1 style="font-size:var(--fs-2xl);font-weight:800;margin:0;">No-Code Website Studio (Admin CMS)</h1>
+    <p class="muted" style="font-size:var(--fs-sm);margin:4px 0 0;">
+      ปรับแต่งแบรนด์ โทนสี แถบประกาศแจ้งเตือนด้านบน และเปิด-ปิดตลาด 8 หมวดหมู่ได้ทันที 100% โดยไม่ต้องแตะต้องโค้ด
+    </p>
   </div>
   <button class="btn btn-primary" onclick="saveCms()">✓ บันทึกการเปลี่ยนแปลงทั้งหมด</button>
 </div>
 
-<!-- 1. Headline & Portal Branding -->
+<!-- 1. Theme Color & Announcement Bar Studio -->
+<div class="glass panel squircle mb-5" style="padding:var(--sp-5);">
+  <h3 style="font-size:var(--fs-md);font-weight:700;margin-bottom:var(--sp-2);">
+    🎨 1. ตัวปรับแต่งธีม &amp; โทนสีเว็บไซต์ (Live Theme Customizer)
+  </h3>
+  <p class="muted" style="font-size:var(--fs-xs);margin-bottom:var(--sp-4);">
+    เมื่อเปลี่ยนสี ปุ่ม ไฮไลต์ และองค์ประกอบทั้งหน้าบ้านจะเปลี่ยนตามแบบไดนามิกทันที
+  </p>
+
+  <div class="bento-grid mb-4">
+    <div class="bento-col-6">
+      <div class="field">
+        <label>โทนสีหลักของระบบ (Primary Accent Color)</label>
+        <div class="row" style="gap:10px;">
+          <input type="color" id="primary_color_picker" value="<?= Security::e($settingsMap['primary_color'] ?? '#0071e3') ?>" style="width:48px;height:42px;border:none;border-radius:var(--r-sm);cursor:pointer;padding:0;background:transparent;" oninput="document.getElementById('primary_color').value = this.value">
+          <input type="text" id="primary_color" class="input num" value="<?= Security::e($settingsMap['primary_color'] ?? '#0071e3') ?>" style="flex:1;" oninput="document.getElementById('primary_color_picker').value = this.value">
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-col-6">
+      <div class="field">
+        <label>โทนสีปุ่มผู้ขาย / Action เด่น (Seller Accent Color)</label>
+        <div class="row" style="gap:10px;">
+          <input type="color" id="seller_color_picker" value="<?= Security::e($settingsMap['seller_color'] ?? '#ff6b00') ?>" style="width:48px;height:42px;border:none;border-radius:var(--r-sm);cursor:pointer;padding:0;background:transparent;" oninput="document.getElementById('seller_color').value = this.value">
+          <input type="text" id="seller_color" class="input num" value="<?= Security::e($settingsMap['seller_color'] ?? '#ff6b00') ?>" style="flex:1;" oninput="document.getElementById('seller_color_picker').value = this.value">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 style="font-size:var(--fs-sm);font-weight:700;margin:var(--sp-4) 0 var(--sp-2);padding-top:var(--sp-3);border-top:1px solid var(--c-line);">
+    📢 แถบประกาศแจ้งเตือนบนสุดของเว็บไซต์ (Top Announcement Bar)
+  </h4>
+  <div class="bento-grid">
+    <div class="bento-col-4">
+      <div class="field">
+        <label>การแสดงผล</label>
+        <select id="announcement_enabled" class="input">
+          <option value="1" <?= (!empty($settingsMap['announcement_enabled']) && $settingsMap['announcement_enabled'] !== '0') ? 'selected' : '' ?>>✓ เปิดแสดงผล</option>
+          <option value="0" <?= (isset($settingsMap['announcement_enabled']) && $settingsMap['announcement_enabled'] === '0') ? 'selected' : '' ?>>✕ ซ่อนไว้</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bento-col-8">
+      <div class="field">
+        <label>ข้อความประกาศ (Announcement Text)</label>
+        <input type="text" id="announcement_text" class="input" value="<?= Security::e($settingsMap['announcement_text'] ?? '🎉 ฉลองเปิดตัว Beluga Empire! ลงประกาศฟรีวันนี้ พร้อมรับความคุ้มครองและระบบยืนยันตัวตน 100%') ?>">
+      </div>
+    </div>
+
+    <div class="bento-col-6">
+      <div class="field">
+        <label>ลิงก์ปลายทางเมื่อกดประกาศ (Link URL)</label>
+        <input type="text" id="announcement_link" class="input" value="<?= Security::e($settingsMap['announcement_link'] ?? '/packages') ?>">
+      </div>
+    </div>
+
+    <div class="bento-col-6">
+      <div class="field">
+        <label>สีพื้นหลังแถบประกาศ (CSS Gradient / Color)</label>
+        <input type="text" id="announcement_bg" class="input" value="<?= Security::e($settingsMap['announcement_bg'] ?? 'linear-gradient(90deg, #0071e3 0%, #00c6ff 100%)') ?>">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Headline & Portal Branding -->
 <div class="glass panel squircle mb-5" style="padding:var(--sp-5);">
   <h3 style="font-size:var(--fs-md);font-weight:700;margin-bottom:var(--sp-3);">
-    1. พาดหัวและข้อความหลักของอาณาจักร
+    🏛️ 2. พาดหัวและข้อความหลักของอาณาจักร
   </h3>
   <div class="bento-grid">
     <div class="bento-col-6">
@@ -35,27 +112,30 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
       <div class="field">
         <label>ภาษาเริ่มต้น (Default Locale)</label>
         <select id="default_locale" class="input">
-          <option value="th" selected>ภาษาไทย (th-TH)</option>
-          <option value="en">English (en-US)</option>
+          <option value="th" <?= ($settingsMap['default_locale'] ?? 'th') === 'th' ? 'selected' : '' ?>>ภาษาไทย (th-TH)</option>
+          <option value="en" <?= ($settingsMap['default_locale'] ?? '') === 'en' ? 'selected' : '' ?>>English (en-US)</option>
         </select>
       </div>
     </div>
     <div class="bento-col-12">
       <div class="field">
         <label>คำโปรยเว็บไซต์ (Tagline / Portal Headline)</label>
-        <input type="text" id="site_tagline" class="input" value="<?= Security::e($settingsMap['site_tagline'] ?? 'ศูนย์รวมตลาดอสังหาฯ ยานยนต์ ไอที และสรรพสิ่ง') ?>">
+        <input type="text" id="site_tagline" class="input" value="<?= Security::e($settingsMap['site_tagline'] ?? 'ศูนย์รวมมหาตลาดครบวงจร อสังหาฯ ยานยนต์ ไอที และสรรพสิ่ง') ?>">
       </div>
     </div>
   </div>
 </div>
 
-<!-- 2. Category Toggles & Feature Flags -->
+<!-- 3. Category Toggles & Feature Flags -->
 <div class="glass panel squircle mb-5" style="padding:var(--sp-5);">
   <div class="row spread mb-3">
-    <h3 style="font-size:var(--fs-md);font-weight:700;margin:0;">
-      2. เปิด-ปิดหมวดหมู่ &amp; ฟีเจอร์เฉพาะหมวด
-    </h3>
-    <span class="muted" style="font-size:var(--fs-xs);">เฉพาะหมวดที่ Backend พร้อมจริง</span>
+    <div>
+      <h3 style="font-size:var(--fs-md);font-weight:700;margin:0;">
+        🛒 3. สวิตช์เปิด-ปิดมหาตลาดทั้งหมด (สลับเปิด-ปิดแบบ Real-time)
+      </h3>
+      <span class="muted" style="font-size:var(--fs-xs);">คลิกสวิตช์เพื่อเปิดหรือซ่อนจากหน้าแรกและเมนูค้นหาทันที หรือคลิก "จัดการสเปก" เพื่อเจาะลึกฟีเจอร์รายหมวด</span>
+    </div>
+    <a href="<?= BASE_URL ?>/admin/categories" class="btn btn-sm btn-seller">+ เพิ่ม / บริหารสเปกหมวดหมู่</a>
   </div>
 
   <table class="table">
@@ -63,7 +143,8 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
       <th>รหัสหมวด</th>
       <th>ชื่อหมวดหมู่ (ไทย/อังกฤษ)</th>
       <th>ฟีเจอร์เด่นเฉพาะหมวด</th>
-      <th>สถานะการเปิดใช้งาน</th>
+      <th>สถานะการเปิดออนไลน์</th>
+      <th style="text-align:right;">การจัดการสเปก</th>
     </tr>
     <?php foreach ($categories as $cat): ?>
       <tr>
@@ -73,15 +154,20 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
           <span class="muted" style="font-size:var(--fs-xs);">(<?= Security::e($cat['name_en']) ?>)</span>
         </td>
         <td class="muted" style="font-size:var(--fs-xs);">
-          <?= ['estates' => 'แผนที่ BTS/MRT, คอนโด, พื้นที่ ตร.ม.', 'motors' => 'เช็กลิสต์ 200 จุด, สเปกไมล์, ทดลองขับ', 'tech' => 'สเปก Apple Compare, เช็กสุขภาพแบต', 'everything' => 'ของสะสม Rare, ปีผลิต, ตรวจแท้'][$cat['code']] ?? 'หมวดหมู่ขยายอนาคต' ?>
+          <?= (int)($attributeCounts[(int)$cat['id']]['total'] ?? 0) ?> ฟิลด์สเปก · <?= (int)($attributeCounts[(int)$cat['id']]['filterable'] ?? 0) ?> ตัวกรอง
         </td>
         <td>
           <label class="row" style="gap:6px;cursor:pointer;">
-            <input type="checkbox" class="cat-toggle" data-id="<?= (int)$cat['id'] ?>" <?= $cat['is_enabled'] ? 'checked' : '' ?>>
-            <span class="badge <?= $cat['is_enabled'] ? 'success' : '' ?>">
-              <?= $cat['is_enabled'] ? 'เปิดใช้งานออนไลน์' : 'ปิดชั่วคราว' ?>
+            <input type="checkbox" class="cat-toggle" data-id="<?= (int)$cat['id'] ?>" <?= $cat['is_enabled'] ? 'checked' : '' ?> onchange="toggleCategory(<?= (int)$cat['id'] ?>, this.checked, this)">
+            <span class="badge <?= $cat['is_enabled'] ? 'success' : '' ?>" id="badge_cat_<?= (int)$cat['id'] ?>">
+              <?= $cat['is_enabled'] ? '✓ เปิดใช้งานออนไลน์' : '✕ ปิดชั่วคราว' ?>
             </span>
           </label>
+        </td>
+        <td style="text-align:right;">
+          <a class="btn btn-xs btn-ghost" href="<?= BASE_URL ?>/admin/categories?category_id=<?= (int)$cat['id'] ?>">
+            ⚙️ จัดการสเปก/ตัวกรอง
+          </a>
         </td>
       </tr>
     <?php endforeach; ?>
@@ -97,11 +183,36 @@ async function saveCms() {
         site_name: document.getElementById('site_name').value.trim(),
         site_tagline: document.getElementById('site_tagline').value.trim(),
         default_locale: document.getElementById('default_locale').value,
+        primary_color: document.getElementById('primary_color').value.trim(),
+        seller_color: document.getElementById('seller_color').value.trim(),
+        announcement_enabled: document.getElementById('announcement_enabled').value,
+        announcement_text: document.getElementById('announcement_text').value.trim(),
+        announcement_link: document.getElementById('announcement_link').value.trim(),
+        announcement_bg: document.getElementById('announcement_bg').value.trim(),
       }
     });
-    BelugaToast.success('บันทึกการตั้งค่า CMS เรียบร้อยแล้ว!');
+    BelugaToast.success('บันทึกการตั้งค่า No-Code Studio เรียบร้อยแล้ว!');
+    setTimeout(() => location.reload(), 600);
   } catch (err) {
     BelugaToast.error(err.message || 'บันทึกไม่สำเร็จ');
+  }
+}
+
+async function toggleCategory(id, isEnabled, checkboxEl) {
+  try {
+    await BelugaAPI.post('/categories/toggle', {
+      id: id,
+      is_enabled: isEnabled ? 1 : 0
+    });
+    const badge = document.getElementById('badge_cat_' + id);
+    if (badge) {
+      badge.textContent = isEnabled ? '✓ เปิดใช้งานออนไลน์' : '✕ ปิดชั่วคราว';
+      badge.className = 'badge ' + (isEnabled ? 'success' : '');
+    }
+    BelugaToast.success(isEnabled ? 'เปิดหมวดหมู่บนหน้าเว็บแล้ว' : 'ซ่อนหมวดหมู่จากหน้าเว็บแล้ว');
+  } catch (err) {
+    BelugaToast.error(err.message || 'เปลี่ยนสถานะไม่สำเร็จ');
+    checkboxEl.checked = !isEnabled; // Revert
   }
 }
 </script>

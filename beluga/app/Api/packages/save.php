@@ -15,6 +15,8 @@ $maxImages = max(1, min(30, (int)($payload['max_images_per_listing'] ?? 5)));
 $features = (array)($payload['features'] ?? []);
 $isActive = !empty($payload['is_active']);
 $highlightColor = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($payload['highlight_color'] ?? '')) ? $payload['highlight_color'] : '';
+$db = Database::i();
+$featuresJson = null;
 
 if ($id > 0) {
   $old = $db->one("SELECT * FROM packages WHERE id=?", [$id]);
@@ -24,14 +26,13 @@ if ($id > 0) {
   if (!isset($payload['price'])) $price = (float)$old['price'];
   if (!isset($payload['duration_days'])) $durationDays = (int)$old['duration_days'];
   if (!isset($payload['max_listings'])) $maxListings = (int)$old['max_listings'];
-  if (!isset($payload['features'])) $featuresJson = $old['features_json'];
+  if (!isset($payload['features'])) $featuresJson = (string)$old['features_json'];
 } elseif ($nameTh === '') {
   Response::fail('กรุณาตั้งชื่อแพ็กเกจ (ไทย)', 422);
 }
 if ($price < 0) Response::fail('ราคาไม่ถูกต้อง', 422);
 
-$db = Database::i();
-$featuresJson = json_encode(array_values(array_filter(array_map('trim', $features))), JSON_UNESCAPED_UNICODE);
+$featuresJson = $featuresJson ?? json_encode(array_values(array_filter(array_map('trim', $features))), JSON_UNESCAPED_UNICODE);
 $uid = Beluga\Core\Auth::id();
 
 if ($id > 0) {

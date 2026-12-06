@@ -1,0 +1,101 @@
+<?php
+declare(strict_types=1);
+use Beluga\Core\{Auth, Database, Request, Response, Audit, RBAC, DealNotifier};
+
+RBAC::guardUser();
+$uid = Auth::id();
+$db = Database::i();
+
+$payload = Request::jsonBody();
+$listingId = (int)($payload['listing_id'] ?? 0);
+$shippingName = trim((string)($payload['shipping_name'] ?? ''));
+$shippingPhone = trim((string)($payload['shipping_phone'] ?? ''));
+$shippingAddress = trim((string)($payload['shipping_address'] ?? ''));
+
+if (!$listingId) {
+  Response::fail('ไม่พบรหัสสินค้าที่ต้องการสั่งซื้อ', 422);
+}
+
+if ($shippingAddress === '') {
+  Response::fail('กรุณาระบุที่อยู่สำหรับจัดส่งสินค้า', 422);
+}
+
+$listing = $db->one("SELECT * FROM listings WHERE id=? AND status='active'", [$listingId]);
+if (!$listing) {
+  Response::fail('สินค้านี้ไม่พร้อมจำหน่ายหรือถูกปิดไปแล้ว', 404);
+}
+
+if ((int)$listing['user_id'] === $uid) {
+  Response::fail('คุณไม่สามารถสั่งซื้อสินค้าของตัวเองได้', 422);
+}
+
+// User details fallback
+if ($shippingName === '') {
+  $user = Auth::user();
+  $shippingName = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''));
+  if ($shippingName === '') $shippingName = 'ผู้สั่งซื้อ Beluga';
+}
+
+$totalAmount = (float)$listing['price'];
+$commissionRate = 5.00; // 5% Platform fee
+$commissionAmount = round($totalAmount * ($commissionRate / 100), 2);
+$sellerNetAmount = round($totalAmount - $commissionAmount, 2);
+
+$orderNo = 'ORD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+
+$orderId = $db->transaction(function () use (
+  $db, $orderNo, $listingId, $uid, $listing, $totalAmount,
+  $commissionRate, $commissionAmount, $sellerNetAmount,
+  $shippingName, $shippingPhone, $shippingAddress
+): int {
+  $id = $db->insert(
+    "INSERT INTO orders 
+      (order_no, listing_id, buyer_id, seller_id, total_amount, commission_rate, commission_amount, seller_net_amount,
+       shipping_name, shipping_phone, shipping_address, payment_status, fulfillment_status, payout_status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', 'pending', 'pending')",
+    [
+      $orderNo, $listingId, $uid, (int)$listing['user_id'], $totalAmount,
+      $commissionRate, $commissionAmount, $sellerNetAmount,
+      $shippingName, $shippingPhone, $shippingAddress
+    ]
+  );
+
+  // Initial tracking event: Order Paid & Waiting for Seller to Ship
+  $db->insert(
+    "INSERT INTO order_trackings (order_id, status_key, status_title, status_desc, location_name, lat, lng)
+     VALUES (?, 'order_created', 'ชำระเงินสำเร็จแล้ว', 'ระบบได้รับยอดชำระเงินเรียบร้อย รอผู้ขายเตรียมจัดส่งสินค้า', 'ศูนย์กลาง Beluga Platform', 13.7563, 100.5018)",
+    [$id]
+  );
+
+  // Send Dual-Party Deal Notification and insert system card into Chat Room
+  $createdOrder = [
+    'id' => $id,
+    'order_no' => $orderNo,
+    'listing_id' => $listingId,
+    'buyer_id' => $uid,
+    'seller_id' => (int)$listing['user_id'],
+    'total_amount' => $totalAmount,
+    'seller_net_amount' => $sellerNetAmount,
+    'shipping_name' => $shippingName,
+    'shipping_phone' => $shippingPhone
+  ];
+  DealNotifier::orderCreated($createdOrder, $listing);
+
+  Audit::log('order.created', 'orders', $id, [
+    'order_no' => $orderNo,
+    'total_amount' => $totalAmount,
+    'commission_amount' => $commissionAmount,
+    'seller_net_amount' => $sellerNetAmount
+  ]);
+
+  return $id;
+});
+
+Response::ok([
+  'order_id' => $orderId,
+  'order_no' => $orderNo,
+  'total_amount' => $totalAmount,
+  'commission_amount' => $commissionAmount,
+  'seller_net_amount' => $sellerNetAmount,
+  'message' => 'สร้างคำสั่งซื้อและบันทึกการชำระเงินเรียบร้อยแล้ว'
+]);

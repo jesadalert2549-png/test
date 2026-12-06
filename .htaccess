@@ -1,0 +1,23 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Deny access to sensitive files
+    <FilesMatch "(^\.env|\.sql$|\.log$)">
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+        <IfModule !mod_authz_core.c>
+            Order Deny,Allow
+            Deny from all
+        </IfModule>
+    </FilesMatch>
+
+    # If already inside beluga/public or test/beluga/public, pass through
+    RewriteCond %{REQUEST_URI} ^/beluga/public [OR]
+    RewriteCond %{REQUEST_URI} ^/test/beluga/public
+    RewriteRule ^ - [L]
+
+    # Hostinger public_html root routing: Send all traffic to beluga/public/
+    RewriteRule ^$ beluga/public/ [L]
+    RewriteRule ^(.*)$ beluga/public/$1 [L]
+</IfModule>

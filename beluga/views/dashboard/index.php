@@ -32,14 +32,11 @@ $upcomingBookings = $db->all(
   [$uid]
 );
 
-// Recent Escrow Orders & Status
-$escrows = $db->all(
-  "SELECT e.*, l.title, u.first_name AS seller_name
-   FROM escrows e
-   JOIN listings l ON l.id = e.listing_id
-   JOIN users u ON u.id = e.seller_id
-   WHERE e.buyer_id = ?
-   ORDER BY e.id DESC LIMIT 10",
+$myListings = $db->all(
+  "SELECT id, title, price, status
+   FROM listings
+   WHERE user_id = ?
+   ORDER BY created_at DESC LIMIT 5",
   [$uid]
 );
 
@@ -54,6 +51,8 @@ $chats = $db->all(
   [$uid, $uid, $uid]
 );
 
+$embedded = (string)($_GET['embed'] ?? '') === '1';
+$bodyClass = $embedded ? 'dashboard-embed' : '';
 $title = 'แดชบอร์ดผู้ใช้ — Beluga.com';
 include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
@@ -65,7 +64,10 @@ include BELUGA_ROOT . '/views/layouts/head.php';
     <div style="margin-left:var(--sp-4);" class="row" style="gap:6px;">
       <a class="btn btn-sm btn-ghost active" href="<?= BASE_URL ?>/dashboard">แดชบอร์ดผู้ใช้</a>
       <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/dashboard/seller">แดชบอร์ดผู้ขาย &amp; ร้านค้า</a>
-      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/chat">แชท &amp; Escrow</a>
+      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/dashboard/inbox">
+        กล่องข้อความ
+        <span class="badge info" data-inbox-count style="display:none;background:#ff3b30;color:#fff;font-weight:700;border-radius:999px;padding:2px 7px;">0</span>
+      </a>
     </div>
     <div class="row" style="gap:var(--sp-2)">
       <a class="btn btn-sm btn-seller" href="<?= BASE_URL ?>/dashboard/new-listing">+ ลงประกาศขาย</a>
@@ -112,7 +114,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
   </div>
 
   <div class="bento-grid">
-    <!-- Left Column: Upcoming Appointments & Escrow Transactions -->
+    <!-- Left Column: Upcoming Appointments & Seller Listings -->
     <div class="bento-col-8">
       <!-- 1. Upcoming Appointments / Test Drives -->
       <div class="glass panel squircle mb-4" style="padding:var(--sp-5);">
@@ -151,39 +153,32 @@ include BELUGA_ROOT . '/views/layouts/head.php';
         <?php endif; ?>
       </div>
 
-      <!-- 2. Escrow Purchases & Safety Records -->
+      <!-- 2. Recent Seller Listings -->
       <div class="glass panel squircle mb-4" style="padding:var(--sp-5);">
         <div class="row spread mb-3">
-          <h3 style="font-size:var(--fs-md);font-weight:700;margin:0;">🔒 ประวัติคำสั่งซื้อและยอดพักเงิน Escrow</h3>
-          <span class="muted" style="font-size:var(--fs-xs);"><?= count($escrows) ?> ธุรกรรม</span>
+          <h3 style="font-size:var(--fs-md);font-weight:700;margin:0;">ประกาศล่าสุดของคุณ</h3>
+          <a href="<?= BASE_URL ?>/dashboard/seller" class="muted" style="font-size:var(--fs-xs);">จัดการประกาศ</a>
         </div>
-
-        <?php if ($escrows): ?>
+        <?php if ($myListings): ?>
           <div style="overflow-x:auto;">
             <table class="table">
               <tr>
-                <th>สินค้า</th>
-                <th>ยอดเงิน Escrow</th>
-                <th>ผู้ขาย</th>
-                <th>สถานะเงินพัก</th>
+                <th>รายการ</th>
+                <th>ราคา</th>
+                <th>สถานะ</th>
                 <th></th>
               </tr>
-              <?php foreach ($escrows as $e): ?>
+              <?php foreach ($myListings as $listing): ?>
                 <tr>
-                  <td><strong><?= Security::e($e['title']) ?></strong></td>
-                  <td class="price" style="font-weight:700;color:var(--c-primary);">฿<?= number_format((float)$e['amount'], 0) ?></td>
-                  <td><?= Security::e($e['seller_name']) ?></td>
+                  <td><strong><?= Security::e($listing['title']) ?></strong></td>
+                  <td class="price" style="font-weight:700;color:var(--c-primary);">฿<?= number_format((float)$listing['price'], 0) ?></td>
                   <td>
-                    <?php if ($e['status'] === 'funds_held'): ?>
-                      <span class="badge warning">🔒 เงินพักในระบบกลาง</span>
-                    <?php elseif ($e['status'] === 'released'): ?>
-                      <span class="badge success">✓ ปล่อยเงินสำเร็จ</span>
-                    <?php else: ?>
-                      <span class="badge"><?= Security::e($e['status']) ?></span>
-                    <?php endif; ?>
+                    <span class="badge <?= $listing['status'] === 'active' ? 'success' : ($listing['status'] === 'pending' ? 'warning' : 'info') ?>">
+                      <?= Security::e($listing['status']) ?>
+                    </span>
                   </td>
                   <td>
-                    <a href="<?= BASE_URL ?>/chat?thread=<?= (int)$e['thread_id'] ?>" class="btn btn-sm btn-ghost">ดูห้องแชท</a>
+                    <a href="<?= BASE_URL ?>/listing/<?= (int)$listing['id'] ?>" class="btn btn-sm btn-ghost">ดูประกาศ</a>
                   </td>
                 </tr>
               <?php endforeach; ?>
@@ -191,7 +186,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           </div>
         <?php else: ?>
           <p class="muted" style="text-align:center;padding:var(--sp-5);font-size:var(--fs-sm);margin:0;">
-            ยังไม่มีคำสั่งซื้อผ่านระบบ Escrow ทุกยอดซื้อขายผ่านแชทจะปลอดภัย 100%
+            ยังไม่มีประกาศของคุณ เริ่มลงรายการแรกได้จากแดชบอร์ดผู้ขาย
           </p>
         <?php endif; ?>
       </div>

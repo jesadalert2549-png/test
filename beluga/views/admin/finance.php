@@ -6,8 +6,8 @@ $db = Database::i();
 // Financial Metrics
 $totalRevenue = (float)$db->val("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status='paid'");
 $pendingRevenue = (float)$db->val("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status IN ('pending','pending_verification','processing')");
-$escrowHeld = (float)$db->val("SELECT COALESCE(SUM(amount), 0) FROM escrows WHERE status='funds_held'");
-$escrowReleased = (float)$db->val("SELECT COALESCE(SUM(amount), 0) FROM escrows WHERE status='released'");
+$todayRevenue = (float)$db->val("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status='paid' AND DATE(created_at) = CURDATE()");
+$totalSubscribers = (int)$db->val("SELECT COUNT(DISTINCT user_id) FROM user_packages WHERE status='active'");
 
 // Financial Ledger (Recent Transactions)
 $ledger = $db->all(
@@ -19,23 +19,13 @@ $ledger = $db->all(
    ORDER BY p.created_at DESC LIMIT 50"
 );
 
-// Escrow Ledger
-$escrowList = $db->all(
-  "SELECT e.*, l.title, ub.email AS buyer_email, us.email AS seller_email
-   FROM escrows e
-   JOIN listings l ON l.id = e.listing_id
-   JOIN users ub ON ub.id = e.buyer_id
-   JOIN users us ON us.id = e.seller_id
-   ORDER BY e.opened_at DESC LIMIT 20"
-);
-
 $active = '/admin/payments';
 include BELUGA_ROOT . '/views/layouts/admin-shell.php';
 ?>
 <div class="row spread mb-4">
   <div>
     <h1 style="font-size:var(--fs-2xl);font-weight:800;margin:0;">ระบบการเงินอาณาจักร (Empire Finance)</h1>
-    <p class="muted" style="font-size:var(--fs-sm);margin:4px 0 0;">ภาพรวมกระแสเงินสด ยอดเงินพักในระบบ Escrow และประวัติธุรกรรมทั้งหมด</p>
+    <p class="muted" style="font-size:var(--fs-sm);margin:4px 0 0;">ภาพรวมกระแสเงินสด รายได้จากแพ็กเกจสมาชิก และประวัติธุรกรรมทั้งหมด</p>
   </div>
   <div class="row" style="gap:var(--sp-2)">
     <a href="<?= BASE_URL ?>/admin/payments" class="btn btn-sm btn-primary">ศูนย์อนุมัติชำระเงิน →</a>
@@ -66,21 +56,21 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
 
   <div class="bento-col-3">
     <div class="card squircle glass" style="padding:var(--sp-4);">
-      <div class="muted" style="font-size:var(--fs-xs);">ยอดเงินพักปลอดภัย (Escrow Funds Held)</div>
+      <div class="muted" style="font-size:var(--fs-xs);">รายได้วันนี้ (Today's Revenue)</div>
       <div class="price" style="font-size:var(--fs-2xl);font-weight:800;color:var(--c-primary);margin:6px 0;">
-        ฿<?= number_format($escrowHeld, 2) ?>
+        ฿<?= number_format($todayRevenue, 2) ?>
       </div>
-      <span class="badge info">พักในบัญชีกลาง</span>
+      <span class="badge info">ยอดรับประจำวัน</span>
     </div>
   </div>
 
   <div class="bento-col-3">
     <div class="card squircle glass" style="padding:var(--sp-4);">
-      <div class="muted" style="font-size:var(--fs-xs);">ยอด Escrow ปล่อยให้ร้านค้าแล้ว</div>
+      <div class="muted" style="font-size:var(--fs-xs);">ร้านค้าสมาชิก (Active Subscriptions)</div>
       <div class="price" style="font-size:var(--fs-2xl);font-weight:800;margin:6px 0;">
-        ฿<?= number_format($escrowReleased, 2) ?>
+        <?= number_format($totalSubscribers) ?>
       </div>
-      <span class="badge">ปิดรายการสำเร็จ</span>
+      <span class="badge">ร้านค้าพร้อมใช้งาน</span>
     </div>
   </div>
 </div>
@@ -118,39 +108,6 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
           <td class="muted" style="font-size:var(--fs-xs);"><?= Security::e(substr((string)$item['created_at'], 0, 16)) ?></td>
         </tr>
       <?php endforeach; ?>
-    </table>
-  </div>
-</div>
-
-<!-- Escrow Ledger -->
-<div class="glass panel squircle" style="padding:var(--sp-5);">
-  <h3 style="font-size:var(--fs-md);font-weight:700;margin-bottom:var(--sp-4);">สมุดบันทึกสัญญา Escrow กลาง</h3>
-  <div style="overflow-x:auto;">
-    <table class="table">
-      <tr>
-        <th>รหัส Escrow</th>
-        <th>ประกาศสินค้า</th>
-        <th>ผู้ซื้อ</th>
-        <th>ผู้ขาย</th>
-        <th>ยอดเงินพัก</th>
-        <th>สถานะสัญญา</th>
-      </tr>
-      <?php foreach ($escrowList as $esc): ?>
-        <tr>
-          <td class="num">ESC-#<?= (int)$esc['id'] ?></td>
-          <td><strong><?= Security::e($esc['title']) ?></strong></td>
-          <td class="muted"><?= Security::e($esc['buyer_email']) ?></td>
-          <td class="muted"><?= Security::e($esc['seller_email']) ?></td>
-          <td class="price" style="font-weight:700;">฿<?= number_format((float)$esc['amount'], 2) ?></td>
-          <td>
-            <span class="badge <?= $esc['status'] === 'funds_held' ? 'warning' : 'success' ?>">
-              <?= Security::e($esc['status']) ?>
-            </span>
-          </td>
-        </tr>
-      <?php endforeach; if (!$escrowList): ?>
-        <tr><td colspan="6" class="muted" style="text-align:center;padding:var(--sp-4);">ยังไม่มีสัญญา Escrow</td></tr>
-      <?php endif; ?>
     </table>
   </div>
 </div>

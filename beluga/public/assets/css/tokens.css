@@ -4,49 +4,71 @@
    blur, z-index, breakpoints, motion curves.
    ===================================================================== */
 :root {
-  /* -- Color: light surfaces with deep ink -- */
-  --c-bg: #f2f4f8;
-  --c-bg-alt: #e8ecf3;
-  --c-surface: rgba(255, 255, 255, .62);          /* liquid glass panel */
+  /* -- Color: ergonomic soft neutral surfaces with deep contrast ink -- */
+  --c-bg: #eaedf2;
+  --c-bg-alt: #e2e6ec;
+  --c-surface: rgba(255, 255, 255, .90);          /* solid crisp contrast card */
   --c-surface-solid: #ffffff;
-  --c-surface-strong: rgba(255, 255, 255, .85);
-  --c-ink: #10141c;
-  --c-ink-2: #3c4353;
-  --c-ink-3: #6b7385;
-  --c-line: rgba(16, 20, 28, .08);
+  --c-surface-strong: rgba(255, 255, 255, .96);
+  --c-surface-translucent: rgba(255, 255, 255, .75);
+  --c-ink: #0f172a;                               /* Deep Slate (Sharp Contrast) */
+  --c-ink-2: #283548;
+  --c-ink-3: #4b586e;                             /* High contrast muted text */
+  --c-line: rgba(15, 23, 42, .12);
+  --c-line-subtle: rgba(15, 23, 42, .08);
 
-  --c-primary: #0a63e8;
+  --c-primary: #0071e3;                           /* Apple Signature Blue */
+  --c-primary-hover: #0077ed;
   --c-primary-ink: #ffffff;
-  --c-seller: #f97316;
+  --c-seller: #ff6b00;                            /* Warm Apple Coral/Orange */
+  --c-seller-hover: #f06000;
   --c-seller-ink: #ffffff;
-  --c-success: #16a34a;
-  --c-warning: #d97706;
-  --c-danger: #dc2626;
+  --c-success: #34c759;                           /* Apple Green */
+  --c-warning: #ff9f0a;                           /* Apple Orange */
+  --c-danger: #ff3b30;                            /* Apple Red */
 
-  /* -- Typography: Thai + English, tabular numerals for figures -- */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
-    "Segoe UI", "Noto Sans Thai", "Sarabun", system-ui, sans-serif;
-  --fs-2xs: .6875rem; --fs-xs: .75rem; --fs-sm: .8125rem;
-  --fs-base: .9375rem; --fs-md: 1rem; --fs-lg: 1.125rem;
-  --fs-xl: 1.375rem; --fs-2xl: 1.75rem; --fs-3xl: 2.25rem; --fs-hero: 3.25rem;
+  /* -- Typography: Modern High-Legibility System (Space Grotesk + Noto Sans Thai + Inter + Apple Fallback) -- */
+  --font-display: "Space Grotesk", "Noto Sans Thai", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --font-body: "Noto Sans Thai", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: "Inter", "IBM Plex Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-body);
+
+  --fs-2xs: .875rem;   /* 14px */
+  --fs-xs: .9375rem;   /* 15px */
+  --fs-sm: 1rem;       /* 16px */
+  --fs-base: 1.0625rem;/* 17px */
+  --fs-md: 1.125rem;   /* 18px */
+  --fs-lg: 1.3125rem;  /* 21px */
+  --fs-xl: 1.625rem;   /* 26px */
+  --fs-2xl: 2.125rem;  /* 34px */
+  --fs-3xl: 2.625rem;  /* 42px */
+  --fs-hero: clamp(2.25rem, 4.5vw, 3.25rem);
   --tnum: font-variant-numeric: tabular-nums;
 
   /* -- Spacing scale (4pt base) -- */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
   --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
 
-  /* -- Radius: soft Apple-like -- */
-  --r-sm: 10px; --r-md: 16px; --r-lg: 22px; --r-xl: 30px; --r-full: 999px;
+  /* -- Radius: genuine Apple rounded squircle -- */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-2xl: 40px;
+  --r-full: 9999px;
 
-  /* -- Shadows: soft, floating -- */
-  --sh-1: 0 1px 2px rgba(16,20,28,.06), 0 2px 8px rgba(16,20,28,.05);
-  --sh-2: 0 4px 12px rgba(16,20,28,.08), 0 12px 32px rgba(16,20,28,.08);
-  --sh-3: 0 12px 40px rgba(16,20,28,.14), 0 32px 80px rgba(16,20,28,.10);
+  /* -- Shadows: multi-layered diffuse Apple atmospheric lighting -- */
+  --sh-sm: 0 2px 8px -2px rgba(15, 23, 42, .04), 0 1px 4px -1px rgba(15, 23, 42, .02);
+  --sh-1: 0 4px 16px -2px rgba(15, 23, 42, .05), 0 2px 6px -1px rgba(15, 23, 42, .03);
+  --sh-2: 0 10px 30px -4px rgba(15, 23, 42, .07), 0 4px 12px -2px rgba(15, 23, 42, .04);
+  --sh-3: 0 24px 50px -12px rgba(15, 23, 42, .12), 0 8px 24px -4px rgba(15, 23, 42, .06);
+  --sh-glass: inset 0 1px 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 1px 0 rgba(0, 0, 0, .02);
 
-  /* -- Liquid Glass blur -- */
-  --blur-sm: saturate(1.4) blur(10px);
-  --blur-md: saturate(1.6) blur(22px);
-  --blur-lg: saturate(1.8) blur(40px);
+  /* -- Liquid Glass blur: vibrant Apple specular glass -- */
+  --blur-sm: saturate(180%) blur(12px);
+  --blur-md: saturate(190%) blur(24px);
+  --blur-lg: saturate(200%) blur(40px);
 
   /* -- Z-index layers -- */
   --z-nav: 100; --z-drawer: 300; --z-popup: 500; --z-toast: 700; --z-modal-top: 900;
@@ -54,10 +76,16 @@
   /* -- Breakpoints (reference) -- */
   --bp-mobile: 640px; --bp-tablet: 900px; --bp-desktop: 1200px;
 
-  /* -- Motion: spring-ish curves -- */
-  --ease-spring: cubic-bezier(.34, 1.3, .5, 1);
-  --ease-out: cubic-bezier(.22, .8, .3, 1);
-  --dur-fast: 140ms; --dur-base: 240ms; --dur-slow: 420ms;
+  /* -- Motion: True Physics Spring Curves (SwiftUI / iOS 27 Calibrated) -- */
+  --ease-spring: cubic-bezier(.175, .885, .32, 1.275);   /* Interactive Spring */
+  --ease-spring-snappy: cubic-bezier(.19, 1, .22, 1);    /* High-velocity snap */
+  --ease-spring-bouncy: cubic-bezier(.34, 1.56, .64, 1); /* Card popup & drawer bounce */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);               /* Apple fluid deceleration */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 460ms;
+  --dur-spring: 520ms;
 }
 
 /* Enforce Light-Only Scheme (Disabled Dark Mode) */

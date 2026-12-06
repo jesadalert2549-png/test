@@ -15,7 +15,7 @@ if (!$t || ((int)$t['buyer_id'] !== $uid && (int)$t['seller_id'] !== $uid)) {
 
 $after = Request::int('after_id');
 $rows = $db->all(
-  "SELECT m.id, m.sender_id, m.body, m.created_at, u.first_name
+  "SELECT m.id, m.sender_id, m.body, m.attachment_mime, m.created_at, u.first_name
    FROM chat_messages m JOIN users u ON u.id=m.sender_id
    WHERE m.thread_id=? AND m.id>? ORDER BY m.id ASC LIMIT 200", [$threadId, $after]);
 

@@ -9,7 +9,7 @@ CREATE DATABASE IF NOT EXISTS beluga
 USE beluga;
 
 -- ---------------- CORE RBAC ----------------
-DROP TABLE IF EXISTS audit_logs, notifications, notification_channels, escrows, chat_messages, chat_threads, bookings, user_packages, payment_events, payments, listings, packages, search_queries, listing_favorites, listing_images, category_attributes, categories, page_versions, pages, homepage_sections, component_registry, nav_items, nav_menus, redirects, maintenance_state, settings, rate_limits, staff_invitations, user_sessions, users, role_permissions, permissions, roles;
+DROP TABLE IF EXISTS audit_logs, omnichannel_messages, notifications, notification_channels, escrows, chat_messages, chat_threads, bookings, user_verifications, user_packages, payment_events, payment_accounts, payments, listings, packages, search_queries, listing_favorites, listing_images, category_attributes, categories, page_versions, pages, homepage_sections, component_registry, nav_items, nav_menus, redirects, maintenance_state, site_assets, settings, rate_limits, staff_invitations, user_sessions, users, role_permissions, permissions, roles;
 CREATE TABLE roles (
   id TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(50) NOT NULL UNIQUE,            -- founder, admin, finance...
@@ -41,6 +41,7 @@ CREATE TABLE users (
   first_name VARCHAR(100) NOT NULL DEFAULT '',
   last_name VARCHAR(100) NOT NULL DEFAULT '',
   phone VARCHAR(30) NOT NULL DEFAULT '',
+  avatar_path VARCHAR(255) NULL,
   role_id TINYINT UNSIGNED NULL,               -- NULL = ลูกค้าทั่วไป
   is_staff TINYINT(1) NOT NULL DEFAULT 0,
   status ENUM('active','suspended','banned') NOT NULL DEFAULT 'active',
@@ -98,6 +99,21 @@ CREATE TABLE settings (
   updated_by BIGINT UNSIGNED NULL,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_setting (group_name, key_name)
+) ENGINE=InnoDB;
+
+CREATE TABLE site_assets (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  asset_key VARCHAR(80) NOT NULL UNIQUE,
+  file_path VARCHAR(255) NOT NULL,
+  thumb_path VARCHAR(255) NULL,
+  alt_text VARCHAR(255) NOT NULL DEFAULT '',
+  mime_type VARCHAR(80) NOT NULL DEFAULT 'image/webp',
+  file_size INT UNSIGNED NOT NULL DEFAULT 0,
+  is_active TINYINT(1) UNSIGNED NOT NULL DEFAULT 1,
+  updated_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_site_assets_active (is_active, asset_key)
 ) ENGINE=InnoDB;
 
 CREATE TABLE maintenance_state (
@@ -208,9 +224,10 @@ CREATE TABLE category_attributes (
   category_id INT UNSIGNED NOT NULL,
   attr_key VARCHAR(80) NOT NULL,               -- brand, year, condition, province...
   attr_label VARCHAR(100) NOT NULL,
-  attr_type ENUM('text','number','select','multiselect','boolean','date') NOT NULL DEFAULT 'text',
+  attr_type ENUM('text','number','select','multiselect','boolean','range','date') NOT NULL DEFAULT 'text',
   options_json JSON NULL,                      -- for select types
   is_required TINYINT(1) NOT NULL DEFAULT 0,
+  is_filterable TINYINT(1) NOT NULL DEFAULT 1,
   is_comparable TINYINT(1) NOT NULL DEFAULT 1, -- shown in comparison table
   sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE,
@@ -248,14 +265,22 @@ CREATE TABLE listings (
   price DECIMAL(14,2) NOT NULL DEFAULT 0,
   currency CHAR(3) NOT NULL DEFAULT 'THB',
   province VARCHAR(100) NOT NULL DEFAULT '',
+  owner_name VARCHAR(150) NULL,
+  owner_contact VARCHAR(255) NULL,
   lat DECIMAL(10,7) NULL,
   lng DECIMAL(10,7) NULL,
   attrs_json JSON NOT NULL,                    -- category attribute values
   status ENUM('draft','pending','active','rejected','expired','sold','archived') NOT NULL DEFAULT 'pending',
   rejection_reason VARCHAR(255) NULL,
   package_id INT UNSIGNED NULL,                -- package that owns this listing slot
+  video_type ENUM('direct','youtube','vimeo','tiktok') NULL,
+  video_path VARCHAR(255) NULL,
+  video_url VARCHAR(500) NULL,
+  video_embed_url VARCHAR(500) NULL,
   view_count INT UNSIGNED NOT NULL DEFAULT 0,
   published_at DATETIME NULL,
+  boosted_at DATETIME NULL,
+  boost_count INT UNSIGNED NOT NULL DEFAULT 0,
   expires_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -265,14 +290,18 @@ CREATE TABLE listings (
   INDEX idx_listings_cat_status (category_id, status, published_at DESC),
   INDEX idx_listings_user (user_id),
   INDEX idx_listings_price (category_id, price),
+  INDEX idx_listings_boosted (category_id, status, boosted_at DESC, published_at DESC),
   FULLTEXT KEY ft_listings (title, description)
 ) ENGINE=InnoDB;
 
 CREATE TABLE listing_images (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   listing_id BIGINT UNSIGNED NOT NULL,
+  image_url VARCHAR(255) NOT NULL,
+  thumb_url VARCHAR(255) NOT NULL,
   file_path VARCHAR(255) NOT NULL,
   sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  is_cover TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -302,8 +331,11 @@ CREATE TABLE payments (
   user_id BIGINT UNSIGNED NOT NULL,
   package_id INT UNSIGNED NULL,
   amount DECIMAL(14,2) NOT NULL,
+  subtotal_amount DECIMAL(14,2) NULL,
+  vat_amount DECIMAL(14,2) NULL,
   currency CHAR(3) NOT NULL DEFAULT 'THB',
   method ENUM('bank_transfer','qr_promptpay','credit_card','mobile_banking','other') NOT NULL DEFAULT 'bank_transfer',
+  payment_account_snapshot MEDIUMTEXT NULL,
   reference_no VARCHAR(100) NOT NULL DEFAULT '',   -- server-verified transfer reference
   slip_path VARCHAR(255) NULL,                 -- evidence only, never trusted alone
   status ENUM('pending','pending_verification','processing','paid','rejected','failed','expired','refunded') NOT NULL DEFAULT 'pending',
@@ -312,6 +344,7 @@ CREATE TABLE payments (
   verified_at DATETIME NULL,
   reject_reason VARCHAR(255) NULL,             -- REQUIRED when rejected
   idempotency_key CHAR(64) NOT NULL UNIQUE,    -- prevents double-approve
+  request_key CHAR(64) NULL UNIQUE,            -- prevents duplicate checkout orders
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -329,6 +362,23 @@ CREATE TABLE payment_events (
   note VARCHAR(255) NOT NULL DEFAULT '',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (payment_id) REFERENCES payments(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE payment_accounts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  label VARCHAR(120) NOT NULL DEFAULT '',
+  bank_name VARCHAR(120) NOT NULL DEFAULT '',
+  account_name VARCHAR(180) NOT NULL DEFAULT '',
+  account_number VARCHAR(80) NOT NULL DEFAULT '',
+  promptpay VARCHAR(80) NOT NULL DEFAULT '',
+  qr_image_path VARCHAR(255) NULL,
+  is_primary TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+  is_active TINYINT(1) UNSIGNED NOT NULL DEFAULT 1,
+  sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  updated_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_payment_accounts_active (is_active, is_primary, sort_order)
 ) ENGINE=InnoDB;
 
 CREATE TABLE user_packages (
@@ -383,6 +433,8 @@ CREATE TABLE chat_messages (
   thread_id BIGINT UNSIGNED NOT NULL,
   sender_id BIGINT UNSIGNED NOT NULL,
   body TEXT NOT NULL,
+  attachment_path VARCHAR(255) NULL,
+  attachment_mime VARCHAR(100) NULL,
   is_read TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (thread_id) REFERENCES chat_threads(id) ON DELETE CASCADE,
@@ -427,6 +479,50 @@ CREATE TABLE notification_channels (
   config_json JSON NOT NULL                    -- secrets kept server-side
 ) ENGINE=InnoDB;
 
+CREATE TABLE user_verifications (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  verification_type ENUM('individual','business') NOT NULL,
+  document_type ENUM('national_id','business_registration','bank_book') NOT NULL,
+  document_path VARCHAR(255) NOT NULL,
+  selfie_path VARCHAR(255) NOT NULL,
+  identifier_hash CHAR(64) NOT NULL DEFAULT '',
+  identifier_masked VARCHAR(32) NOT NULL DEFAULT '',
+  personal_data_ciphertext MEDIUMTEXT NULL,
+  bank_account_masked VARCHAR(24) NULL,
+  pdpa_consent_at DATETIME NULL,
+  pdpa_notice_version VARCHAR(32) NULL,
+  status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  review_reason VARCHAR(500) NULL,
+  reviewed_by BIGINT UNSIGNED NULL,
+  reviewed_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_verification_review (status, created_at),
+  INDEX idx_verification_user (user_id, status)
+) ENGINE=InnoDB;
+
+CREATE TABLE omnichannel_messages (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  seller_id BIGINT UNSIGNED NOT NULL,
+  listing_id BIGINT UNSIGNED NULL,
+  channel ENUM('beluga_chat','line','whatsapp','facebook','phone') NOT NULL,
+  external_contact VARCHAR(255) NOT NULL DEFAULT '',
+  external_reference VARCHAR(255) NOT NULL DEFAULT '',
+  external_event_id VARCHAR(190) NULL,
+  direction ENUM('inbound','outbound') NOT NULL,
+  body TEXT NOT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (seller_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE SET NULL,
+  INDEX idx_omni_seller_unread (seller_id, is_read, created_at),
+  INDEX idx_omni_thread (seller_id, external_reference, created_at),
+  UNIQUE KEY uq_omni_event (channel, external_event_id)
+) ENGINE=InnoDB;
+
 -- ---------------- IMMUTABLE AUDIT LOGS ----------------
 CREATE TABLE audit_logs (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -468,6 +564,11 @@ INSERT INTO permissions (code, description) VALUES
   ('staff.view','ดูพนักงาน'), ('staff.invite','สร้างรหัสเชิญพนักงาน'), ('roles.edit','แก้ไขสิทธิ์ RBAC'),
   ('packages.view','ดูแพ็กเกจ'), ('packages.edit','เพิ่ม/แก้ไขแพ็กเกจ'), ('packages.archive','Archive แพ็กเกจ'),
   ('payments.view','ดูรายการชำระเงิน'), ('payments.approve','อนุมัติการชำระเงิน'), ('payments.reject','ปฏิเสธการชำระเงิน'), ('payments.refund','คืนเงิน'),
+  ('payments.configure','จัดการบัญชีรับเงินและ QR PromptPay'),
+  ('media.manage','จัดการรูปภาพและไฟล์สื่อเว็บไซต์'),
+  ('categories.attributes','จัดการตัวกรองและสเปกหมวดหมู่'),
+  ('verifications.review','ตรวจสอบเอกสารยืนยันตัวตน'),
+  ('inbox.view','ดูบทสนทนาและข้อความเพื่อสนับสนุนผู้ใช้จาก Admin'),
   ('listings.view','ดูประกาศทั้งหมด'), ('listings.moderate','ตรวจ/อนุมัติ/ปฏิเสธประกาศ'),
   ('reports.view','ดูรายงาน'),
   ('audit.view','ดู Audit Logs'),
@@ -481,18 +582,18 @@ SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN
  ('admin.access','settings.view','settings.edit','maintenance.toggle','homepage.view','homepage.edit',
   'pages.view','pages.edit','pages.delete','pages.publish','nav.view','nav.edit','seo.view','seo.edit',
   'users.view','users.edit','users.suspend','staff.view','staff.invite','packages.view','packages.edit',
-  'packages.archive','payments.view','payments.approve','payments.reject','listings.view','listings.moderate',
-  'reports.view','audit.view','system.status')
+  'packages.archive','payments.view','payments.approve','payments.reject','payments.configure','media.manage','listings.view','listings.moderate',
+  'reports.view','audit.view','system.status','categories.attributes','verifications.review','inbox.view')
  WHERE r.code='admin';
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN
- ('admin.access','payments.view','payments.approve','payments.reject','payments.refund','reports.view','audit.view')
+ ('admin.access','payments.view','payments.approve','payments.reject','payments.refund','payments.configure','reports.view','audit.view')
  WHERE r.code='finance';
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN
- ('admin.access','payments.view','payments.approve','payments.reject')
+ ('admin.access','payments.view','payments.approve','payments.reject','payments.configure')
  WHERE r.code='payadmin';
 
 INSERT INTO role_permissions (role_id, permission_id)
@@ -501,7 +602,7 @@ SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN
- ('admin.access','users.view','listings.view') WHERE r.code='support';
+ ('admin.access','users.view','listings.view','inbox.view') WHERE r.code='support';
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN
@@ -532,22 +633,27 @@ INSERT INTO categories (code, name_th, name_en, icon, sort_order, is_enabled) VA
  ('services','บริการ','Services','wrench',7,0),
  ('auction','ประมูล','Auction','gavel',8,0);
 
-INSERT INTO category_attributes (category_id, attr_key, attr_label, attr_type, is_required, sort_order) VALUES
- ((SELECT id FROM categories WHERE code='estates'),'property_type','ประเภททรัพย์','select',1,1),
- ((SELECT id FROM categories WHERE code='estates'),'bedrooms','ห้องนอน','number',1,2),
- ((SELECT id FROM categories WHERE code='estates'),'area_sqm','พื้นที่ (ตร.ม.)','number',1,3),
- ((SELECT id FROM categories WHERE code='estates'),'province','จังหวัด','text',1,4),
- ((SELECT id FROM categories WHERE code='motors'),'brand','ยี่ห้อ','text',1,1),
- ((SELECT id FROM categories WHERE code='motors'),'model','รุ่น','text',1,2),
- ((SELECT id FROM categories WHERE code='motors'),'year','ปี','number',1,3),
- ((SELECT id FROM categories WHERE code='motors'),'mileage_km','เลขไมล์','number',1,4),
- ((SELECT id FROM categories WHERE code='motors'),'condition','สภาพรถ','select',1,5),
- ((SELECT id FROM categories WHERE code='tech'),'brand','ยี่ห้อ','text',1,1),
- ((SELECT id FROM categories WHERE code='tech'),'model','รุ่น','text',1,2),
- ((SELECT id FROM categories WHERE code='tech'),'storage','ความจุ','text',1,3),
- ((SELECT id FROM categories WHERE code='tech'),'condition','สภาพ','select',1,4),
- ((SELECT id FROM categories WHERE code='everything'),'item_age','อายุสินค้า (ปี)','number',0,1),
- ((SELECT id FROM categories WHERE code='everything'),'condition','สภาพ','select',1,2);
+INSERT INTO category_attributes (category_id, attr_key, attr_label, attr_type, options_json, is_required, sort_order) VALUES
+ ((SELECT id FROM categories WHERE code='estates'),'property_type','ประเภททรัพย์','select','["บ้านเดี่ยว","ทาวน์โฮม","คอนโดมิเนียม","ที่ดิน","อาคารพาณิชย์","วิลล่า"]',1,1),
+ ((SELECT id FROM categories WHERE code='estates'),'bedrooms','ห้องนอน','number',NULL,1,2),
+ ((SELECT id FROM categories WHERE code='estates'),'area_sqm','พื้นที่ (ตร.ม.)','number',NULL,1,3),
+ ((SELECT id FROM categories WHERE code='estates'),'province','จังหวัด','text',NULL,1,4),
+ ((SELECT id FROM categories WHERE code='motors'),'brand','ยี่ห้อ','text',NULL,1,1),
+ ((SELECT id FROM categories WHERE code='motors'),'model','รุ่น','text',NULL,1,2),
+ ((SELECT id FROM categories WHERE code='motors'),'year','ปี','number',NULL,1,3),
+ ((SELECT id FROM categories WHERE code='motors'),'mileage_km','เลขไมล์','number',NULL,1,4),
+ ((SELECT id FROM categories WHERE code='motors'),'condition','สภาพรถ','select','["มือหนึ่ง (ป้ายแดง)","มือสองสภาพดีเยี่ยม","มือสองสภาพดี","มือสองสภาพใช้งาน","รถคลาสสิก/สะสม"]',1,5),
+ ((SELECT id FROM categories WHERE code='tech'),'brand','ยี่ห้อ','text',NULL,1,1),
+ ((SELECT id FROM categories WHERE code='tech'),'model','รุ่น','text',NULL,1,2),
+ ((SELECT id FROM categories WHERE code='tech'),'storage','ความจุ','text',NULL,1,3),
+ ((SELECT id FROM categories WHERE code='tech'),'condition','สภาพ','select','["มือหนึ่ง (ยังไม่แกะกล่อง)","มือสองสภาพเหมือนใหม่ (95-99%)","มือสองสภาพดี (85-94%)","มือสองมีรอยตามการใช้งาน","มีตำหนิ/อะไหล่"]',1,4),
+ ((SELECT id FROM categories WHERE code='everything'),'item_age','อายุสินค้า (ปี)','number',NULL,0,1),
+ ((SELECT id FROM categories WHERE code='everything'),'condition','สภาพ','select','["ของใหม่","มือสองสภาพดีมาก","มือสองสภาพดี","มือสองสภาพใช้งาน"]',1,2);
+
+INSERT IGNORE INTO category_attributes
+  (category_id, attr_key, attr_label, attr_type, is_required, is_filterable, is_comparable, sort_order)
+SELECT id, 'location', 'ทำเล / สถานีใกล้เคียง', 'text', 0, 1, 1, 5
+FROM categories WHERE code='estates';
 
 INSERT INTO settings (group_name, key_name, value_text) VALUES
  ('site','site_name','Beluga.com'),

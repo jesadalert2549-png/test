@@ -11,6 +11,8 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
 $labels = [
   'site_name' => 'ชื่อเว็บไซต์', 'site_tagline' => 'คำโปรย', 'default_locale' => 'ภาษาเริ่มต้น',
   'email' => 'อีเมลติดต่อ', 'items_per_page' => 'รายการต่อหน้า', 'timezone' => 'เขตเวลา',
+  'listing_auto_approve' => 'อนุมัติประกาศขายอัตโนมัติ (1 = เผยแพร่ทันทีไม่ต้องรอตรวจ, 0 = ตรวจสอบก่อน)',
+  'payment_auto_approve' => 'อนุมัติแพ็กเกจทันทีเมื่อส่งหลักฐาน (1 = เปิดแพ็กเกจทันที, 0 = รอเจ้าหน้าที่ตรวจ)',
 ];
 ?>
 <h1>ตั้งค่าเว็บไซต์</h1>

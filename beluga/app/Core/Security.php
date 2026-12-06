@@ -59,4 +59,18 @@ final class Security {
     $db->q("UPDATE rate_limits SET hits=hits+1 WHERE rate_key=?", [$key]);
     return true;
   }
+
+  /** Format a datetime string into a human-friendly Thai relative time string. */
+  public static function timeAgo(?string $datetime): string {
+    if (!$datetime) return 'เมื่อเร็วๆ นี้';
+    $time = strtotime($datetime);
+    if (!$time) return 'เมื่อเร็วๆ นี้';
+    $diff = time() - $time;
+    if ($diff < 60) return 'เมื่อสักครู่';
+    if ($diff < 3600) return max(1, (int)floor($diff / 60)) . ' นาทีที่แล้ว';
+    if ($diff < 86400) return max(1, (int)floor($diff / 3600)) . ' ชม. ที่แล้ว';
+    if ($diff < 604800) return max(1, (int)floor($diff / 86400)) . ' วันที่แล้ว';
+    if ($diff < 2592000) return max(1, (int)floor($diff / 604800)) . ' สัปดาห์ที่แล้ว';
+    return date('d/m/Y', $time);
+  }
 }

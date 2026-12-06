@@ -36,6 +36,18 @@ if (str_contains($belugaCss, '@media (max-width: 900px)') && str_contains($belug
   exit(1);
 }
 
+if (
+  str_contains($belugaCss, '.announcement-bar {') &&
+  !str_contains($belugaCss, 'body > div:first-of-type') &&
+  str_contains($belugaCss, 'max-width: none !important;') &&
+  str_contains($belugaCss, 'margin: 0 !important;')
+) {
+  echo "[PASS] Dashboard shell is isolated from global page styling\n";
+} else {
+  echo "[FAIL] Dashboard shell is affected by global page styling\n";
+  exit(1);
+}
+
 // 3. Liquid Glass backdrop filter & Spring curves
 if (str_contains($belugaCss, 'backdrop-filter') && str_contains($tokensCss, 'cubic-bezier')) {
   echo "[PASS] Liquid Glass blur + Spring animation curves active\n";
@@ -53,3 +65,39 @@ if (str_contains($belugaJs, 'startViewTransition') && str_contains($belugaJs, 'B
 }
 
 echo "\nALL DESIGN & RESPONSIVE CHECKS PASSED!\n";
+
+// 5. Apple / iOS 27 Typography Tokens (Space Grotesk, Noto Sans Thai, IBM Plex Mono)
+$requiredTypeTokens = [
+  '--font-display',
+  '--font-body',
+  '--font-mono',
+  'Space Grotesk',
+  'Noto Sans Thai',
+  'IBM Plex Mono'
+];
+foreach ($requiredTypeTokens as $ttk) {
+  if (str_contains($tokensCss, $ttk)) {
+    echo "[PASS] Typography Token found: $ttk\n";
+  } else {
+    echo "[FAIL] Missing Typography Token: $ttk\n";
+    exit(1);
+  }
+}
+
+// 6. Fluid Interface & Physics-based Animation (BelugaFluid Engine)
+$belugaJsContent = file_get_contents(BELUGA_ROOT . '/public/assets/js/beluga.js');
+$requiredFluidTokens = [
+  'BelugaFluid',
+  'animateSpring',
+  'attachDismiss',
+  'isTrackingDrawer',
+  'rubber'
+];
+foreach ($requiredFluidTokens as $ftk) {
+  if (str_contains($belugaJsContent, $ftk)) {
+    echo "[PASS] Fluid Physics Token/Feature found: $ftk\n";
+  } else {
+    echo "[FAIL] Missing Fluid Physics Feature: $ftk\n";
+    exit(1);
+  }
+}

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-use Beluga\Core\{Request, Response, Database, Audit, Security};
+use Beluga\Core\{Request, Response, Database, Audit, Security, DealNotifier};
 
 RBAC_GATE: {
   if (!Beluga\Core\Auth::check()) Response::fail('กรุณาเข้าสู่ระบบ', 401);
@@ -30,8 +30,14 @@ $id = $db->insert(
   "INSERT INTO bookings (listing_id, buyer_id, seller_id, scheduled_at, message) VALUES (?,?,?,?,?)",
   [$listingId, $buyerId, (int)$l['user_id'], $dt->format('Y-m-d H:i:s'), $message]);
 
-$db->q("INSERT INTO notifications (user_id, type, title, body, link_url) VALUES (?,?,?,?,?)",
-  [$l['user_id'], 'booking_new', 'มีคำขอนัดชมใหม่', BASE_URL . '/dashboard/seller']);
+$bookingRecord = [
+  'listing_id' => $listingId,
+  'buyer_id' => $buyerId,
+  'seller_id' => (int)$l['user_id'],
+  'scheduled_at' => $dt->format('Y-m-d H:i:s'),
+  'message' => $message
+];
+DealNotifier::bookingCreated($id, $bookingRecord, $l);
 
 Audit::log('booking.create', 'bookings', $id, ['listing_id' => $listingId]);
 Response::ok(['id' => $id]);

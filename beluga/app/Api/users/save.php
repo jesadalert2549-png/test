@@ -27,7 +27,7 @@ if ($id > 0) {
   $db->transaction(function () use ($db, $id, $email, $firstName, $lastName, $phone, $password, $roleId) {
     $db->q("UPDATE users SET email=?, first_name=?, last_name=?, phone=? WHERE id=?",
       [$email, $firstName, $lastName, $phone, $id]);
-    if ($roleId !== null) $db->q("UPDATE users SET role_id=? WHERE id=?", [$roleId, $id]);
+    $db->q("UPDATE users SET role_id=?, is_staff=? WHERE id=?", [$roleId, $roleId ? 1 : 0, $id]);
     if ($password !== '') {
       if (strlen($password) < 8) Response::fail('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', 422);
       $db->q("UPDATE users SET password_hash=? WHERE id=?", [Security::hashPassword($password), $id]);
