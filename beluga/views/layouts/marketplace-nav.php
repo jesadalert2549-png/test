@@ -63,16 +63,16 @@ if (\Beluga\Core\Auth::check()) {
 ?>
 <?php if ($marketplaceAnnouncementEnabled): ?>
   <div id="beluga-top-announcement" class="announcement-bar marketplace-announcement relative z-50 text-white transition-all duration-300 font-sans" style="background:<?= \Beluga\Core\Security::e($marketplaceAnnouncementBackground) ?>;">
-    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2 sm:gap-3 text-xs sm:text-[13px]">
+    <div class="announcement-bar-inner w-full mx-auto px-3 sm:px-4 py-1.5 flex items-center gap-2 sm:gap-3 text-xs sm:text-[13px]">
 
       <?php if (!empty($marketplaceAnnouncementBadge)): ?>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide uppercase bg-white/20 border border-white/30 text-amber-200 shrink-0">
+        <span class="ann-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide uppercase bg-white/20 border border-white/30 text-amber-200 shrink-0">
           <svg class="w-3 h-3 fill-current text-amber-300" viewBox="0 0 20 20"><path d="M11.3 1.05a1 1 0 00-1.6 0l-7 9.5a1 1 0 00.8 1.59h4.5v6.86a1 1 0 001.7.7l7-9.5a1 1 0 00-.8-1.6h-4.6V1.05z"/></svg>
           <?= \Beluga\Core\Security::e($marketplaceAnnouncementBadge) ?>
         </span>
       <?php endif; ?>
 
-      <a href="<?= BASE_URL . \Beluga\Core\Security::e($marketplaceAnnouncementLink) ?>" class="flex-1 min-w-0 flex items-center justify-center sm:justify-start gap-2 font-medium text-white hover:text-white/90 no-underline truncate">
+      <a href="<?= BASE_URL . \Beluga\Core\Security::e($marketplaceAnnouncementLink) ?>" class="ann-text-link flex-1 min-w-0 flex items-center justify-center sm:justify-start gap-2 font-medium text-white hover:text-white/90 no-underline">
         <span class="truncate"><?= \Beluga\Core\Security::e($marketplaceAnnouncementText) ?></span>
         <?php if (!empty($marketplaceAnnouncementSubtext)): ?>
           <span class="hidden lg:inline text-white/75 font-normal truncate">| <?= \Beluga\Core\Security::e($marketplaceAnnouncementSubtext) ?></span>
@@ -80,17 +80,17 @@ if (\Beluga\Core\Auth::check()) {
       </a>
 
       <?php if (!empty($marketplaceAnnouncementCoupon)): ?>
-        <button type="button" onclick="copyAnnouncementCoupon('<?= \Beluga\Core\Security::e($marketplaceAnnouncementCoupon) ?>', this)" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/25 hover:bg-black/40 border border-white/25 text-yellow-300 font-mono text-[11px] font-bold cursor-pointer transition-colors shrink-0" title="คลิกเพื่อคัดลอกโค้ด">
+        <button type="button" onclick="copyAnnouncementCoupon('<?= \Beluga\Core\Security::e($marketplaceAnnouncementCoupon) ?>', this)" class="ann-coupon hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/25 hover:bg-black/40 border border-white/25 text-yellow-300 font-mono text-[11px] font-bold cursor-pointer transition-colors shrink-0" title="คลิกเพื่อคัดลอกโค้ด">
           <span class="text-white/70 font-sans font-normal text-[10px]">โค้ด:</span><span class="coupon-label tracking-wider"><?= \Beluga\Core\Security::e($marketplaceAnnouncementCoupon) ?></span>
         </button>
       <?php endif; ?>
 
-      <a href="<?= BASE_URL . \Beluga\Core\Security::e($marketplaceAnnouncementLink) ?>" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-blue-900 hover:bg-amber-50 font-bold text-xs shadow-sm hover:shadow transition-all no-underline shrink-0">
+      <a href="<?= BASE_URL . \Beluga\Core\Security::e($marketplaceAnnouncementLink) ?>" class="ann-cta inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-blue-900 hover:bg-amber-50 font-bold text-xs shadow-sm hover:shadow transition-all no-underline shrink-0">
         <?= \Beluga\Core\Security::e($marketplaceAnnouncementCta) ?>
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
       </a>
 
-      <button type="button" onclick="dismissAnnouncementBar()" class="p-1 rounded-full text-white/70 hover:text-white hover:bg-white/20 transition-colors focus:outline-none shrink-0" aria-label="ปิดแถบประกาศ">
+      <button type="button" onclick="dismissAnnouncementBar()" class="ann-close p-1 rounded-full text-white/70 hover:text-white hover:bg-white/20 transition-colors focus:outline-none shrink-0" aria-label="ปิดแถบประกาศ">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
@@ -162,16 +162,24 @@ if (\Beluga\Core\Auth::check()) {
     </div>
 
     <form action="<?= BASE_URL ?>/search" method="get" class="apple-search-pill" role="search">
-      <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-      <select name="category" aria-label="หมวดหมู่" class="hidden sm:block shrink-0 bg-transparent text-[12px] font-semibold text-slate-600 border-0 outline-none cursor-pointer pr-2">
-        <option value="0">ทุกหมวด</option>
-        <?php foreach ($marketplaceCategories as $marketplaceCategory): ?>
-          <option value="<?= (int)$marketplaceCategory['id'] ?>" <?= $marketplaceSelectedCategoryId === (int)$marketplaceCategory['id'] ? 'selected' : '' ?>><?= \Beluga\Core\Security::e($marketplaceCategory['name_th']) ?></option>
-        <?php endforeach; ?>
-      </select>
-      <span class="hidden sm:block w-px h-4 bg-slate-300 shrink-0"></span>
-      <input type="text" name="q" value="<?= \Beluga\Core\Security::e($marketplaceSearchQuery) ?>" placeholder="ค้นหารถยนต์, คอนโด, ไอที..." aria-label="ค้นหา" class="min-w-0 flex-1 bg-transparent border-0 outline-none text-[13.5px] text-slate-800 placeholder:text-slate-400">
-      <button type="submit" class="apple-search-btn shrink-0" aria-label="ค้นหา">⌕</button>
+      <input type="hidden" name="category" id="categorySelectHidden" value="<?= (int)($marketplaceSelectedCategoryId ?? 0) ?>">
+      <div class="apple-search-dropdown-wrap" data-dropdown>
+        <button type="button" class="apple-search-dropdown-trigger" data-dropdown-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="categoryListbox" aria-label="เลือกหมวดหมู่">
+          <span class="apple-search-dropdown-value" data-dropdown-value>ทุกหมวด</span>
+          <svg class="apple-search-dropdown-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="apple-search-dropdown-menu" role="listbox" id="categoryListbox" data-dropdown-menu aria-label="เลือกหมวดหมู่">
+          <button type="button" class="apple-search-dropdown-item" role="option" data-value="0" data-selected="<?= (int)($marketplaceSelectedCategoryId ?? 0) === 0 ? 'true' : 'false' ?>">ทุกหมวด</button>
+          <?php foreach ($marketplaceCategories as $marketplaceCategory): ?>
+            <button type="button" class="apple-search-dropdown-item" role="option" data-value="<?= (int)$marketplaceCategory['id'] ?>" data-selected="<?= $marketplaceSelectedCategoryId === (int)$marketplaceCategory['id'] ? 'true' : 'false' ?>"><?= \Beluga\Core\Security::e($marketplaceCategory['name_th']) ?></button>
+          <?php endforeach; ?>
+        </div>
+      </div>
+      <span class="apple-search-divider hidden sm:block"></span>
+      <input type="text" name="q" value="<?= \Beluga\Core\Security::e($marketplaceSearchQuery) ?>" placeholder="ค้นหารถยนต์, คอนโด, ไอที..." aria-label="ค้นหา" class="apple-search-input min-w-0 flex-1">
+      <button type="submit" class="apple-search-btn shrink-0" aria-label="ค้นหา">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
     </form>
 
     <div class="row marketplace-header-actions" style="gap:8px;align-items:center;">

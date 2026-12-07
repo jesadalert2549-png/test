@@ -2296,40 +2296,69 @@ main > .row > div .card-grid > .card > [data-compare-add] {
 
 /* Authentication popup: Apple-style compact sheet */
 #authModalOverlay {
-  background: rgba(15, 23, 42, .28);
-  backdrop-filter: blur(7px) saturate(135%);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(15, 23, 42, .35), rgba(15, 23, 42, .55));
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  padding: 24px;
+}
+
+#authModalOverlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 40% at 50% 30%, rgba(20, 115, 230, .18), transparent 70%);
+  pointer-events: none;
 }
 
 #authModalDialog.popup {
-  width: min(360px, calc(100vw - 32px));
-  max-width: 360px;
+  width: min(360px, calc(100vw - 32px)) !important;
+  max-width: 360px !important;
+  flex: 0 1 auto;
   max-height: calc(100vh - 32px);
-  padding: 24px 28px 20px;
-  border: 1px solid rgba(255, 255, 255, .96);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, .96);
-  box-shadow: 0 20px 48px rgba(15, 23, 42, .18), inset 0 1px 0 #ffffff;
+  padding: 14px 22px 20px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .92));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 30px 80px rgba(15, 23, 42, .28),
+    0 8px 24px rgba(15, 23, 42, .14),
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -1px 0 rgba(15, 23, 42, .04);
   overflow-y: auto;
-  animation-duration: 220ms;
+  animation-duration: 240ms;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
 #authModalDialog .popup-drag-handle {
-  width: 38px;
-  height: 4px;
-  margin: 0 auto 8px;
-  background: rgba(15, 23, 42, .12);
+  width: 36px;
+  height: 5px;
+  margin: 4px auto 10px;
+  background: rgba(15, 23, 42, .18);
+  border-radius: 9999px;
 }
 
 #authModalDialog .popup-close-btn {
-  top: 14px;
-  right: 14px;
-  width: 30px;
-  height: 30px;
-  border: 1px solid #edf0f4;
-  background: #f7f8fa;
-  color: #64748b;
-  font-size: 15px;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: rgba(15, 23, 42, .06);
+  color: #5d6674;
+  font-size: 13px;
+  border-radius: 50%;
   box-shadow: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+#authModalDialog .popup-close-btn:hover {
+  background: rgba(15, 23, 42, .12);
+  transform: scale(1.05);
+}
+#authModalDialog .popup-close-btn:active {
+  transform: scale(.92);
 }
 
 #authModalDialog > div[style*="text-align:center"] {
@@ -2339,68 +2368,103 @@ main > .row > div .card-grid > .card > [data-compare-add] {
 #authModalDialog .brand {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 21px !important;
+  font-size: 22px !important;
   line-height: 1.15;
-  letter-spacing: -.02em;
+  letter-spacing: -.025em;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 #authModalDialog .brand span {
-  color: var(--c-primary);
+  background: linear-gradient(135deg, #1473e6, #6366f1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 #authModalDialog .brand::before {
   content: "";
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 10px;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
   display: block;
-  border: 8px solid rgba(20, 115, 230, .12);
-  border-radius: 50%;
+  border: 6px solid rgba(255, 255, 255, .6);
+  border-radius: 14px;
   background:
-    linear-gradient(135deg, transparent 44%, #ffffff 45% 49%, transparent 50%) 14px 18px / 13px 11px no-repeat,
-    linear-gradient(135deg, #1677df, #0062c4);
-  box-shadow: 0 7px 16px rgba(0, 113, 227, .20);
+    linear-gradient(135deg, #1677df, #0062c4 55%, #4338ca);
+  box-shadow:
+    0 10px 24px rgba(20, 115, 230, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .4);
   box-sizing: border-box;
+  position: relative;
+}
+#authModalDialog .brand::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 10px;
+  background:
+    linear-gradient(135deg, transparent 40%, #ffffff 41% 60%, transparent 61%);
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 #authModalDialog > div[style*="text-align:center"] p {
   max-width: 280px;
-  margin: 5px auto 0 !important;
-  font-size: 11px;
-  line-height: 1.45;
-  color: #8a94a3;
+  margin: 6px auto 0 !important;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
   text-wrap: balance;
+  letter-spacing: -.005em;
 }
 
 #authModalDialog > .glass-soft {
   width: 100%;
-  margin-bottom: 16px !important;
+  margin-bottom: 18px !important;
   padding: 3px !important;
-  border: 1px solid #edf0f4;
+  border: 1px solid rgba(15, 23, 42, .06);
   border-radius: 9999px;
-  background: #f3f5f7;
-  box-shadow: none;
+  background: rgba(15, 23, 42, .04);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .04);
+  position: relative;
 }
 
 #authModalDialog > .glass-soft .btn {
-  min-height: 40px;
-  height: 40px;
-  padding: 7px 8px;
+  min-height: 38px;
+  height: 38px;
+  padding: 7px 10px;
   border: 0;
   border-radius: 9999px;
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
   box-shadow: none;
+  transition: all 200ms cubic-bezier(.4, 0, .2, 1);
 }
 
 #authModalDialog > .glass-soft .btn-primary {
-  background: #1473e6;
-  color: #ffffff;
-  box-shadow: 0 3px 10px rgba(20, 115, 230, .18);
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, .08),
+    0 1px 2px rgba(15, 23, 42, .04);
+}
+
+#authModalDialog > .glass-soft .btn-primary:hover {
+  box-shadow:
+    0 4px 10px rgba(15, 23, 42, .12),
+    0 2px 4px rgba(15, 23, 42, .06);
 }
 
 #authModalDialog > .glass-soft .btn-ghost {
   background: transparent;
-  color: #7b8492;
+  color: #64748b;
+}
+#authModalDialog > .glass-soft .btn-ghost:hover {
+  color: #0f172a;
 }
 
 #authModalDialog form {
@@ -2408,15 +2472,17 @@ main > .row > div .card-grid > .card > [data-compare-add] {
 }
 
 #authModalDialog form .field {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 #authModalDialog form .field label,
 #authModalDialog form .field > .row label {
   margin-bottom: 6px;
   font-size: 11px;
-  color: #5d6674;
+  font-weight: 600;
+  color: #475569;
   white-space: normal;
+  letter-spacing: -.005em;
 }
 
 #authModalDialog form .field > .row {
@@ -2428,49 +2494,105 @@ main > .row > div .card-grid > .card > [data-compare-add] {
 }
 
 #authModalDialog form .field > .row a {
-  font-size: 10px;
+  font-size: 11px;
   color: #1473e6;
   text-decoration: none;
+  font-weight: 500;
+  transition: opacity 160ms ease;
+}
+#authModalDialog form .field > .row a:hover {
+  opacity: .7;
 }
 
 #authModalDialog form .input {
-  height: 44px;
-  min-height: 44px;
-  border: 1px solid #e2e6ec;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 2px 7px rgba(15, 23, 42, .025);
-  font-size: 12px;
-  padding: 10px 12px;
+  height: 46px;
+  min-height: 46px;
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, .04),
+    0 1px 2px rgba(15, 23, 42, .03);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 14px;
+  transition: all 180ms cubic-bezier(.4, 0, .2, 1);
 }
 
 #authModalDialog form .input::placeholder {
-  color: #aab1ba;
+  color: #9aa3af;
+  font-weight: 400;
+}
+
+#authModalDialog form .input:hover {
+  border-color: rgba(15, 23, 42, .14);
+  background: rgba(255, 255, 255, .85);
 }
 
 #authModalDialog form .input:focus {
-  border-color: #1473e6;
-  box-shadow: 0 0 0 3px rgba(20, 115, 230, .08);
+  border-color: rgba(20, 115, 230, .55);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 4px rgba(20, 115, 230, .12),
+    inset 0 1px 2px rgba(15, 23, 42, .02);
+  outline: none;
 }
 
 #authModalDialog form .field-error {
   font-size: 10px;
-  margin-top: 4px;
+  margin-top: 5px;
+  color: #ef4444;
 }
 
 #authModalDialog form .btn-primary,
 #authModalDialog form .btn-seller {
-  min-height: 46px;
-  height: 46px;
+  min-height: 48px;
+  height: 48px;
   border-radius: 9999px;
-  font-size: 12px;
-  box-shadow: 0 5px 14px rgba(20, 115, 230, .18);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  border: 0;
+  transition: all 200ms cubic-bezier(.4, 0, .2, 1);
+}
+
+#authModalDialog form .btn-primary {
+  background: linear-gradient(180deg, #2a8aff, #1473e6);
+  color: #ffffff;
+  box-shadow:
+    0 8px 20px rgba(20, 115, 230, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+#authModalDialog form .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 24px rgba(20, 115, 230, .4),
+    inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+#authModalDialog form .btn-primary:active {
+  transform: translateY(0) scale(.98);
+  box-shadow:
+    0 4px 12px rgba(20, 115, 230, .3),
+    inset 0 1px 2px rgba(15, 23, 42, .1);
 }
 
 #authModalDialog form .btn-seller {
-  background: #ff6b00;
-  border-color: #ff6b00;
-  box-shadow: 0 5px 14px rgba(255, 107, 0, .16);
+  background: linear-gradient(180deg, #ff8533, #ff6b00);
+  color: #ffffff;
+  box-shadow:
+    0 8px 20px rgba(255, 107, 0, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+#authModalDialog form .btn-seller:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 24px rgba(255, 107, 0, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+#authModalDialog form .btn-seller:active {
+  transform: translateY(0) scale(.98);
 }
 
 #authModalDialog > div:last-child {
@@ -2563,6 +2685,164 @@ main > .row > div .card-grid > .card > [data-compare-add] {
   flex: 0 0 auto;
 }
 
+#authModalDialog .social-btn {
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border: 1px solid rgba(15, 23, 42, .06);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #1f2937;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .7);
+  transition: all 240ms cubic-bezier(.34, 1.56, .64, 1);
+}
+
+#authModalDialog .social-btn:hover {
+  transform: translateY(-3px) scale(1.08);
+  background: rgba(255, 255, 255, 1);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, .14),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+  border-color: rgba(15, 23, 42, .1);
+}
+
+#authModalDialog .social-btn:active {
+  transform: translateY(-1px) scale(.94);
+  transition-duration: 100ms;
+}
+
+#authModalDialog .social-btn + .social-btn {
+  margin-top: 0;
+}
+
+#authModalDialog .social-apple {
+  border-color: rgba(15, 23, 42, .08);
+  background: linear-gradient(180deg, #2a2c33, #0f1014);
+  color: #ffffff;
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, .25),
+    inset 0 1px 0 rgba(255, 255, 255, .15);
+}
+#authModalDialog .social-apple:hover {
+  background: linear-gradient(180deg, #34373f, #1a1c22);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, .35),
+    inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+#authModalDialog .social-apple .social-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+}
+
+#authModalDialog .social-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+#authModalDialog .social-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#authModalDialog .social-google {
+  margin-bottom: 0;
+  background: rgba(255, 255, 255, .9);
+}
+
+#authModalDialog .social-google-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+#authModalDialog .social-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+#authModalDialog .social-grid .social-btn {
+  margin: 0;
+  min-width: 0;
+  font-size: 0;
+}
+
+#authModalDialog .social-line {
+  border-color: rgba(6, 199, 85, .18);
+  background: rgba(255, 255, 255, .85);
+  color: #06c755;
+}
+#authModalDialog .social-line:hover {
+  border-color: rgba(6, 199, 85, .35);
+  box-shadow:
+    0 10px 24px rgba(6, 199, 85, .2),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+#authModalDialog .social-line .social-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 7px;
+  background: transparent;
+  color: #06c755;
+}
+
+#authModalDialog .social-facebook {
+  border-color: rgba(24, 119, 242, .18);
+  background: rgba(255, 255, 255, .85);
+  color: #1877f2;
+}
+#authModalDialog .social-facebook:hover {
+  border-color: rgba(24, 119, 242, .4);
+  box-shadow:
+    0 10px 24px rgba(24, 119, 242, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+#authModalDialog .social-facebook .social-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+}
+
+/* =====================================================================
+   Beluga homepage kingdom layout
+   ===================================================================== */
+@view-transition {
+  navigation: auto;
 }
 
 @keyframes beluga-content-enter {
@@ -3732,10 +4012,8 @@ body:has(.kingdom-header) main {
     font-size: 16px;
   }
 
-  .kingdom-login-btn,
-  .kingdom-post-btn {
-    display: none !important;
-  }
+  .kingdom-login-btn { display: none !important; }
+  .kingdom-post-btn { display: inline-flex !important; height: 36px !important; padding: 0 12px !important; font-size: 11px !important; }
 
   .kingdom-account {
     width: 40px;
@@ -5797,265 +6075,3 @@ h1, h2, h3, h4, h5, h6 {
 .chat-deal-btn:hover {
   opacity: 0.9;
 }
-/* =========================================================
-   AUTH MODAL — Soft-Glass Apple polish
-   ========================================================= */
-#authModalDialog,
-#forgotPasswordDialog {
-  background: linear-gradient(180deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.66) 100%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255,255,255,.65) !important;
-  border-radius: 32px !important;
-  box-shadow:
-    0 24px 60px rgba(15,23,42,.18),
-    0 4px 16px rgba(15,23,42,.10),
-    inset 0 1px 0 rgba(255,255,255,.9),
-    inset 0 -1px 0 rgba(15,23,42,.04) !important;
-  overflow: hidden;
-}
-#authModalDialog::before, #forgotPasswordDialog::before {
-  content: "";
-  position: absolute;
-  top: -80px; left: -20%;
-  width: 70%; height: 220px;
-  background: radial-gradient(ellipse at center, rgba(0,113,227,.18) 0%, rgba(0,113,227,0) 70%);
-  pointer-events: none;
-}
-#authModalDialog form .btn,
-#forgotPasswordOverlay button[type="submit"],
-#forgotPasswordOverlay button[type="button"],
-#authModalDialog .segmented-tab {
-  border-radius: 9999px !important;
-  transition: transform 160ms cubic-bezier(.34,1.56,.64,1), box-shadow 200ms ease, background 180ms ease, filter 180ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-#authModalDialog form .btn:active,
-#forgotPasswordOverlay button:active {
-  transform: scale(.95) translateY(1px);
-  filter: brightness(.97);
-}
-#authModalDialog .segmented-wrap {
-  border-radius: 9999px !important;
-  padding: 5px !important;
-  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.35)) !important;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,.6) !important;
-  box-shadow: inset 0 1px 2px rgba(15,23,42,.05);
-}
-#authModalDialog .segmented-tab {
-  border-radius: 9999px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-weight: 600;
-  min-height: 42px;
-  color: #6e6e73 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transition: transform 160ms cubic-bezier(.34,1.56,.64,1), background 220ms ease, box-shadow 220ms ease, color 180ms ease !important;
-}
-#authModalDialog .segmented-tab.is-active {
-  background: #ffffff !important;
-  color: #0071e3 !important;
-  box-shadow: 0 3px 12px rgba(15,23,42,.10), inset 0 1px 0 #ffffff !important;
-}
-#authModalDialog .segmented-tab:active { transform: scale(.94); }
-#authModalDialog #modalLoginBtn {
-  background: linear-gradient(180deg, #0a84ff 0%, #0071e3 60%, #0063c7 100%) !important;
-  border-radius: 9999px !important;
-  box-shadow: 0 12px 28px rgba(0,113,227,.38), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 4px rgba(0,0,0,.14) !important;
-  color: #ffffff !important;
-  transition: transform 160ms cubic-bezier(.34,1.56,.64,1), box-shadow 220ms ease, filter 180ms ease !important;
-}
-#authModalDialog #modalLoginBtn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 36px rgba(0,113,227,.44), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 4px rgba(0,0,0,.14) !important;
-  filter: brightness(1.05);
-}
-#authModalDialog #modalLoginBtn:active:not(:disabled) {
-  transform: translateY(1px) scale(.97) !important;
-  box-shadow: 0 6px 16px rgba(0,113,227,.34), inset 0 2px 6px rgba(0,0,0,.18) !important;
-  filter: brightness(.94);
-}
-#authModalDialog #modalLoginBtn:disabled { opacity: .72; cursor: not-allowed; }
-#authModalDialog .input,
-#forgotPasswordOverlay input, #forgotPasswordOverlay textarea {
-  border-radius: 20px !important;
-  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(250,250,252,.78)) !important;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border: 1px solid rgba(226,230,236,.85) !important;
-  box-shadow: inset 0 1px 1px rgba(15,23,42,.04), 0 1px 2px rgba(15,23,42,.03) !important;
-  transition: border-color 180ms ease, box-shadow 220ms ease;
-}
-#authModalDialog .input:focus,
-#forgotPasswordOverlay input:focus, #forgotPasswordOverlay textarea:focus {
-  border-color: rgba(0,113,227,.55) !important;
-  box-shadow: 0 0 0 4px rgba(0,113,227,.14), inset 0 1px 1px rgba(15,23,42,.03) !important;
-  outline: none;
-}
-#authModalDialog .popup-close-btn, #forgotPasswordDialog .popup-close-btn {
-  width: 34px !important; height: 34px !important;
-  border-radius: 9999px !important;
-  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(243,245,247,.8)) !important;
-  border: 1px solid rgba(255,255,255,.85) !important;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: 0 4px 12px rgba(15,23,42,.10), inset 0 1px 0 #ffffff !important;
-  color: #4b5563 !important;
-  transition: transform 160ms cubic-bezier(.34,1.56,.64,1), color 160ms, box-shadow 180ms !important;
-  display: inline-flex !important; align-items: center !important; justify-content: center !important;
-}
-#authModalDialog .popup-close-btn:hover, #forgotPasswordDialog .popup-close-btn:hover {
-  color: #111318 !important; transform: scale(1.08);
-}
-#authModalDialog .popup-close-btn:active, #forgotPasswordDialog .popup-close-btn:active {
-  transform: scale(.88);
-}
-.password-wrap { position: relative; }
-.password-wrap .password-toggle {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 5;
-  width: 32px; height: 32px;
-  border: none; background: transparent; cursor: pointer;
-  color: #6b7280; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 9999px;
-  transition: transform 160ms cubic-bezier(.34,1.56,.64,1), background 160ms, color 160ms;
-}
-.password-wrap .password-toggle:hover { background: rgba(0,113,227,.10) !important; color: #0071e3 !important; transform: translateY(-50%) scale(1.1) !important; }
-.password-wrap .password-toggle:active { transform: translateY(-50%) scale(.88) !important; }
-.password-wrap .password-toggle svg { width: 18px; height: 18px; }
-#forgotPasswordOverlay #forgotSubmitBtn {
-  background: linear-gradient(180deg, #0a84ff 0%, #0071e3 60%, #0063c7 100%) !important;
-  box-shadow: 0 12px 28px rgba(0,113,227,.38), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 4px rgba(0,0,0,.14) !important;
-  border-radius: 9999px !important;
-  color: #fff !important;
-  transition: transform 160ms cubic-bezier(.34,1.56,.64,1), box-shadow 220ms ease, filter 180ms ease !important;
-}
-#forgotPasswordOverlay #forgotSubmitBtn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 36px rgba(0,113,227,.44), inset 0 1px 0 rgba(255,255,255,.4) !important;
-  filter: brightness(1.06);
-}
-#forgotPasswordOverlay #forgotSubmitBtn:active:not(:disabled) {
-  transform: translateY(1px) scale(.97);
-  box-shadow: 0 6px 16px rgba(0,113,227,.34), inset 0 2px 6px rgba(0,0,0,.18) !important;
-  filter: brightness(.94);
-}
-#forgotPasswordOverlay #forgotSubmitBtn:disabled { opacity: .72; cursor: not-allowed; }
-#forgotPasswordOverlay button[type="button"] {
-  background: rgba(255,255,255,.55) !important;
-  border: 1px solid rgba(255,255,255,.7) !important;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  color: #6e6e73 !important;
-  transition: transform 160ms cubic-bezier(.34,1.56,.64,1), background 180ms, color 180ms !important;
-}
-#forgotPasswordOverlay button[type="button"]:hover { background: rgba(255,255,255,.85) !important; color: #1d1d1f !important; transform: translateY(-1px); }
-#forgotPasswordOverlay button[type="button"]:active { transform: scale(.96); }
-#forgotPasswordOverlay .popup-close-btn { top: 14px; right: 14px; position: absolute; z-index: 5; }
-#authModalDialog > *, #forgotPasswordDialog > * { position: relative; z-index: 2; }
-
-/* =========================================================
-   ICON-ONLY SOCIAL BUTTONS — polished Apple style
-   ========================================================= */
-#authModalDialog .h-social-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 4px 0;
-}
-#authModalDialog .social-btn {
-  width: 52px; height: 52px;
-  border-radius: 50% !important;
-  display: inline-flex !important;
-  align-items: center; justify-content: center;
-  cursor: pointer;
-  position: relative;
-  transition: transform 200ms cubic-bezier(.34,1.56,.64,1), box-shadow 240ms ease, filter 200ms ease;
-  -webkit-tap-highlight-color: transparent;
-  border: 1px solid rgba(255,255,255,.7) !important;
-  overflow: hidden;
-  padding: 0 !important;
-  gap: 0 !important;
-  min-height: 0 !important;
-  font-size: 0 !important;
-  margin: 0 !important;
-}
-#authModalDialog .social-btn:hover { transform: translateY(-3px) scale(1.06); filter: saturate(1.15); }
-#authModalDialog .social-btn:active { transform: scale(.88) translateY(1px); }
-#authModalDialog .social-btn .social-icon { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; }
-#authModalDialog .social-btn .social-icon svg { width: 24px; height: 24px; display: block; }
-
-#authModalDialog .social-google {
-  background: linear-gradient(180deg, #ffffff 0%, #f4f4f6 100%) !important;
-  color: #1d1d1f !important;
-  box-shadow: 0 8px 20px rgba(15,23,42,.12), 0 2px 6px rgba(15,23,42,.06), inset 0 1px 0 #ffffff !important;
-}
-#authModalDialog .social-google:hover { box-shadow: 0 14px 28px rgba(15,23,42,.18), inset 0 1px 0 #ffffff !important; }
-
-#authModalDialog .social-line {
-  background: linear-gradient(180deg, #2be85f 0%, #06C755 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 10px 24px rgba(6,199,85,.38), inset 0 1px 0 rgba(255,255,255,.4) !important;
-  border-color: rgba(255,255,255,.35) !important;
-}
-#authModalDialog .social-line:hover { box-shadow: 0 16px 32px rgba(6,199,85,.48), inset 0 1px 0 rgba(255,255,255,.45) !important; }
-
-#authModalDialog .social-facebook {
-  background: linear-gradient(180deg, #2d8bf0 0%, #1877F2 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 10px 24px rgba(24,119,242,.38), inset 0 1px 0 rgba(255,255,255,.4) !important;
-  border-color: rgba(255,255,255,.35) !important;
-}
-#authModalDialog .social-facebook:hover { box-shadow: 0 16px 32px rgba(24,119,242,.48), inset 0 1px 0 rgba(255,255,255,.45) !important; }
-
-/* =========================================================
-   INVITE CALLOUT — Apple soft-glass polish
-   ========================================================= */
-#authModalDialog .invite-callout {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgba(0,113,227,.08) 0%, rgba(10,77,166,.04) 100%);
-  border: 1px solid rgba(0,113,227,.18);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 4px 12px rgba(15,23,42,.06);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  margin-bottom: 18px;
-  position: relative;
-  overflow: hidden;
-}
-#authModalDialog .invite-callout::before {
-  content: "";
-  position: absolute;
-  top: -40px; right: -40px;
-  width: 120px; height: 120px;
-  background: radial-gradient(circle at center, rgba(0,113,227,.22) 0%, rgba(0,113,227,0) 70%);
-  pointer-events: none;
-}
-#authModalDialog .invite-callout-icon {
-  flex-shrink: 0;
-  width: 36px; height: 36px;
-  border-radius: 12px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #0a84ff 0%, #0063c7 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 14px rgba(0,113,227,.32), inset 0 1px 0 rgba(255,255,255,.35);
-}
-#authModalDialog .invite-callout-icon svg { width: 18px; height: 18px; }
-#authModalDialog .invite-callout-text { position: relative; z-index: 1; min-width: 0; }
-#authModalDialog .invite-callout-title {
-  font-size: 12px; font-weight: 700; letter-spacing: .01em;
-  color: #0a4da6; line-height: 1.4;
-  margin-bottom: 4px;
-}
-#authModalDialog .invite-callout-body {
-  font-size: 12px; line-height: 1.6; color: #4b5563;
-  font-weight: 500;
-}
-#authModalDialog .invite-callout-body strong { color: #1d1d1f; font-weight: 700; }

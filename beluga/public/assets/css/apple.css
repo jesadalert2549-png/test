@@ -1,4 +1,4 @@
-﻿/* =====================================================================
+/* =====================================================================
    BELUGA TAILWIND & APPLE SPECULAR DESIGN SYSTEM
    Modern Apple HIG (Human Interface Guidelines) Styling Engine
    Clean, Minimal, Liquid Glass, Micro-interactions & Squircle Curves
@@ -59,15 +59,14 @@ body {
 }
 
 /* Apple Floating Navigation Topbar */
-.apple-nav-wrapper {
-  position: sticky;
+.apple-nav-wrapper {\n  position: sticky;
   top: 0;
   z-index: 100;
   width: 100%;
   background: rgba(251, 251, 253, 0.94);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  padding: 10px 16px 8px;
+  padding: 8px 16px 6px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
@@ -1041,3 +1040,1124 @@ body {
   transform: scale(0.96) !important;
 }
 
+
+/* =========================================================
+   Apple Search Dropdown & Search Bar â€” Perfectly Balanced
+   ========================================================= */
+.apple-floating-nav {
+  overflow: visible !important;
+}
+
+.apple-search-pill {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #f0f2f5 !important;
+  border-radius: 9999px !important;
+  padding: 3px 4px 3px 4px !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  max-width: 580px !important;
+  flex: 1 !important;
+  margin: 0 16px !important;
+  position: relative !important;
+}
+
+.apple-search-pill:focus-within {
+  background: #ffffff !important;
+  border-color: #0071e3 !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15), 0 4px 16px rgba(0, 0, 0, 0.06) !important;
+}
+
+.apple-search-dropdown-wrap {
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
+
+.apple-search-dropdown-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 9999px !important;
+  color: #374151 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.18s ease !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.apple-search-dropdown-trigger:hover {
+  background: #f8fafc !important;
+  border-color: rgba(0, 113, 227, 0.3) !important;
+  color: #0071e3 !important;
+}
+
+.apple-search-dropdown-trigger[aria-expanded="true"] {
+  border-color: #0071e3 !important;
+  box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.18) !important;
+  color: #0071e3 !important;
+}
+
+.apple-search-dropdown-value {
+  max-width: 140px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.apple-search-dropdown-chevron {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  color: #9ca3af !important;
+  flex-shrink: 0 !important;
+}
+
+.apple-search-dropdown-trigger[aria-expanded="true"] .apple-search-dropdown-chevron {
+  transform: rotate(180deg) !important;
+  color: #0071e3 !important;
+}
+
+.apple-search-dropdown-menu {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  width: 230px !important;
+  min-width: 210px !important;
+  max-width: 260px !important;
+  padding: 6px !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(-4px) scale(0.98) !important;
+  pointer-events: none !important;
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1), visibility 160ms !important;
+  z-index: 100 !important;
+  max-height: 360px !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+}
+
+.apple-search-dropdown-wrap.is-open .apple-search-dropdown-menu {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) scale(1) !important;
+  pointer-events: auto !important;
+}
+
+.apple-search-dropdown-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  height: 35px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #1f2937 !important;
+  background: transparent !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  transition: background 120ms ease, color 120ms ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.apple-search-dropdown-item:hover,
+.apple-search-dropdown-item:focus-visible {
+  background: #f1f5f9 !important;
+  color: #0071e3 !important;
+  outline: none !important;
+}
+
+.apple-search-dropdown-item:active {
+  transform: scale(0.98) !important;
+}
+
+.apple-search-dropdown-item[data-selected="true"] {
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.apple-search-dropdown-item[data-selected="true"]:hover {
+  background: #0077ed !important;
+  color: #ffffff !important;
+}
+
+.apple-search-divider {
+  width: 1px !important;
+  height: 18px !important;
+  background: #d1d5db !important;
+  flex-shrink: 0 !important;
+}
+
+.apple-search-input {
+  border: none !important;
+  background: transparent !important;
+  outline: none !important;
+  font-size: 13.5px !important;
+  color: #1d1d1f !important;
+  padding: 0 8px !important;
+}
+
+.apple-search-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9999px !important;
+  background: #0071e3 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(0, 113, 227, 0.3) !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  flex-shrink: 0 !important;
+}
+
+.apple-search-btn:hover {
+  background: #0077ed !important;
+  transform: scale(1.05) !important;
+  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.4) !important;
+}
+
+.apple-search-btn:active {
+  transform: scale(0.94) !important;
+}
+
+.apple-category-ribbon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  padding: 6px 4px 2px !important;
+  margin-top: 6px !important;
+  scrollbar-width: none !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.popup-overlay {
+  z-index: 100000 !important;
+}
+
+@media (max-width: 640px) {
+  .apple-search-dropdown-menu {
+    width: 210px !important;
+    max-width: calc(100vw - 32px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-search-dropdown-trigger,
+  .apple-search-dropdown-menu,
+  .apple-search-btn,
+  .apple-search-dropdown-item {
+    transition: none !important;
+  }
+}
+
+
+/* =====================================================================
+   RESPONSIVE MARKETPLACE NAV - fits small screens
+   ===================================================================== */
+@media (max-width: 900px) {
+  .apple-nav-wrapper {
+    padding: 6px 10px 4px !important;
+  }
+  .apple-floating-nav {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+    border-radius: 18px !important;
+    max-width: 100% !important;
+  }
+  .apple-floating-nav .brand {
+    flex: 0 0 auto !important;
+  }
+  .apple-search-pill {
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 3px 4px 3px 6px !important;
+  }
+  .apple-search-dropdown-value {
+    max-width: 96px !important;
+  }
+  .marketplace-header-actions {
+    margin-left: auto !important;
+  }
+  .apple-search-dropdown-menu {
+    width: 210px !important;
+    max-width: calc(100vw - 40px) !important;
+  }
+  .apple-category-ribbon {
+    justify-content: flex-start !important;
+    padding: 4px 2px 2px !important;
+    margin-top: 4px !important;
+    gap: 6px !important;
+  }
+  .apple-category-item {
+    padding: 5px 10px !important;
+    font-size: 11.5px !important;
+  }
+}
+@media (max-width: 480px) {
+  .btn-apple-primary {
+    padding: 7px 14px !important;
+    font-size: 12px !important;
+  }
+  .apple-search-dropdown-value { max-width: 72px !important; font-size: 12px !important; }
+  .apple-search-dropdown-trigger { height: 32px !important; padding: 0 8px !important; font-size: 12px !important; }
+  .apple-search-input { font-size: 12px !important; }
+  .apple-search-btn { width: 32px !important; height: 32px !important; }
+}
+
+.apple-hero-keynote form.apple-search-pill {
+  margin: 0 auto 20px !important;
+  max-width: 680px !important;
+  padding: 6px 8px 6px 20px !important;
+  background: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+  border: 1px solid rgba(0,0,0,0.08) !important;
+}
+
+.apple-hero-keynote .kingdom-popular {
+  max-width: 680px !important;
+  margin: 16px auto 0 !important;
+  justify-content: center !important;
+}
+
+/* =====================================================================
+   AUTH MODAL — Apple soft-glass redesign
+   ===================================================================== */
+.auth-modal-glass {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 28px 26px 22px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(248,249,252,0.88) 100%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  box-shadow: 0 30px 80px -20px rgba(15, 23, 42, 0.28), 0 6px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  animation: auth-spring-open 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+@keyframes auth-spring-open {
+  from { opacity: 0; transform: translateY(22px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* subtle top specular sheen */
+.auth-modal-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 46%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
+  border-radius: 28px 28px 0 0;
+}
+.auth-modal-glass > .popup-drag-handle {
+  margin: 0 auto 10px;
+  width: 38px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.12);
+}
+.auth-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 10px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0071e3 0%, #0a4da6 100%);
+  box-shadow: 0 10px 26px rgba(0, 113, 227, 0.32), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.auth-modal-glass .popup-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.05);
+  color: #4b5563;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+.auth-modal-glass .popup-close-btn:hover {
+  background: rgba(15, 23, 42, 0.1);
+  color: #1d1d1f;
+  transform: scale(1.06);
+}
+.auth-modal-glass .popup-close-btn:active { transform: scale(0.92); }
+/* Segmented control */
+.segmented-wrap {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  border-radius: 14px;
+  margin-top: 20px;
+}
+.segmented-tab {
+  flex: 1;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6e6e73;
+  cursor: pointer;
+  transition: all 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.segmented-tab:hover { color: #1d1d1f; }
+.segmented-tab.is-active {
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255,255,255,0.95);
+}
+.segmented-tab:active { transform: scale(0.96); }
+/* Social row */
+.social-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.social-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.social-btn:hover { transform: translateY(-3px) scale(1.08); }
+.social-btn:active { transform: scale(0.92); transition-duration: 100ms; }
+.social-google {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 #fff;
+}
+.social-google:hover { box-shadow: 0 10px 24px rgba(66, 133, 244, 0.25), inset 0 1px 0 #fff; border-color: rgba(66, 133, 244, 0.3); }
+.social-line {
+  background: #06C755;
+  border-color: #06C755;
+  box-shadow: 0 4px 14px rgba(6, 199, 85, 0.32), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.social-line:hover { box-shadow: 0 10px 24px rgba(6, 199, 85, 0.42), inset 0 1px 0 rgba(255,255,255,0.3); }
+.social-facebook {
+  background: #1877f2;
+  border-color: #1877f2;
+  box-shadow: 0 4px 14px rgba(24, 119, 242, 0.32), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.social-facebook:hover { box-shadow: 0 10px 24px rgba(24, 119, 242, 0.42), inset 0 1px 0 rgba(255,255,255,0.3); }
+.social-icon {
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.social-icon svg { width: 100%; height: 100%; display: block; }
+.social-google .social-icon { background: #fff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06); }
+.divider-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 16px;
+  color: #9aa2ad;
+  font-size: 10px;
+}
+.divider-label::before,
+.divider-label::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #ececef;
+}
+.divider-label span { flex: 0 0 auto; }
+/* Form fields */
+.auth-modal-glass .field label,
+.auth-modal-glass .auth-modal-glass label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6e6e73;
+  margin-bottom: 6px;
+}
+.auth-input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  color: #1d1d1f;
+  outline: none;
+  transition: all 200ms ease;
+}
+.auth-input:focus {
+  border-color: #0071e3;
+  background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.15);
+}
+.auth-input::placeholder { color: #a1a1aa; }
+textarea.auth-input { height: auto; padding: 12px 14px; line-height: 1.5; }
+.forgot-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0071e3;
+  text-decoration: none;
+  transition: opacity 160ms ease;
+}
+.forgot-link:hover { opacity: 0.75; text-decoration: underline; }
+/* Password wrap */
+.password-wrap {
+  position: relative;
+}
+.password-wrap .auth-input { padding-right: 46px; }
+.password-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: #86868b;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+.password-toggle:hover { background: rgba(15, 23, 42, 0.06); color: #1d1d1f; }
+.password-toggle:active { transform: translateY(-50%) scale(0.9); }
+.password-toggle svg { width: 20px; height: 20px; }
+/* Submit button */
+.auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0071e3 0%, #005bb5 100%);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 113, 227, 0.32), inset 0 1px 0 rgba(255,255,255,0.22);
+  transition: all 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.auth-submit:hover { transform: translateY(-1.5px); box-shadow: 0 10px 24px rgba(0, 113, 227, 0.4), inset 0 1px 0 rgba(255,255,255,0.25); }
+.auth-submit:active { transform: translateY(0) scale(0.97); box-shadow: 0 4px 12px rgba(0, 113, 227, 0.28); }
+.auth-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+.auth-submit-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 42px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4b5563;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+.auth-submit-ghost:hover { background: #ffffff; border-color: rgba(15, 23, 42, 0.18); }
+.auth-submit-ghost:active { transform: scale(0.97); }
+/* Invite callout */
+.auth-modal-glass .invite-callout {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0, 113, 227, 0.06);
+  border: 1px solid rgba(0, 113, 227, 0.16);
+}
+.auth-modal-glass .invite-callout-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0071e3 0%, #0a4da6 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(0, 113, 227, 0.28);
+}
+.auth-modal-glass .invite-callout-title { font-size: 13px; font-weight: 700; color: #1d1d1f; }
+.auth-modal-glass .invite-callout-body { font-size: 11.5px; color: #6e6e73; margin-top: 2px; line-height: 1.45; }
+
+/* High-specificity overrides for legacy social-btn styles in beluga.css */
+#authModalDialog .social-row .social-btn {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  min-height: 52px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  font-size: 0 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+}
+#authModalDialog .social-row .social-google {
+  background: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 #fff !important;
+}
+#authModalDialog .social-row .social-google:hover {
+  background: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(66, 133, 244, 0.25), inset 0 1px 0 #fff !important;
+  border-color: rgba(66, 133, 244, 0.3) !important;
+}
+#authModalDialog .social-row .social-line {
+  background: #06C755 !important;
+  border-color: #06C755 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(6, 199, 85, 0.32), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+}
+#authModalDialog .social-row .social-line:hover {
+  box-shadow: 0 10px 24px rgba(6, 199, 85, 0.42), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+}
+#authModalDialog .social-row .social-facebook {
+  background: #1877f2 !important;
+  border-color: #1877f2 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(24, 119, 242, 0.32), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+}
+#authModalDialog .social-row .social-facebook:hover {
+  box-shadow: 0 10px 24px rgba(24, 119, 242, 0.42), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+}
+#authModalDialog .social-row .social-icon {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  display: inline-grid !important;
+  place-items: center !important;
+}
+#authModalDialog .social-row .social-google-icon {
+  background: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+  border-radius: 50% !important;
+}
+#authModalDialog .social-row .social-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+/* Hide legacy .h-social-row if present and hide old .input styling inside auth modal */
+#authModalDialog .h-social-row { display: none !important; }
+#authModalDialog .input { display: none !important; }
+#authModalDialog .field .input { display: none !important; }
+
+/* Keep category dropdown above the ribbon below the nav bar */
+.apple-nav-wrapper .apple-floating-nav { position: relative !important; z-index: 30 !important; overflow: visible !important; }
+.apple-nav-wrapper .apple-category-ribbon { position: relative !important; z-index: 1 !important; }
+.apple-nav-wrapper .apple-search-pill { z-index: 40 !important; }
+.apple-nav-wrapper .apple-search-dropdown-menu { z-index: 60 !important; }
+
+/* Dropdown menu must be fully opaque and float above everything in nav */
+.apple-nav-wrapper .apple-search-dropdown-menu {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.1) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Dropdown must open BELOW the whole nav (not over the category ribbon) on mobile */
+@media (max-width: 900px) {
+  .apple-nav-wrapper .apple-floating-nav { position: static !important; }
+  .apple-nav-wrapper .apple-search-pill { position: static !important; }
+  .apple-nav-wrapper .apple-search-dropdown-wrap { position: static !important; }
+  .apple-nav-wrapper { position: sticky !important; z-index: 100 !important; }
+  .apple-nav-wrapper .apple-search-dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 8px !important;
+    border-radius: 18px !important;
+    max-height: 56vh !important;
+    overflow-y: auto !important;
+    z-index: 120 !important;
+  }
+}
+
+/* dropdown anchor: pin the wrap to the nav so the menu opens below the ribbon */
+@media (max-width: 900px) {
+  .apple-nav-wrapper .apple-search-dropdown-menu {
+    top: auto !important;
+    bottom: auto !important;
+    top: calc(100% + 0px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 0 !important;
+  }
+}
+
+/* =====================================================================
+   ANNOUNCEMENT BAR — fits every viewport
+   ===================================================================== */
+.announcement-bar-inner {
+  flex-wrap: nowrap !important;
+  min-height: 38px;
+}
+.ann-text-link .truncate {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.45 !important;
+}
+@media (min-width: 640px) {
+  .ann-text-link .truncate {
+    display: inline !important;
+    white-space: nowrap !important;
+    -webkit-line-clamp: unset !important;
+  }
+}
+@media (max-width: 639px) {
+  .announcement-bar-inner {
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    gap: 6px !important;
+  }
+  .ann-badge {
+    font-size: 9px !important;
+    padding: 2px 7px !important;
+  }
+  .ann-coupon {
+    display: none !important;
+  }
+  .ann-cta {
+    display: none !important;
+  }
+  .ann-close {
+    padding: 6px !important;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ann-cta {
+    font-size: 11px !important;
+    padding: 4px 10px !important;
+  }
+}
+@media (min-width: 1024px) {
+  .ann-cta {
+    font-size: 12px !important;
+    padding: 5px 13px !important;
+  }
+}
+
+/* =====================================================================
+   ANNOUNCEMENT BAR — compact single-line bar, fits every viewport
+   ===================================================================== */
+.announcement-bar-inner {
+  min-height: 36px !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+.announcement-bar-inner .ann-badge {
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+  gap: 3px !important;
+}
+.announcement-bar-inner .ann-badge svg { width: 9px !important; height: 9px !important; }
+.announcement-bar-inner .ann-text-link {
+  align-items: center !important;
+  gap: 0 !important;
+}
+.announcement-bar-inner .ann-text-link .truncate {
+  display: inline !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  -webkit-line-clamp: unset !important;
+  line-height: 1.4 !important;
+}
+.announcement-bar-inner .ann-text-link > span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+@media (max-width: 639px) {
+  .announcement-bar-inner {
+    gap: 6px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .ann-text-link { justify-content: flex-start !important; text-align: left !important; }
+  .ann-coupon, .ann-cta { display: none !important; }
+  .ann-close { padding: 6px !important; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ann-cta { display: inline-flex !important; font-size: 11px !important; padding: 4px 10px !important; }
+}
+@media (min-width: 1024px) {
+  .ann-cta { display: inline-flex !important; font-size: 12px !important; padding: 5px 12px !important; }
+}
+
+/* Announcement bar — fit all viewports */
+.announcement-bar-inner {
+  min-height: 38px !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  overflow: hidden !important;
+}
+.announcement-bar-inner .ann-badge {
+  flex-shrink: 0 !important;
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+}
+.announcement-bar-inner .ann-text-link {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.announcement-bar-inner .ann-text-link > span:first-child {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.announcement-bar-inner .ann-text-link span:last-child {
+  display: none !important;
+}
+.announcement-bar-inner .ann-coupon {
+  flex-shrink: 0 !important;
+}
+.announcement-bar-inner .ann-cta {
+  flex-shrink: 0 !important;
+}
+.announcement-bar-inner .ann-close {
+  flex-shrink: 0 !important;
+}
+@media (max-width: 1023px) {
+  .ann-coupon { display: none !important; }
+  .ann-cta { display: inline-flex !important; font-size: 11px !important; padding: 4px 10px !important; }
+}
+@media (max-width: 639px) {
+  .announcement-bar-inner { gap: 6px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  .ann-text-link { justify-content: flex-start !important; }
+  .ann-cta { display: none !important; }
+  .ann-close { padding: 6px !important; }
+}
+@media (min-width: 1024px) {
+  .announcement-bar-inner .ann-text-link span:last-child { display: inline !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important; max-width: 38% !important; }
+  .ann-cta { font-size: 12px !important; padding: 5px 12px !important; }
+}
+
+/* Desktop: let subtext show fully; mobile: allow 2 lines */
+@media (min-width: 1024px) {
+  .announcement-bar-inner .ann-text-link span:last-child {
+    max-width: none !important;
+    display: inline !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .announcement-bar-inner { gap: 10px !important; }
+}
+@media (max-width: 639px) {
+  .announcement-bar-inner { gap: 6px !important; padding-left: 10px !important; padding-right: 8px !important; }
+  .announcement-bar-inner .ann-text-link { justify-content: flex-start !important; }
+  .announcement-bar-inner .ann-badge { font-size: 9px !important; padding: 2px 6px !important; }
+}
+
+/* Announcement bar — full width edge-to-edge */
+.announcement-bar-inner { max-width: none !important; width: 100% !important; }
+@media (min-width: 640px) { .announcement-bar-inner { padding-left: 16px !important; padding-right: 16px !important; } }
+@media (min-width: 1024px) { .announcement-bar-inner { padding-left: 24px !important; padding-right: 24px !important; } }
+
+/* Announcement bar — truly full width, edge to edge */
+.marketplace-announcement { width: 100% !important; max-width: none !important; }
+.announcement-bar-inner { width: 100% !important; max-width: none !important; justify-content: space-between !important; }
+
+/* Category ribbon — snap, padding, fit every viewport */
+.apple-category-ribbon {
+  padding: 8px 12px 6px !important;
+  margin: 0 !important;
+  scroll-snap-type: x proximity !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.apple-category-ribbon::-webkit-scrollbar { display: none !important; }
+.apple-category-item {
+  scroll-snap-align: start !important;
+  flex: 0 0 auto !important;
+}
+@media (max-width: 900px) {
+  .apple-category-ribbon { justify-content: flex-start !important; padding: 6px 12px 6px !important; gap: 6px !important; }
+  .apple-category-item { padding: 5px 12px !important; font-size: 11.5px !important; }
+}
+@media (min-width: 901px) {
+  .apple-category-ribbon { justify-content: center !important; }
+  .apple-category-item { padding: 6px 14px !important; font-size: 12.5px !important; }
+}
+
+/* Category ribbon — full-bleed scroll with edge fade */
+.apple-category-ribbon {
+  display: flex !important;
+  align-items: center !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x proximity !important;
+  -webkit-overflow-scrolling: touch !important;
+  -webkit-tap-highlight-color: transparent !important;
+  scrollbar-width: none !important;
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%) !important;
+  padding: 8px 28px 8px 28px !important;
+  margin: 0 0 4px 0 !important;
+  gap: 8px !important;
+  scroll-padding-left: 28px !important;
+}
+.apple-category-ribbon::-webkit-scrollbar { display: none !important; }
+.apple-category-item {
+  scroll-snap-align: start !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 900px) {
+  .apple-category-ribbon {
+    justify-content: flex-start !important;
+    padding: 6px 20px 6px 20px !important;
+    scroll-padding-left: 20px !important;
+    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%) !important;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%) !important;
+    gap: 6px !important;
+  }
+  .apple-category-item { padding: 6px 12px !important; font-size: 11.5px !important; }
+}
+@media (min-width: 901px) {
+  .apple-category-ribbon { justify-content: center !important; mask-image: none !important; -webkit-mask-image: none !important; padding: 6px 16px !important; }
+  .apple-category-item { padding: 6px 14px !important; font-size: 12.5px !important; }
+}
+
+/* Category ribbon — full bleed edge-to-edge, fits viewport exactly */
+@media (max-width: 900px) {
+  .apple-nav-wrapper .apple-category-ribbon {
+    width: calc(100% + 20px) !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    scroll-padding-left: 12px !important;
+  }
+}
+@media (min-width: 901px) {
+  .apple-nav-wrapper .apple-category-ribbon {
+    width: calc(100% + 32px) !important;
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+}
+
+/* Category ribbon — pixel-perfect fit every viewport */
+.apple-category-ribbon {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x proximity !important;
+  -webkit-overflow-scrolling: touch !important;
+  -webkit-tap-highlight-color: transparent !important;
+  scrollbar-width: none !important;
+  scroll-padding-left: 14px !important;
+  padding: 10px 14px !important;
+  gap: 8px !important;
+  border-bottom: 1px solid rgba(15,23,42,0.05) !important;
+  mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%) !important;
+}
+.apple-category-ribbon::-webkit-scrollbar { display: none !important; }
+.apple-category-ribbon .apple-category-item {
+  scroll-snap-align: start !important;
+  flex: 0 0 auto !important;
+  min-height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 7px 14px !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 900px) {
+  .apple-nav-wrapper .apple-category-ribbon {
+    position: relative !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 8px 22px !important;
+    scroll-padding-left: 22px !important;
+    gap: 6px !important;
+    mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%) !important;
+  }
+  .apple-nav-wrapper .apple-category-ribbon .apple-category-item {
+    font-size: 11px !important;
+    padding: 6px 11px !important;
+    min-height: 32px !important;
+    letter-spacing: -0.01em !important;
+  }
+}
+@media (min-width: 901px) {
+  .apple-category-ribbon { justify-content: center !important; mask-image: none !important; -webkit-mask-image: none !important; }
+  .apple-category-ribbon .apple-category-item { font-size: 12.5px !important; padding: 7px 15px !important; min-height: 34px !important; }
+}
+
+/* Category ribbon — true full-bleed on mobile so it aligns edge-to-edge */
+@media (max-width: 900px) {
+  .apple-nav-wrapper .apple-category-ribbon {
+    width: calc(100% + 20px) !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    scroll-padding-left: 16px !important;
+  }
+}
+
+/* Social buttons — larger, more professional */
+.social-row {
+  gap: 16px !important;
+  justify-content: center !important;
+  margin-top: 20px !important;
+}
+.social-btn {
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  border-radius: 50% !important;
+  transition: all 260ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.social-btn:hover { transform: translateY(-4px) scale(1.1) !important; }
+.social-btn:active { transform: translateY(0) scale(0.92) !important; transition-duration: 90ms !important; }
+.social-btn .social-icon {
+  width: 26px !important;
+  height: 26px !important;
+}
+.social-google .social-icon { width: 30px !important; height: 30px !important; }
+.social-google .social-icon svg { width: 78% !important; height: 78% !important; }
+.social-line .social-icon { width: 30px !important; height: 30px !important; }
+.social-line .social-icon svg { width: 82% !important; height: 82% !important; }
+.social-facebook .social-icon { width: 28px !important; height: 28px !important; }
+.social-facebook .social-icon svg { width: 78% !important; height: 78% !important; }
+/* Subtle ring + glass sheen */
+.social-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 55%);
+  pointer-events: none;
+}
+.social-btn { position: relative !important; overflow: hidden !important; }
+
+/* Social buttons — premium glass redesign */
+.social-row { gap: 18px !important; margin-top: 22px !important; }
+.social-btn {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 1.5px 4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255,255,255,0.4) !important;
+}
+.social-btn:hover { transform: translateY(-5px) scale(1.08) !important; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255,255,255,0.5) !important; }
+.social-btn:active { transform: translateY(0) scale(0.94) !important; transition-duration: 90ms !important; }
+.social-btn .social-icon { width: 28px !important; height: 28px !important; }
+.social-google .social-icon { width: 32px !important; height: 32px !important; }
+.social-google .social-icon svg { width: 82% !important; height: 82% !important; }
+.social-line .social-icon { width: 32px !important; height: 32px !important; }
+.social-line .social-icon svg { width: 86% !important; height: 86% !important; }
+.social-facebook .social-icon { width: 30px !important; height: 30px !important; }
+.social-facebook .social-icon svg { width: 80% !important; height: 80% !important; }
+.social-google {
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1), 0 1.5px 4px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255,255,255,0.98) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+}
+.social-google:hover {
+  border-color: rgba(66, 133, 244, 0.35) !important;
+  box-shadow: 0 14px 30px rgba(66, 133, 244, 0.22), 0 2px 6px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255,255,255,0.98) !important;
+}
+.social-google .social-icon { background: #ffffff !important; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05) !important; border-radius: 50% !important; }
+.social-line {
+  box-shadow: 0 6px 18px rgba(6, 199, 85, 0.4), 0 1.5px 4px rgba(6, 199, 85, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+.social-line:hover {
+  box-shadow: 0 14px 30px rgba(6, 199, 85, 0.48), 0 2px 6px rgba(6, 199, 85, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.social-facebook {
+  box-shadow: 0 6px 18px rgba(24, 119, 242, 0.4), 0 1.5px 4px rgba(24, 119, 242, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+.social-facebook:hover {
+  box-shadow: 0 14px 30px rgba(24, 119, 242, 0.48), 0 2px 6px rgba(24, 119, 242, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /** Shared <head>. Expects $title, optional $bodyClass. */
 use Beluga\Core\{Security, Database};
 

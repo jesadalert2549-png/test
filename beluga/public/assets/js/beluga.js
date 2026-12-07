@@ -1354,3 +1354,119 @@
       dialog.close();
     }
   }, true);
+// =========================================================
+// Apple Custom Dropdown — Clean Floating Overlay
+// =========================================================
+(function () {
+  'use strict';
+
+  function initDropdown(dropdown) {
+    if (!dropdown) return;
+    var trigger = dropdown.querySelector('[data-dropdown-trigger]');
+    var menu = dropdown.querySelector('[data-dropdown-menu]');
+    var hidden = document.getElementById('categorySelectHidden');
+    var valueEl = dropdown.querySelector('[data-dropdown-value]');
+    if (!trigger || !menu) return;
+    var items = Array.prototype.slice.call(menu.querySelectorAll('.apple-search-dropdown-item'));
+
+    // Set initial selected value from markup
+    var initial = menu.querySelector('.apple-search-dropdown-item[data-selected="true"]');
+    if (initial) {
+      if (valueEl) valueEl.textContent = initial.textContent.trim();
+      if (hidden) hidden.value = initial.getAttribute('data-value') || '0';
+    }
+
+    function close() {
+      dropdown.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+    function open() {
+      // Close other dropdowns first
+      closeAllDropdowns();
+      dropdown.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      var selected = menu.querySelector('.apple-search-dropdown-item[data-selected="true"]') || items[0];
+      if (selected) selected.focus({ preventScroll: true });
+    }
+
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (dropdown.classList.contains('is-open')) close();
+      else open();
+    });
+
+    items.forEach(function (item) {
+      item.addEventListener('click', function () {
+        var value = item.getAttribute('data-value') || '0';
+        items.forEach(function (i) { i.setAttribute('data-selected', 'false'); });
+        item.setAttribute('data-selected', 'true');
+        if (valueEl) valueEl.textContent = item.textContent.trim();
+        if (hidden) hidden.value = value;
+        close();
+        var form = dropdown.closest('form');
+        if (form) form.requestSubmit();
+      });
+    });
+
+    // Close on outside click
+    document.addEventListener('click', function (e) {
+      if (!dropdown.contains(e.target)) close();
+    });
+
+    // Keyboard navigation
+    menu.addEventListener('keydown', function (e) {
+      var current = menu.querySelector(':focus');
+      var idx = items.indexOf(current);
+      if (e.key === 'Escape') {
+        close();
+        trigger.focus({ preventScroll: true });
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        var next = items[(idx + 1) % items.length];
+        if (next) next.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        var prev = items[(idx - 1 + items.length) % items.length];
+        if (prev) prev.focus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (current) current.click();
+      } else if (e.key === 'Tab') {
+        close();
+      }
+    });
+
+    trigger.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      } else if (e.key === 'Escape') {
+        close();
+      }
+    });
+  }
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.apple-search-dropdown-wrap.is-open').forEach(function (d) {
+      d.classList.remove('is-open');
+      var trigger = d.querySelector('[data-dropdown-trigger]');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  // Close any open dropdown whenever clicking outside or opening modal
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.apple-search-dropdown-wrap')) return;
+    closeAllDropdowns();
+  }, true);
+
+  function initAll() {
+    document.querySelectorAll('[data-dropdown]').forEach(initDropdown);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
+})();
