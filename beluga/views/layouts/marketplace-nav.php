@@ -13,11 +13,21 @@ $marketplaceLogo = isset($logoAsset)
 $marketplaceSiteName = $marketplaceSettings['site_name'] ?? 'Beluga.com';
 $marketplaceAnnouncementEnabled = !empty($marketplaceSettings['announcement_enabled'])
   && $marketplaceSettings['announcement_enabled'] !== '0';
+$marketplaceAnnouncementBadge = $marketplaceSettings['announcement_badge']
+  ?? '⚡ FLASH SALE';
 $marketplaceAnnouncementText = $marketplaceSettings['announcement_text']
-  ?? 'ยินดีต้อนรับสู่อาณาจักร Beluga';
+  ?? 'ฉลองเปิดตัว Beluga Empire! แพ็กเกจร้านค้า Pro Seller ลด 50% วันนี้เท่านั้น';
+$marketplaceAnnouncementSubtext = $marketplaceSettings['announcement_subtext']
+  ?? 'ปลดล็อกลงประกาศไม่จำกัด + ติด Badge ยืนยันร้านค้า 100%';
+$marketplaceAnnouncementCoupon = $marketplaceSettings['announcement_coupon']
+  ?? 'PRO50';
+$marketplaceAnnouncementCta = $marketplaceSettings['announcement_cta']
+  ?? 'อัปเกรดร้านค้าด่วน';
+$marketplaceAnnouncementCountdown = !empty($marketplaceSettings['announcement_countdown'])
+  && $marketplaceSettings['announcement_countdown'] !== '0';
 $marketplaceAnnouncementLink = $marketplaceSettings['announcement_link'] ?? '/packages';
 $marketplaceAnnouncementBackground = $marketplaceSettings['announcement_bg']
-  ?? 'var(--c-primary)';
+  ?? 'linear-gradient(90deg, #1e3a8a 0%, #2563eb 50%, #0284c7 100%)';
 
 $marketplaceRequestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $marketplaceBasePath = parse_url(BASE_URL, PHP_URL_PATH) ?: '';
@@ -36,14 +46,104 @@ $marketplaceSelectedCategoryId = (int)($cat['id']
   ?? $l['category_id']
   ?? 0);
 $marketplaceSearchQuery = isset($q) && is_scalar($q) ? (string)$q : '';
+
+// Authenticated user avatar for the header (shown on homepage + all marketplace pages)
+$marketplaceAvatarHtml = '';
+if (\Beluga\Core\Auth::check()) {
+  $marketplaceUser = \Beluga\Core\Auth::user();
+  $marketplaceUserName = trim((string)($marketplaceUser['first_name'] ?? '') . ' ' . (string)($marketplaceUser['last_name'] ?? ''));
+  $marketplaceUserInitial = mb_substr($marketplaceUserName !== '' ? $marketplaceUserName : 'U', 0, 1);
+  $marketplaceAvatarPath = (string)($marketplaceUser['avatar_path'] ?? '');
+  $marketplaceAvatar = preg_match('#^uploads/avatars/[a-f0-9]{48}\.(?:jpg|png|webp)$#', $marketplaceAvatarPath) ? $marketplaceAvatarPath : '';
+  $marketplaceAvatarSrc = '';
+  if ($marketplaceAvatar !== '') {
+    $marketplaceAvatarSrc = BASE_URL . '/' . ltrim($marketplaceAvatar, '/');
+  }
+}
 ?>
 <?php if ($marketplaceAnnouncementEnabled): ?>
-  <div class="announcement-bar marketplace-announcement" style="background:<?= \Beluga\Core\Security::e($marketplaceAnnouncementBackground) ?>;color:#fff;text-align:center;padding:8px 16px;font-size:var(--fs-xs);font-weight:600;letter-spacing:.01em;box-shadow:0 1px 4px rgba(0,0,0,.06);">
-    <a href="<?= BASE_URL . \Beluga\Core\Security::e($marketplaceAnnouncementLink) ?>" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
-      <span><?= \Beluga\Core\Security::e($marketplaceAnnouncementText) ?></span>
-      <span class="marketplace-announcement-link">ดูรายละเอียด →</span>
-    </a>
+  <div id="beluga-top-announcement" class="announcement-bar marketplace-announcement relative z-50 text-white transition-all duration-300 font-sans" style="background:<?= \Beluga\Core\Security::e($marketplaceAnnouncementBackground) ?>;">
+    <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2 sm:gap-3 text-xs sm:text-[13px]">
+
+      <?php if (!empty($marketplaceAnnouncementBadge)): ?>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide uppercase bg-white/20 border border-white/30 text-amber-200 shrink-0">
+          <svg class="w-3 h-3 fill-current text-amber-300" viewBox="0 0 20 20"><path d="M11.3 1.05a1 1 0 00-1.6 0l-7 9.5a1 1 0 00.8 1.59h4.5v6.86a1 1 0 001.7.7l7-9.5a1 1 0 00-.8-1.6h-4.6V1.05z"/></svg>
+          <?= \Beluga\Core\Security::e($marketplaceAnnouncementBadge) ?>
+        </span>
+      <?php endif; ?>
+
+      <a href="<?= BASE_URL . \Beluga\Core\Security::e($marketplaceAnnouncementLink) ?>" class="flex-1 min-w-0 flex items-center justify-center sm:justify-start gap-2 font-medium text-white hover:text-white/90 no-underline truncate">
+        <span class="truncate"><?= \Beluga\Core\Security::e($marketplaceAnnouncementText) ?></span>
+        <?php if (!empty($marketplaceAnnouncementSubtext)): ?>
+          <span class="hidden lg:inline text-white/75 font-normal truncate">| <?= \Beluga\Core\Security::e($marketplaceAnnouncementSubtext) ?></span>
+        <?php endif; ?>
+      </a>
+
+      <?php if (!empty($marketplaceAnnouncementCoupon)): ?>
+        <button type="button" onclick="copyAnnouncementCoupon('<?= \Beluga\Core\Security::e($marketplaceAnnouncementCoupon) ?>', this)" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/25 hover:bg-black/40 border border-white/25 text-yellow-300 font-mono text-[11px] font-bold cursor-pointer transition-colors shrink-0" title="คลิกเพื่อคัดลอกโค้ด">
+          <span class="text-white/70 font-sans font-normal text-[10px]">โค้ด:</span><span class="coupon-label tracking-wider"><?= \Beluga\Core\Security::e($marketplaceAnnouncementCoupon) ?></span>
+        </button>
+      <?php endif; ?>
+
+      <a href="<?= BASE_URL . \Beluga\Core\Security::e($marketplaceAnnouncementLink) ?>" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-blue-900 hover:bg-amber-50 font-bold text-xs shadow-sm hover:shadow transition-all no-underline shrink-0">
+        <?= \Beluga\Core\Security::e($marketplaceAnnouncementCta) ?>
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+      </a>
+
+      <button type="button" onclick="dismissAnnouncementBar()" class="p-1 rounded-full text-white/70 hover:text-white hover:bg-white/20 transition-colors focus:outline-none shrink-0" aria-label="ปิดแถบประกาศ">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+    </div>
   </div>
+
+  <script>
+    (function() {
+      try {
+        if (sessionStorage.getItem('beluga_announcement_dismissed') === '1') {
+          var el = document.getElementById('beluga-top-announcement');
+          if (el) el.style.display = 'none';
+        }
+      } catch (e) {}
+    })();
+
+    function copyAnnouncementCoupon(code, btn) {
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(afterCopy).catch(fallback);
+      } else { fallback(); }
+      function fallback() {
+        var input = document.createElement('input');
+        input.value = code;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        afterCopy();
+      }
+      function afterCopy() {
+        var label = btn.querySelector('.coupon-label');
+        var old = label ? label.textContent : '';
+        if (label) label.textContent = 'คัดลอกแล้ว! ✓';
+        if (window.BelugaToast && BelugaToast.success) {
+          BelugaToast.success('คัดลอกโค้ด ' + code + ' เรียบร้อยแล้ว!');
+        }
+        setTimeout(function() { if (label) label.textContent = old; }, 2000);
+      }
+    }
+
+    function dismissAnnouncementBar() {
+      var bar = document.getElementById('beluga-top-announcement');
+      if (!bar) return;
+      bar.style.transition = 'all 0.3s ease-out';
+      bar.style.opacity = '0';
+      bar.style.transform = 'translateY(-100%)';
+      setTimeout(function() {
+        bar.style.display = 'none';
+        try { sessionStorage.setItem('beluga_announcement_dismissed', '1'); } catch (e) {}
+      }, 300);
+    }
+  </script>
 <?php endif; ?>
 
 <div class="marketplace-site-header apple-nav-wrapper">
@@ -61,36 +161,40 @@ $marketplaceSearchQuery = isset($q) && is_scalar($q) ? (string)$q : '';
       </a>
     </div>
 
-    <form action="<?= BASE_URL ?>/search" method="get" class="apple-search-pill">
-      <select name="category" aria-label="หมวดหมู่" style="border:none;background:transparent;font-size:12.5px;font-weight:600;color:#515154;outline:none;cursor:pointer;padding-right:4px;">
+    <form action="<?= BASE_URL ?>/search" method="get" class="apple-search-pill" role="search">
+      <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <select name="category" aria-label="หมวดหมู่" class="hidden sm:block shrink-0 bg-transparent text-[12px] font-semibold text-slate-600 border-0 outline-none cursor-pointer pr-2">
         <option value="0">ทุกหมวด</option>
         <?php foreach ($marketplaceCategories as $marketplaceCategory): ?>
           <option value="<?= (int)$marketplaceCategory['id'] ?>" <?= $marketplaceSelectedCategoryId === (int)$marketplaceCategory['id'] ? 'selected' : '' ?>><?= \Beluga\Core\Security::e($marketplaceCategory['name_th']) ?></option>
         <?php endforeach; ?>
       </select>
-      <span style="color:#cbd5e1;font-size:12px;">|</span>
-      <input type="text" name="q" value="<?= \Beluga\Core\Security::e($marketplaceSearchQuery) ?>" placeholder="ค้นหารถยนต์, คอนโด, ไอที..." aria-label="ค้นหา">
-      <button type="submit" class="apple-search-btn" aria-label="ค้นหา">
-        <span>⌕</span> ค้นหา
-      </button>
+      <span class="hidden sm:block w-px h-4 bg-slate-300 shrink-0"></span>
+      <input type="text" name="q" value="<?= \Beluga\Core\Security::e($marketplaceSearchQuery) ?>" placeholder="ค้นหารถยนต์, คอนโด, ไอที..." aria-label="ค้นหา" class="min-w-0 flex-1 bg-transparent border-0 outline-none text-[13.5px] text-slate-800 placeholder:text-slate-400">
+      <button type="submit" class="apple-search-btn shrink-0" aria-label="ค้นหา">⌕</button>
     </form>
 
-    <div class="row marketplace-header-actions" style="gap:10px;align-items:center;">
-      <button type="button" class="kingdom-cart-btn" onclick="BelugaCart.openCartPopup()" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า" style="border-radius:9999px;">
+    <div class="row marketplace-header-actions" style="gap:8px;align-items:center;">
+      <button type="button" class="kingdom-cart-btn w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shrink-0" onclick="BelugaCart.openCartPopup()" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า">
         🛒
         <span class="cart-count-badge" data-cart-count style="display:none;">0</span>
       </button>
       <?php if (\Beluga\Core\Auth::check()): ?>
-        <a class="kingdom-inbox-btn" href="<?= BASE_URL ?>/chat" aria-label="กล่องข้อความ" title="กล่องข้อความและการแจ้งเตือน" style="border-radius:9999px;">
+        <a class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shrink-0" href="<?= BASE_URL ?>/chat" aria-label="กล่องข้อความ" title="กล่องข้อความ">
           ✉
           <span class="inbox-count-badge" data-inbox-count style="display:none;">0</span>
         </a>
-        <a class="btn btn-sm btn-seller kingdom-post-btn" href="<?= BASE_URL ?>/dashboard/new-listing" style="border-radius:9999px;box-shadow:0 4px 12px rgba(255,107,0,0.25);"><span>＋</span> ลงประกาศ</a>
-        <a class="kingdom-account" href="<?= BASE_URL ?>/dashboard" aria-label="บัญชีผู้ใช้" style="border-radius:9999px;">👤</a>
+        <a class="btn btn-sm btn-seller kingdom-post-btn whitespace-nowrap" href="<?= BASE_URL ?>/dashboard/new-listing" style="border-radius:9999px;box-shadow:0 4px 12px rgba(255,107,0,0.25);"><span>＋</span> ลงประกาศ</a>
+        <a class="w-9 h-9 flex items-center justify-center rounded-full overflow-hidden bg-gradient-to-br from-blue-500 to-sky-400 text-white font-bold text-sm transition-transform hover:scale-105 shrink-0 ring-2 ring-white shadow-sm" href="<?= BASE_URL ?>/dashboard" aria-label="บัญชีผู้ใช้" title="บัญชีผู้ใช้<?= isset($marketplaceUserName) && $marketplaceUserName !== '' ? ' — ' . \Beluga\Core\Security::e($marketplaceUserName) : '' ?>">
+          <?php if ($marketplaceAvatarSrc !== ''): ?>
+            <img src="<?= \Beluga\Core\Security::e($marketplaceAvatarSrc) ?>" alt="รูปโปรไฟล์" class="w-full h-full object-cover">
+          <?php else: ?>
+            <span><?= \Beluga\Core\Security::e($marketplaceUserInitial ?? 'U') ?></span>
+          <?php endif; ?>
+        </a>
       <?php else: ?>
-        <a class="btn-apple-primary" href="<?= BASE_URL ?>/login" onclick="event.preventDefault();openAuthModal('login');" style="padding:6px 16px;font-size:13px;">เข้าสู่ระบบ</a>
-        <a class="btn btn-sm btn-seller kingdom-post-btn" href="<?= BASE_URL ?>/dashboard/new-listing" onclick="if(!window.BELUGA_AUTH){event.preventDefault();openAuthModal('login');}" style="border-radius:9999px;"><span>＋</span> ลงประกาศ</a>
-        <a class="kingdom-account" href="<?= BASE_URL ?>/login" onclick="event.preventDefault();openAuthModal('login');" aria-label="เข้าสู่ระบบ" style="border-radius:9999px;">👤</a>
+        <a class="btn btn-sm btn-seller kingdom-post-btn whitespace-nowrap" href="<?= BASE_URL ?>/dashboard/new-listing" onclick="if(!window.BELUGA_AUTH){event.preventDefault();openAuthModal('login');}" style="border-radius:9999px;box-shadow:0 4px 12px rgba(255,107,0,0.25);"><span>＋</span> ลงประกาศ</a>
+        <button type="button" class="btn-apple-primary whitespace-nowrap" style="padding:7px 18px;font-size:13px;" onclick="openAuthModal('login')">เข้าสู่ระบบ</button>
       <?php endif; ?>
     </div>
   </header>

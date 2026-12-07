@@ -49,6 +49,10 @@ final class Database {
     return (int)$this->pdo->lastInsertId();
   }
 
+  public function exec(string $sql, array $params = []): int {
+    return $this->q($sql, $params)->rowCount();
+  }
+
   public function query(string $sql, array $params = []): \PDOStatement {
     return $this->q($sql, $params);
   }

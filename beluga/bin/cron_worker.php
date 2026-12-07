@@ -53,11 +53,12 @@ class CronWorker
    */
   private function expirePackages(string $now): void
   {
-    $count = $this->db->q(
+    $stmt = $this->db->q(
       "UPDATE user_packages SET status='expired' WHERE status='active' AND expires_at < ?",
       [$now]
     );
-    $this->results['expired_packages'] = (int)$count;
+    $count = $stmt->rowCount();
+    $this->results['expired_packages'] = $count;
     if ($count > 0) {
       Audit::log('cron.packages_expired', 'user_packages', null, ['count' => $count]);
     }
@@ -68,11 +69,12 @@ class CronWorker
    */
   private function expireListings(string $now): void
   {
-    $count = $this->db->q(
+    $stmt = $this->db->q(
       "UPDATE listings SET status='expired' WHERE status='active' AND expires_at IS NOT NULL AND expires_at < ?",
       [$now]
     );
-    $this->results['expired_listings'] = (int)$count;
+    $count = $stmt->rowCount();
+    $this->results['expired_listings'] = $count;
     if ($count > 0) {
       Audit::log('cron.listings_expired', 'listings', null, ['count' => $count]);
     }
@@ -83,11 +85,12 @@ class CronWorker
    */
   private function publishScheduledPages(string $now): void
   {
-    $count = $this->db->q(
+    $stmt = $this->db->q(
       "UPDATE pages SET status='published' WHERE status='scheduled' AND publish_at IS NOT NULL AND publish_at <= ?",
       [$now]
     );
-    $this->results['published_scheduled_pages'] = (int)$count;
+    $count = $stmt->rowCount();
+    $this->results['published_scheduled_pages'] = $count;
     if ($count > 0) {
       Audit::log('cron.pages_published', 'pages', null, ['count' => $count]);
     }
@@ -141,10 +144,11 @@ class CronWorker
    */
   private function expireStalePayments(): void
   {
-    $count = $this->db->q(
+    $stmt = $this->db->q(
       "UPDATE payments SET status='expired' WHERE status='pending' AND created_at < (NOW() - INTERVAL 48 HOUR)"
     );
-    $this->results['expired_stale_payments'] = (int)$count;
+    $count = $stmt->rowCount();
+    $this->results['expired_stale_payments'] = $count;
     if ($count > 0) {
       Audit::log('cron.payments_expired', 'payments', null, ['count' => $count]);
     }
@@ -158,14 +162,14 @@ class CronWorker
     $deletedSessions = $this->db->q(
       "DELETE FROM user_sessions WHERE expires_at < ?",
       [$now]
-    );
+    )->rowCount();
 
     $deletedRateLimits = $this->db->q(
       "DELETE FROM rate_limits WHERE window_start < (NOW() - INTERVAL 1 DAY)"
-    );
+    )->rowCount();
 
-    $this->results['cleaned_sessions'] = (int)$deletedSessions;
-    $this->results['cleaned_rate_limits'] = (int)$deletedRateLimits;
+    $this->results['cleaned_sessions'] = $deletedSessions;
+    $this->results['cleaned_rate_limits'] = $deletedRateLimits;
   }
 }
 

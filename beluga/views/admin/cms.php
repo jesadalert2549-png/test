@@ -60,10 +60,10 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
   </div>
 
   <h4 style="font-size:var(--fs-sm);font-weight:700;margin:var(--sp-4) 0 var(--sp-2);padding-top:var(--sp-3);border-top:1px solid var(--c-line);">
-    📢 แถบประกาศแจ้งเตือนบนสุดของเว็บไซต์ (Top Announcement Bar)
+    📢 แถบโปรโมชั่นและสร้างรายได้บนสุด (Top Promotion &amp; Monetization Bar)
   </h4>
   <div class="bento-grid">
-    <div class="bento-col-4">
+    <div class="bento-col-3">
       <div class="field">
         <label>การแสดงผล</label>
         <select id="announcement_enabled" class="input">
@@ -73,10 +73,48 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
       </div>
     </div>
 
-    <div class="bento-col-8">
+    <div class="bento-col-3">
       <div class="field">
-        <label>ข้อความประกาศ (Announcement Text)</label>
-        <input type="text" id="announcement_text" class="input" value="<?= Security::e($settingsMap['announcement_text'] ?? '🎉 ฉลองเปิดตัว Beluga Empire! ลงประกาศฟรีวันนี้ พร้อมรับความคุ้มครองและระบบยืนยันตัวตน 100%') ?>">
+        <label>ป้ายแท็ก (Badge / Campaign Pill)</label>
+        <input type="text" id="announcement_badge" class="input" value="<?= Security::e($settingsMap['announcement_badge'] ?? '⚡ FLASH SALE') ?>" placeholder="เช่น ⚡ FLASH SALE, 🔥 ดีลเด่น">
+      </div>
+    </div>
+
+    <div class="bento-col-6">
+      <div class="field">
+        <label>ข้อความโปรโมชั่นหลัก (Announcement Text)</label>
+        <input type="text" id="announcement_text" class="input" value="<?= Security::e($settingsMap['announcement_text'] ?? 'ฉลองเปิดตัว Beluga Empire! แพ็กเกจร้านค้า Pro Seller ลด 50% วันนี้เท่านั้น') ?>">
+      </div>
+    </div>
+
+    <div class="bento-col-6">
+      <div class="field">
+        <label>ข้อความรอง / สิทธิประโยชน์ย่อย (Subtext)</label>
+        <input type="text" id="announcement_subtext" class="input" value="<?= Security::e($settingsMap['announcement_subtext'] ?? 'ปลดล็อกลงประกาศไม่จำกัด + ติด Badge ยืนยันร้านค้า 100%') ?>" placeholder="เช่น ปลดล็อกลงประกาศไม่จำกัด">
+      </div>
+    </div>
+
+    <div class="bento-col-2">
+      <div class="field">
+        <label>โค้ดคูปองส่วนลด</label>
+        <input type="text" id="announcement_coupon" class="input" value="<?= Security::e($settingsMap['announcement_coupon'] ?? 'PRO50') ?>" placeholder="PRO50">
+      </div>
+    </div>
+
+    <div class="bento-col-2">
+      <div class="field">
+        <label>นับถอยหลังเร่งด่วน</label>
+        <select id="announcement_countdown" class="input">
+          <option value="1" <?= (!empty($settingsMap['announcement_countdown']) && $settingsMap['announcement_countdown'] !== '0') ? 'selected' : '' ?>>✓ เปิด Countdown</option>
+          <option value="0" <?= (isset($settingsMap['announcement_countdown']) && $settingsMap['announcement_countdown'] === '0') ? 'selected' : '' ?>>✕ ปิด</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bento-col-2">
+      <div class="field">
+        <label>ข้อความปุ่ม Action (CTA)</label>
+        <input type="text" id="announcement_cta" class="input" value="<?= Security::e($settingsMap['announcement_cta'] ?? 'อัปเกรดร้านค้าด่วน') ?>" placeholder="เช่น อัปเกรดร้านค้าด่วน">
       </div>
     </div>
 
@@ -90,7 +128,13 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
     <div class="bento-col-6">
       <div class="field">
         <label>สีพื้นหลังแถบประกาศ (CSS Gradient / Color)</label>
-        <input type="text" id="announcement_bg" class="input" value="<?= Security::e($settingsMap['announcement_bg'] ?? 'linear-gradient(90deg, #0071e3 0%, #00c6ff 100%)') ?>">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="announcement_bg" class="input" style="flex:1;" value="<?= Security::e($settingsMap['announcement_bg'] ?? 'linear-gradient(90deg, #1e3a8a 0%, #2563eb 50%, #0284c7 100%)') ?>">
+          <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('announcement_bg').value='linear-gradient(90deg, #1e3a8a 0%, #2563eb 50%, #0284c7 100%)'" title="Beluga Blue">💙 ฟ้า</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('announcement_bg').value='linear-gradient(90deg, #b91c1c 0%, #ea580c 50%, #d97706 100%)'" title="Flash Sale Fire">🔥 เพลิง</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('announcement_bg').value='linear-gradient(90deg, #090d16 0%, #1e1b4b 50%, #090d16 100%)'" title="Dark VIP Gold">✨ VIP</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('announcement_bg').value='linear-gradient(90deg, #065f46 0%, #059669 50%, #10b981 100%)'" title="Emerald Safe">🛡️ เขียว</button>
+        </div>
       </div>
     </div>
   </div>
@@ -186,7 +230,12 @@ async function saveCms() {
         primary_color: document.getElementById('primary_color').value.trim(),
         seller_color: document.getElementById('seller_color').value.trim(),
         announcement_enabled: document.getElementById('announcement_enabled').value,
+        announcement_badge: document.getElementById('announcement_badge').value.trim(),
         announcement_text: document.getElementById('announcement_text').value.trim(),
+        announcement_subtext: document.getElementById('announcement_subtext').value.trim(),
+        announcement_coupon: document.getElementById('announcement_coupon').value.trim(),
+        announcement_countdown: document.getElementById('announcement_countdown').value,
+        announcement_cta: document.getElementById('announcement_cta').value.trim(),
         announcement_link: document.getElementById('announcement_link').value.trim(),
         announcement_bg: document.getElementById('announcement_bg').value.trim(),
       }

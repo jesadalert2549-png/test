@@ -14,3 +14,10 @@ beluga/storage/logs/*.log
 Thumbs.db
 .vscode/
 .idea/
+
+# User-uploaded files & private data (never commit)
+beluga/public/uploads/*
+!beluga/public/uploads/.htaccess
+beluga/storage/private/
+# Runtime dumps (never commit)
+beluga/database/production_clean.sql
