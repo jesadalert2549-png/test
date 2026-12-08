@@ -234,6 +234,7 @@
 
       document.body.appendChild(overlay);
       this.current = { overlay, onConfirm, onMount };
+      try { window.parent?.postMessage({ type: 'popup:open' }, '*'); } catch (_) {}
 
       // Focus management
       const firstField = overlay.querySelector('input, select, textarea, button[data-act="confirm"]');
@@ -298,6 +299,7 @@
         o.classList.remove('show');
         if (o.parentNode) o.remove();
       });
+      try { window.parent?.postMessage({ type: 'popup:close' }, '*'); } catch (_) {}
 
       if (this._escHandler) document.removeEventListener('keydown', this._escHandler);
       if (!silent && this.lastFocus && this.lastFocus.focus) {

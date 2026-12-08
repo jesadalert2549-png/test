@@ -32,18 +32,24 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 
 <style>
 .user-ticket-card {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
   padding: 16px 20px;
   margin-bottom: 14px;
-  transition: transform 0.15s, border-color 0.15s;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, box-shadow 0.2s;
   cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
 }
 .user-ticket-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+.user-ticket-card:active {
+  transform: scale(0.99);
 }
 .chat-msg-user {
   background: rgba(0, 113, 227, 0.25);
@@ -171,6 +177,169 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 .popup.modal-ticket-detail .popup-body::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.7);
 }
+
+/* Mobile Bottom Sheet (iOS / Native App Feel) */
+@media (max-width: 768px) {
+  .popup-overlay:has(.modal-ticket-detail) {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+  }
+  .popup.modal-ticket-detail {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 92vh !important;
+    height: auto !important;
+    border-radius: 28px 28px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding: 12px 16px max(18px, env(safe-area-inset-bottom, 18px)) !important;
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.3) !important;
+    animation: springSheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .popup.modal-ticket-detail .popup-drag-handle {
+    width: 44px !important;
+    height: 5px !important;
+    background: rgba(148, 163, 184, 0.55) !important;
+    border-radius: 9999px !important;
+    margin: 0 auto 10px auto !important;
+    cursor: grab;
+  }
+  .popup.modal-ticket-detail .popup-close-btn {
+    top: 10px !important;
+    right: 14px !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 15px !important;
+  }
+}
+
+@keyframes springSheetUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+/* New Issue Modal - Soft Glass & Mobile Bottom Sheet */
+.popup-overlay:has(.modal-new-issue) {
+  background: rgba(15, 23, 42, 0.45) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+}
+.popup.modal-new-issue {
+  max-width: min(640px, 94vw) !important;
+  width: 94% !important;
+  max-height: min(90vh, 600px) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.86) 100%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+  backdrop-filter: blur(30px) saturate(190%) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 26px !important;
+  box-shadow: 
+    0 24px 60px -12px rgba(15, 23, 42, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset,
+    0 8px 24px -4px rgba(0, 113, 227, 0.08) !important;
+  padding: 14px 20px 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+.popup.modal-new-issue .popup-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 6px !important;
+}
+.popup.modal-new-issue .popup-title {
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+}
+.popup.modal-new-issue .popup-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 0 4px 6px 0 !important;
+}
+.popup.modal-new-issue .popup-foot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin-top: 6px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+.popup.modal-new-issue .popup-foot .btn {
+  border-radius: 9999px !important;
+  padding: 8px 22px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.popup.modal-new-issue .popup-foot [data-act="confirm"] {
+  background: linear-gradient(135deg, #0071e3 0%, #0056b3 100%) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.3) !important;
+}
+.popup.modal-new-issue .popup-foot [data-act="confirm"]:hover {
+  background: linear-gradient(135deg, #0077ed 0%, #0060c7 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 18px rgba(0, 113, 227, 0.4) !important;
+}
+.popup.modal-new-issue .popup-foot [data-act="cancel"] {
+  background: rgba(241, 245, 249, 0.8) !important;
+  color: #475569 !important;
+  border: 1px solid rgba(203, 213, 225, 0.8) !important;
+}
+.popup.modal-new-issue .popup-foot [data-act="cancel"]:hover {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+@media (max-width: 768px) {
+  .popup-overlay:has(.modal-new-issue) {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+  }
+  .popup.modal-new-issue {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 92vh !important;
+    height: auto !important;
+    border-radius: 28px 28px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding: 12px 16px max(18px, env(safe-area-inset-bottom, 18px)) !important;
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.3) !important;
+    animation: springSheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .popup.modal-new-issue .popup-drag-handle {
+    width: 44px !important;
+    height: 5px !important;
+    background: rgba(148, 163, 184, 0.55) !important;
+    border-radius: 9999px !important;
+    margin: 0 auto 10px auto !important;
+    cursor: grab;
+  }
+  .popup.modal-new-issue .popup-close-btn {
+    top: 10px !important;
+    right: 14px !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 15px !important;
+  }
+}
 </style>
 
 <?php if (!$embedded): ?>
@@ -277,29 +446,29 @@ async function loadUserTickets() {
 
       html += `
         <div class="user-ticket-card" onclick="openUserTicketDetail(${t.id})">
-          <div class="row spread" style="align-items:flex-start;margin-bottom:8px;">
-            <div class="row" style="gap:8px;align-items:center;">
-              <strong style="font-family:monospace;font-size:14px;color:#93c5fd;">#${BelugaSecurity.escape(t.ticket_no)}</strong>
-              <span class="badge ${cat.badge}" style="font-size:11px;">${cat.icon} ${cat.text}</span>
+          <div class="flex items-start justify-between gap-2 mb-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <strong style="font-family:monospace;font-size:13px;color:#93c5fd;">#${BelugaSecurity.escape(t.ticket_no)}</strong>
+              <span class="badge ${cat.badge}" style="font-size:11px;border-radius:9999px;">${cat.icon} ${cat.text}</span>
             </div>
-            <span class="badge ${st.badge}" style="font-size:11px;padding:3px 10px;">${st.text}</span>
+            <span class="badge ${st.badge}" style="font-size:11px;padding:3px 10px;border-radius:9999px;">${st.text}</span>
           </div>
 
-          <h3 style="margin:4px 0 6px 0;font-size:16px;font-weight:700;color:#fff;">${BelugaSecurity.escape(t.subject)}</h3>
+          <h3 style="margin:4px 0 6px 0;font-size:15px;font-weight:700;color:#fff;">${BelugaSecurity.escape(t.subject)}</h3>
           <p class="muted" style="margin:0 0 10px 0;font-size:13px;line-height:1.5;max-width:700px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
             ${BelugaSecurity.escape(t.description)}
           </p>
 
-          <div class="row spread" style="align-items:center;font-size:12px;">
-            <div>
+          <div class="flex items-center justify-between gap-2 text-xs flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
               ${amountHtml}
               ${t.payment_no ? `<span class="muted">รายการโอน: #${BelugaSecurity.escape(t.payment_no)}</span>` : ''}
               ${t.order_no ? `<span class="muted">ออเดอร์: #${BelugaSecurity.escape(t.order_no)}</span>` : ''}
             </div>
-            <div class="muted">
+            <div class="muted flex items-center gap-2 flex-wrap">
               <span>แจ้งเมื่อ: ${dateStr}</span>
-              ${t.comment_count > 0 ? `<span style="margin-left:10px;color:#93c5fd;">💬 ${t.comment_count} ข้อความ</span>` : ''}
-              <span style="margin-left:8px;color:#38bdf8;font-weight:600;">คลิกดูรายละเอียด ›</span>
+              ${t.comment_count > 0 ? `<span style="color:#93c5fd;">💬 ${t.comment_count} ข้อความ</span>` : ''}
+              <span style="color:#38bdf8;font-weight:600;">คลิกดูรายละเอียด ›</span>
             </div>
           </div>
         </div>
@@ -329,10 +498,11 @@ function openNewIssueModal(prefillPaymentId = null) {
   });
 
   const content = `
-    <form id="newIssueForm" onsubmit="event.preventDefault(); submitNewIssue();">
-      <div class="field" data-required="1" style="margin-bottom:12px;">
-        <label>ประเภทปัญหาที่ต้องการแจ้ง *</label>
-        <select class="input" name="category" id="issueCategory" required onchange="handleCategoryChange(this.value)">
+    <form id="newIssueForm" onsubmit="event.preventDefault(); submitNewIssue();" style="padding-top:2px;padding-bottom:12px;">
+      <div class="field" data-required="1" style="margin-bottom:10px;">
+        <label style="font-weight:700;font-size:12px;color:#334155;margin-bottom:4px;display:block;">ประเภทปัญหาที่ต้องการแจ้ง *</label>
+        <select class="input" name="category" id="issueCategory" required onchange="handleCategoryChange(this.value)"
+                style="border-radius:12px;padding:8px 12px;font-size:13px;border:1px solid #cbd5e1;background:#fff;width:100%;">
           <option value="money" ${prefillPaymentId ? 'selected' : ''}>💰 เรื่องเงิน / สลิปไม่ผ่าน / ขอคืนเงิน (เร่งด่วน)</option>
           <option value="order">📦 คำสั่งซื้อ / ได้รับสินค้าไม่ตรง / การจัดส่ง</option>
           <option value="account">👤 ยืนยันตัวตน / ข้อมูลบัญชีร้านค้า</option>
@@ -344,52 +514,75 @@ function openNewIssueModal(prefillPaymentId = null) {
       </div>
 
       <!-- Money specific inputs -->
-      <div id="moneyGroup" style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:12px;margin-bottom:14px;">
-        <div class="field" style="margin-bottom:10px;">
-          <label style="color:#fca5a5;">รายการชำระเงินในระบบ (ถ้ามี):</label>
-          <select class="input" name="payment_id" id="issuePaymentId" onchange="autoFillPaymentAmount(this.value)">
-            ${paymentOptions}
-          </select>
-        </div>
-        <div class="field">
-          <label style="color:#fca5a5;">จำนวนเงินที่พบปัญหา (บาท):</label>
-          <input class="input num" type="number" step="0.01" name="disputed_amount" id="issueDisputedAmount" placeholder="เช่น 500.00">
+      <div id="moneyGroup" style="background:rgba(254,242,242,0.85);border:1px solid rgba(254,202,202,0.9);border-radius:14px;padding:10px 12px;margin-bottom:10px;">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div class="field" style="margin-bottom:0;">
+            <label style="font-weight:700;font-size:11px;color:#991b1b;display:block;margin-bottom:3px;">รายการชำระเงินในระบบ (ถ้ามี):</label>
+            <select class="input" name="payment_id" id="issuePaymentId" onchange="autoFillPaymentAmount(this.value)"
+                    style="border-radius:10px;padding:6px 8px;font-size:12px;border:1px solid #fca5a5;background:#fff;width:100%;">
+              ${paymentOptions}
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label style="font-weight:700;font-size:11px;color:#991b1b;display:block;margin-bottom:3px;">จำนวนเงินที่พบปัญหา (บาท):</label>
+            <input class="input num" type="number" step="0.01" name="disputed_amount" id="issueDisputedAmount" placeholder="เช่น 500.00"
+                   style="border-radius:10px;padding:6px 8px;font-size:12px;border:1px solid #fca5a5;background:#fff;width:100%;">
+          </div>
         </div>
       </div>
 
       <!-- Order specific input -->
-      <div id="orderGroup" style="display:none;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px;margin-bottom:14px;">
-        <div class="field">
-          <label style="color:#93c5fd;">คำสั่งซื้อที่เกี่ยวข้อง:</label>
-          <select class="input" name="order_id" id="issueOrderId">
+      <div id="orderGroup" style="display:none;background:rgba(239,246,255,0.85);border:1px solid rgba(191,219,254,0.9);border-radius:14px;padding:10px 12px;margin-bottom:10px;">
+        <div class="field" style="margin-bottom:0;">
+          <label style="font-weight:700;font-size:11px;color:#1e40af;display:block;margin-bottom:3px;">คำสั่งซื้อที่เกี่ยวข้อง:</label>
+          <select class="input" name="order_id" id="issueOrderId"
+                  style="border-radius:10px;padding:6px 8px;font-size:12px;border:1px solid #93c5fd;background:#fff;width:100%;">
             ${orderOptions}
           </select>
         </div>
       </div>
 
-      <div class="field" data-required="1" style="margin-bottom:12px;">
-        <label>หัวข้อปัญหา *</label>
-        <input class="input" name="subject" id="issueSubject" required placeholder="เช่น โอนเงินแล้วยอดไม่ปรับ, ขอเงินคืนจากออเดอร์..." style="font-weight:600;">
+      <div class="field" data-required="1" style="margin-bottom:10px;">
+        <label style="font-weight:700;font-size:12px;color:#334155;margin-bottom:4px;display:block;">หัวข้อปัญหา *</label>
+        <input class="input" name="subject" id="issueSubject" required placeholder="เช่น โอนเงินแล้วยอดไม่ปรับ, ขอเงินคืนจากออเดอร์..."
+               style="border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;border:1px solid #cbd5e1;background:#fff;width:100%;">
       </div>
 
-      <div class="field" data-required="1" style="margin-bottom:12px;">
-        <label>รายละเอียดปัญหาให้ชัดเจน *</label>
-        <textarea class="input" name="description" id="issueDescription" rows="4" required placeholder="อธิบายสิ่งที่เกิดขึ้น เช่น โอนเงินเวลาเท่าไหร่ บัญชีใด หรือสินค้าที่ได้รับไม่ตรงปกอย่างไร..."></textarea>
+      <div class="field" data-required="1" style="margin-bottom:10px;">
+        <label style="font-weight:700;font-size:12px;color:#334155;margin-bottom:4px;display:block;">รายละเอียดปัญหาให้ชัดเจน *</label>
+        <textarea class="input" name="description" id="issueDescription" rows="2" required placeholder="อธิบายสิ่งที่เกิดขึ้น เช่น โอนเงินเวลาเท่าไหร่ บัญชีใด หรือสินค้าที่ได้รับไม่ตรงปกอย่างไร..."
+                  style="border-radius:12px;padding:8px 12px;font-size:13px;border:1px solid #cbd5e1;background:#fff;width:100%;resize:none;min-height:55px;"></textarea>
       </div>
 
-      <div class="field" style="margin-bottom:14px;">
-        <label>แนบหลักฐาน (สลิปโอนเงิน / ภาพหน้าจอ / รูปสินค้าที่พบปัญหา):</label>
-        <input type="file" class="input" name="proof" id="issueProof" accept="image/*,application/pdf">
-        <small class="muted" style="font-size:11px;display:block;margin-top:4px;">รองรับ JPG, PNG, WebP หรือ PDF ขนาดไม่เกิน 8MB</small>
+      <div class="field" style="margin-bottom:4px;">
+        <label style="font-weight:700;font-size:12px;color:#334155;margin-bottom:4px;display:block;">แนบหลักฐาน (สลิปโอนเงิน / ภาพหน้าจอ / รูปสินค้าที่พบปัญหา):</label>
+        <label for="issueProof" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;background:rgba(241,245,249,0.85);border:1.5px dashed #cbd5e1;border-radius:12px;cursor:pointer;transition:all 0.2s;" class="hover:bg-slate-100/90 active:scale-98">
+          <span style="font-size:16px;">📎</span>
+          <span id="issueProofLabel" style="font-size:12px;font-weight:600;color:#475569;">แตะเพื่อแนบรูปภาพ หรือ สลิปโอนเงิน</span>
+          <input type="file" name="proof" id="issueProof" accept="image/*,application/pdf" style="display:none;" onchange="handleProofFileChange(this)">
+        </label>
+        <small class="muted" style="font-size:11px;color:#64748b;display:block;margin-top:3px;">รองรับ JPG, PNG, WebP หรือ PDF ขนาดไม่เกิน 8MB</small>
       </div>
     </form>
   `;
 
   BelugaPopup.open({
-    title: '🚨 แบบฟอร์มแจ้งรายงานปัญหา &amp; ข้อพิพาท',
-    size: 'popup-lg',
+    title: '🚨 แจ้งรายงานปัญหา & ข้อพิพาท',
+    size: 'popup-lg modal-new-issue',
     content: content,
     confirmLabel: 'ส่งรายงานปัญหา',
+    onMount: (popupEl) => {
+      if (popupEl) {
+        const bodyEl = popupEl.querySelector('.popup-body') || popupEl;
+        bodyEl.scrollTop = 0;
+        const closeBtn = popupEl.querySelector('.popup-close-btn') || popupEl.querySelector('.popup-close');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            try { window.parent?.postMessage({ type: 'popup:close' }, '*'); } catch (_) {}
+          });
+        }
+      }
+    },
     onConfirm: async () => {
       await submitNewIssue();
     }
@@ -400,6 +593,14 @@ function openNewIssueModal(prefillPaymentId = null) {
     autoFillPaymentAmount(prefillPaymentId);
   }
 }
+
+window.handleProofFileChange = function(input) {
+  const label = document.getElementById('issueProofLabel');
+  if (label && input.files && input.files[0]) {
+    label.textContent = '✓ แนบไฟล์แล้ว: ' + input.files[0].name;
+    label.style.color = '#059669';
+  }
+};
 
 function handleCategoryChange(val) {
   const moneyGroup = document.getElementById('moneyGroup');
@@ -438,6 +639,8 @@ async function submitNewIssue() {
   try {
     const res = await BelugaAPI.upload('/issues/create', formData);
     BelugaToast.success(res.message || 'ส่งรายงานปัญหาเรียบร้อยแล้ว');
+    BelugaPopup.close();
+    try { window.parent?.postMessage({ type: 'popup:close' }, '*'); } catch (_) {}
     loadUserTickets();
   } catch (err) {
     BelugaToast.error('ส่งรายงานไม่สำเร็จ: ' + err.message);
@@ -594,25 +797,30 @@ function renderUserTicketDetailModal(data) {
   const content = `
     <div class="w-full text-slate-800" style="font-family: inherit;">
       <!-- Header -->
-      <div class="flex items-start justify-between gap-3 pb-2.5 border-b border-slate-200/60">
-        <div class="flex-1 min-w-[240px]">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-200/60 pr-8 md:pr-0">
+        <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5 mb-1 flex-wrap">
-            <span class="font-mono text-[11px] font-bold text-blue-700 bg-blue-50/90 px-2.5 py-0.5 rounded-full border border-blue-200/80 shadow-xs">
+            <span class="font-mono text-[10px] md:text-[11px] font-bold text-blue-700 bg-blue-50/90 px-2 py-0.5 rounded-full border border-blue-200/80 shadow-xs">
               #${BelugaSecurity.escape(t.ticket_no)}
             </span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${cat.badge}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] md:text-[11px] font-bold shadow-xs ${cat.badge}">
               ${cat.icon} ${cat.text}
             </span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${st.badge}">
+            <span class="px-2 py-0.5 rounded-full text-[10px] md:text-[11px] font-bold shadow-xs ${st.badge}">
               ${st.text}
             </span>
+            ${t.disputed_amount && Number(t.disputed_amount) > 0 ? `
+              <span class="md:hidden font-mono text-[10px] font-black text-rose-600 bg-rose-50/90 px-2 py-0.5 rounded-full border border-rose-200/80 shadow-xs">
+                ฿${Number(t.disputed_amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}
+              </span>
+            ` : ''}
           </div>
-          <h2 class="text-sm md:text-base font-extrabold text-slate-800 leading-snug m-0">
+          <h2 class="text-xs md:text-base font-extrabold text-slate-800 leading-snug m-0">
             ${BelugaSecurity.escape(t.subject)}
           </h2>
         </div>
         ${t.disputed_amount && Number(t.disputed_amount) > 0 ? `
-          <div class="text-right pr-12 flex-shrink-0">
+          <div class="hidden md:block text-right pr-8 flex-shrink-0">
             <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">ยอดเงินที่เกี่ยวข้อง</div>
             <div class="text-base md:text-lg font-black text-rose-600 font-mono tracking-tight">
               ฿${Number(t.disputed_amount).toLocaleString('th-TH', {minimumFractionDigits: 2})}
@@ -623,11 +831,23 @@ function renderUserTicketDetailModal(data) {
 
       ${refundBannerHtml}
 
+      <!-- Mobile Segmented Glass Tabs (Hidden on Desktop md:hidden) -->
+      <div class="flex md:hidden bg-slate-200/60 backdrop-blur-md p-1 rounded-full mt-2.5 mb-2 border border-slate-300/50 shadow-inner">
+        <button type="button" onclick="switchMobileTicketTab('chat')" id="mobileTabBtnChat"
+                class="flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all text-center text-blue-700 bg-white shadow-xs cursor-pointer">
+          💬 แชตสนทนา (${comments.length})
+        </button>
+        <button type="button" onclick="switchMobileTicketTab('details')" id="mobileTabBtnDetails"
+                class="flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all text-center text-slate-500 hover:text-slate-800 cursor-pointer">
+          📋 ข้อมูลเคส &amp; หลักฐาน
+        </button>
+      </div>
+
       <!-- Responsive 2-Column Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mt-2.5 items-start">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mt-1 md:mt-2.5 items-start">
         
-        <!-- Left Column: Details & Evidence (5 cols) -->
-        <div class="md:col-span-5 flex flex-col gap-2.5">
+        <!-- Left Column: Details & Evidence (5 cols on desktop, toggled on mobile) -->
+        <div id="mobileColDetails" class="hidden md:flex md:col-span-5 flex-col gap-2.5">
           <!-- Description Card -->
           <div class="bg-white/70 backdrop-blur-md border border-white/80 rounded-2xl p-3 shadow-xs">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1.5">
@@ -681,8 +901,8 @@ function renderUserTicketDetailModal(data) {
           ` : ''}
         </div>
 
-        <!-- Right Column: Conversation Thread & Reply (7 cols) -->
-        <div class="md:col-span-7 flex flex-col gap-2.5">
+        <!-- Right Column: Conversation Thread & Reply (7 cols on desktop, toggled on mobile) -->
+        <div id="mobileColChat" class="flex md:flex md:col-span-7 flex-col gap-2.5">
           <!-- Conversation Box -->
           <div class="bg-slate-50/75 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3 flex flex-col gap-2 shadow-xs">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between">
@@ -690,7 +910,7 @@ function renderUserTicketDetailModal(data) {
               <span class="text-slate-400 font-medium">(${comments.length} ข้อความ)</span>
             </div>
             
-            <div id="ticketChatMessages" class="flex flex-col gap-2 max-h-[140px] overflow-y-auto pr-1 custom-glass-scroll">
+            <div id="ticketChatMessages" class="flex flex-col gap-2 max-h-[170px] md:max-h-[140px] overflow-y-auto pr-1 custom-glass-scroll">
               ${commentsHtml}
             </div>
           </div>
@@ -739,18 +959,21 @@ function renderUserTicketDetailModal(data) {
     content: content,
     onMount: (popupEl) => {
       if (popupEl) {
-        popupEl.scrollTop = 0;
+        const bodyEl = popupEl.querySelector('.popup-body') || popupEl;
+        bodyEl.scrollTop = 0;
+
         setTimeout(() => {
           const active = popupEl.querySelector(':focus');
           if (active) active.blur();
+          if (bodyEl) bodyEl.scrollTop = 0;
         }, 80);
 
         setTimeout(() => {
-          popupEl.scrollTop = 0;
           const chatBox = popupEl.querySelector('#ticketChatMessages');
           if (chatBox) {
             chatBox.scrollTop = chatBox.scrollHeight;
           }
+          if (bodyEl) bodyEl.scrollTop = 0;
         }, 120);
 
         const closeBtn = popupEl.querySelector('.popup-close-btn') || popupEl.querySelector('.popup-close');
@@ -769,6 +992,49 @@ window.closeTicketDetailModal = function() {
   try { window.parent?.postMessage({ type: 'popup:close' }, '*'); } catch (_) {}
   BelugaPopup.close();
   loadUserTickets();
+};
+
+window.switchMobileTicketTab = function(tab) {
+  const btnChat = document.getElementById('mobileTabBtnChat');
+  const btnDetails = document.getElementById('mobileTabBtnDetails');
+  const colChat = document.getElementById('mobileColChat');
+  const colDetails = document.getElementById('mobileColDetails');
+
+  if (tab === 'chat') {
+    if (btnChat) {
+      btnChat.className = 'flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all text-center text-blue-700 bg-white shadow-xs cursor-pointer';
+    }
+    if (btnDetails) {
+      btnDetails.className = 'flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all text-center text-slate-500 hover:text-slate-800 cursor-pointer';
+    }
+    if (colChat) {
+      colChat.classList.remove('hidden');
+      colChat.classList.add('flex');
+    }
+    if (colDetails) {
+      colDetails.classList.add('hidden');
+      colDetails.classList.remove('flex');
+    }
+    setTimeout(() => {
+      const chatBox = document.getElementById('ticketChatMessages');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    }, 50);
+  } else {
+    if (btnDetails) {
+      btnDetails.className = 'flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all text-center text-blue-700 bg-white shadow-xs cursor-pointer';
+    }
+    if (btnChat) {
+      btnChat.className = 'flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all text-center text-slate-500 hover:text-slate-800 cursor-pointer';
+    }
+    if (colDetails) {
+      colDetails.classList.remove('hidden');
+      colDetails.classList.add('flex');
+    }
+    if (colChat) {
+      colChat.classList.add('hidden');
+      colChat.classList.remove('flex');
+    }
+  }
 };
 
 async function sendUserReply(ticketId) {

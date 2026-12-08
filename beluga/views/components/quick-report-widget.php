@@ -301,10 +301,88 @@ if ($isLoggedIn) {
   align-items: stretch;
 }
 
+.qr-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
 @media (max-width: 900px) {
   .qr-grid-layout {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .qr-contact-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+}
+
+@keyframes qrMobileSlideUp {
+  0% { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.qr-mobile-drag-handle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  #belugaFabWrapper {
+    display: none !important;
+  }
+
+  .qr-glass-backdrop {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .qr-glass-modal {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    max-height: 90vh !important;
+    border-radius: 26px 26px 0 0 !important;
+    border-bottom: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    animation: qrMobileSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+
+  .qr-mobile-drag-handle {
+    display: block !important;
+    width: 44px;
+    height: 5px;
+    border-radius: 9999px;
+    background: #cbd5e1;
+    margin: 10px auto 4px;
+    cursor: pointer;
+  }
+
+  .qr-modal-header {
+    padding: 10px 16px !important;
+  }
+
+  .qr-modal-title {
+    font-size: 16px !important;
+  }
+
+  .qr-modal-subtitle {
+    display: none !important;
+  }
+
+  .qr-guest-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  #qrBodyScroll {
+    padding: 10px 16px 30px !important;
+    max-height: calc(90vh - 120px) !important;
   }
 }
 </style>
@@ -330,18 +408,19 @@ if ($isLoggedIn) {
 </div>
 
 <!-- Quick Report Soft Glass Modal Popup -->
-<div id="belugaQuickReportModal" class="qr-glass-backdrop">
+<div id="belugaQuickReportModal" class="qr-glass-backdrop" onclick="if(event.target===this)BelugaQuickReport.close()">
   <div class="qr-glass-modal">
+    <div class="qr-mobile-drag-handle" onclick="BelugaQuickReport.close()"></div>
     
     <!-- Seamless Apple Soft Glass Header -->
-    <div style="background:rgba(255,255,255,0.76);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid rgba(226,232,240,0.85);box-shadow:0 4px 20px rgba(0,0,0,0.02);">
+    <div class="qr-modal-header" style="background:rgba(255,255,255,0.76);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid rgba(226,232,240,0.85);box-shadow:0 4px 20px rgba(0,0,0,0.02);">
       <div style="display:flex;align-items:center;gap:12px;">
         <div style="width:42px;height:42px;border-radius:14px;background:rgba(239,68,68,0.12);border:2px solid rgba(239,68,68,0.25);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(239,68,68,0.15);">
           🚨
         </div>
         <div>
-          <h3 class="text-lg md:text-xl font-black text-slate-900 tracking-tight" style="margin:0;font-size:19px;font-weight:900;color:#0f172a;letter-spacing:-0.3px;">ศูนย์ช่วยเหลือ &amp; แจ้งปัญหาด่วน (Express Helpdesk)</h3>
-          <p class="text-xs md:text-sm font-bold text-slate-700 mt-0.5" style="margin:2px 0 0;font-size:13px;font-weight:700;color:#334155;">ทีมงานแอดมินและการเงินพร้อมดูแลและแก้ไขเคสให้โดยเร็ว ตลอด 24 ชม.</p>
+          <h3 class="qr-modal-title text-lg md:text-xl font-black text-slate-900 tracking-tight" style="margin:0;font-size:19px;font-weight:900;color:#0f172a;letter-spacing:-0.3px;">ศูนย์ช่วยเหลือ &amp; แจ้งปัญหาด่วน (Express Helpdesk)</h3>
+          <p class="qr-modal-subtitle text-xs md:text-sm font-bold text-slate-700 mt-0.5" style="margin:2px 0 0;font-size:13px;font-weight:700;color:#334155;">ทีมงานแอดมินและการเงินพร้อมดูแลและแก้ไขเคสให้โดยเร็ว ตลอด 24 ชม.</p>
         </div>
       </div>
       <button type="button" onclick="BelugaQuickReport.close()" aria-label="ปิดหน้าต่าง" class="qr-close-pill">
@@ -387,7 +466,7 @@ if ($isLoggedIn) {
               <?php else: ?>
                 <div style="background:rgba(255, 255, 255, 0.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid #cbd5e1;border-radius:14px;padding:8px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.02);">
                   <div style="font-size:13.5px;font-weight:900;color:#0f172a;margin-bottom:6px;">👤 ข้อมูลผู้ติดต่อ (ยังไม่ได้เข้าสู่ระบบ):</div>
-                  <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;">
+                  <div class="qr-guest-grid" style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;">
                     <input type="text" id="qrGuestName" class="qr-input" placeholder="ชื่อของคุณ" style="height:38px;font-size:13.5px;">
                     <input type="email" id="qrGuestEmail" class="qr-input" placeholder="อีเมลสำหรับตอบกลับ *" required style="height:38px;font-size:13.5px;">
                     <input type="tel" id="qrGuestPhone" class="qr-input" placeholder="เบอร์โทรติดต่อ" style="height:38px;font-size:13.5px;">
@@ -547,7 +626,7 @@ if ($isLoggedIn) {
 
       <!-- TAB 2: FAST CONTACT & EMERGENCY CHANNELS (WIDE 2-COLUMN) -->
       <div id="tabContentContact" style="display:none;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;">
+        <div class="qr-contact-grid">
           
           <!-- Direct Channels -->
           <div style="display:flex;flex-direction:column;gap:14px;">
