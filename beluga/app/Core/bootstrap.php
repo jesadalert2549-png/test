@@ -26,6 +26,7 @@ if (php_sapi_name() !== 'cli') {
     '/dashboard/content/seller',
     '/dashboard/content/new-listing',
     '/dashboard/content/verification',
+    '/dashboard/content/issues',
     '/dashboard/content/inbox',
     '/chat',
     '/packages',

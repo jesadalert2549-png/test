@@ -13,11 +13,12 @@ $pathSections = [
   '/dashboard/seller' => 'seller',
   '/dashboard/new-listing' => 'new-listing',
   '/dashboard/verification' => 'verification',
+  '/dashboard/issues' => 'issues',
   '/dashboard/inbox' => 'overview',
   '/dashboard/chat' => 'overview',
   '/dashboard/profile' => 'overview',
 ];
-$allowedSections = ['overview', 'seller', 'new-listing', 'verification'];
+$allowedSections = ['overview', 'seller', 'new-listing', 'verification', 'issues'];
 $section = (string)($_GET['section'] ?? ($pathSections[$path] ?? 'overview'));
 if (!in_array($section, $allowedSections, true)) $section = 'overview';
 $popup = (string)($_GET['popup'] ?? '');
@@ -32,6 +33,7 @@ $sectionFiles = [
   'seller' => 'seller',
   'new-listing' => 'new-listing',
   'verification' => 'verification',
+  'issues' => 'issues',
 ];
 $contentUrl = BASE_URL . '/dashboard/content/' . $sectionFiles[$section] . '?embed=1';
 $editId = filter_var($_GET['edit'] ?? 0, FILTER_VALIDATE_INT);
@@ -119,6 +121,9 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           <button type="button" class="dashboard-nav-item" data-dashboard-section="verification">
             <span class="dashboard-nav-icon">✓</span><span>ยืนยันตัวตน</span>
           </button>
+          <button type="button" class="dashboard-nav-item" data-dashboard-section="issues">
+            <span class="dashboard-nav-icon">🚨</span><span>แจ้งปัญหา &amp; ข้อพิพาท</span>
+          </button>
           <button type="button" class="dashboard-nav-item" data-dashboard-popup="profile">
             <span class="dashboard-nav-icon">◎</span><span>โปรไฟล์และรูปภาพ</span>
           </button>
@@ -187,5 +192,52 @@ include BELUGA_ROOT . '/views/layouts/head.php';
     </div>
   </dialog>
 </div>
-<script src="<?= BASE_URL ?>/assets/js/dashboard-shell.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/dashboard-shell.js?v=<?= filemtime(BELUGA_ROOT . '/public/assets/js/dashboard-shell.js') ?>"></script>
+<script>
+// Bulletproof inline handler for issues section
+document.addEventListener('DOMContentLoaded', () => {
+  const issuesBtn = document.querySelector('[data-dashboard-section="issues"]');
+  if (issuesBtn) {
+    issuesBtn.addEventListener('click', () => {
+      const frame = document.getElementById('dashboardContentFrame');
+      const base = window.BELUGA_BASE || '';
+      if (frame) {
+        const targetUrl = base + '/dashboard/content/issues?embed=1';
+        const loading = document.getElementById('dashboardFrameLoading');
+        if (loading) loading.classList.add('is-visible');
+        frame.src = targetUrl;
+
+        document.querySelectorAll('[data-dashboard-section]').forEach(b => {
+          const isTarget = b.dataset.dashboardSection === 'issues';
+          b.classList.toggle('is-active', isTarget);
+          b.setAttribute('aria-current', isTarget ? 'page' : 'false');
+        });
+        const topbarTitle = document.getElementById('dashboardTopbarTitle');
+        if (topbarTitle) topbarTitle.textContent = 'แจ้งปัญหา & ข้อพิพาท';
+        const url = new URL(window.location.href);
+        url.searchParams.set('section', 'issues');
+        window.history.pushState({section: 'issues'}, '', url.pathname + url.search);
+        if (window.matchMedia('(max-width: 900px)').matches) {
+          const drawer = document.getElementById('userDashboardDrawer');
+          const backdrop = document.getElementById('dashboardDrawerBackdrop');
+          if (drawer) drawer.classList.remove('is-open');
+          if (backdrop) backdrop.classList.remove('is-visible');
+          document.body.classList.remove('dashboard-drawer-open');
+        }
+      }
+    });
+  }
+
+  // Hide FAB when modal opens inside iframe
+  window.addEventListener('message', (e) => {
+    const fab = document.getElementById('belugaFabWrapper');
+    if (!fab) return;
+    if (e.data?.type === 'popup:open') {
+      fab.style.display = 'none';
+    } else if (e.data?.type === 'popup:close') {
+      fab.style.display = 'flex';
+    }
+  });
+});
+</script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

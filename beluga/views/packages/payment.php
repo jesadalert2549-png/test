@@ -199,6 +199,12 @@ include BELUGA_ROOT . '/views/layouts/head.php';
         </form>
       </div>
     <?php endif; ?>
+
+    <div style="text-align:center;margin-top:20px;">
+      <a href="<?= BASE_URL ?>/dashboard/issues?payment_id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-ghost" style="color:#fca5a5;border:1px solid rgba(239,68,68,0.3);font-size:12px;padding:6px 14px;">
+        🚨 โอนเงินแล้วยอดไม่ปรับ หรือพบปัญหาการชำระเงิน? คลิกแจ้งเจ้าหน้าที่ตรวจสอบด่วน
+      </a>
+    </div>
   </div>
 </main>
 

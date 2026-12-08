@@ -21,12 +21,14 @@
     seller: '/dashboard/content/seller',
     'new-listing': '/dashboard/content/new-listing',
     verification: '/dashboard/content/verification',
+    issues: '/dashboard/content/issues',
   };
   const routeSections = {
     '/dashboard': 'overview',
     '/dashboard/seller': 'seller',
     '/dashboard/new-listing': 'new-listing',
     '/dashboard/verification': 'verification',
+    '/dashboard/issues': 'issues',
   };
   const popupRoutes = {
     '/dashboard/inbox': 'inbox',

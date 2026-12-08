@@ -12,6 +12,7 @@ $navItems = [
     ['url' => '/admin/orders', 'label' => 'คำสั่งซื้อ & คอมมิชชั่น', 'icon' => '📦', 'perm' => 'payments.view'],
     ['url' => '/admin/finance', 'label' => 'การเงิน & กระแสเงินสด', 'icon' => '💳', 'perm' => 'payments.view'],
     ['url' => '/admin/payments', 'label' => 'ศูนย์อนุมัติชำระเงิน', 'icon' => '฿', 'perm' => 'payments.view'],
+    ['url' => '/admin/issues', 'label' => 'ศูนย์รับแจ้งปัญหา & การเงิน', 'icon' => '🚨', 'perm' => 'issues.view'],
     ['url' => '/admin/inbox', 'label' => 'กล่องข้อความรวม', 'icon' => '✉', 'perm' => 'inbox.view'],
   ]],
   ['section' => '🏪 สินค้า & ประกาศ', 'items' => [

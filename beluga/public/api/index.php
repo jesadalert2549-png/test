@@ -95,6 +95,15 @@ $routes = [
   'POST /media/admin-upload' => ['media/admin_upload.php'],
   'POST /payments/accounts/save' => ['payments/accounts_save.php'],
   'POST /payments/accounts/action' => ['payments/accounts_action.php'],
+  // ---- Issue Reports & Money Dispute Center ----
+  'GET  /issues'          => ['issues/index.php'],
+  'GET  /issues/detail'   => ['issues/detail.php'],
+  'POST /issues/create'   => ['issues/create.php'],
+  'POST /issues/comment'  => ['issues/comment.php'],
+  'POST /issues/status'   => ['issues/status.php'],
+  'POST /issues/assign'   => ['issues/assign.php'],
+  'POST /issues/money-action' => ['issues/money_action.php'],
+  'GET  /issues/file'     => ['issues/file.php'],
 ];
 
 foreach ($routes as $key => [$file]) {
