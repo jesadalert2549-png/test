@@ -1,27 +1,38 @@
 <?php
-use Beluga\Core\{Database, Security, RBAC, Auth};
+use Beluga\Core\{Database, Security, RBAC, Auth, DatabaseMigrator};
 RBAC::guard('payments.view');
+DatabaseMigrator::ensureSchema();
 $db = Database::i();
 
 // Metrics
-$totalOrdersCount = (int)$db->val("SELECT COUNT(*) FROM orders");
-$totalVolume = (float)$db->val("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status='paid'");
-$totalCommissionEarned = (float)$db->val("SELECT COALESCE(SUM(commission_amount), 0) FROM orders WHERE payout_status='approved'");
-$pendingPayoutAmount = (float)$db->val("SELECT COALESCE(SUM(seller_net_amount), 0) FROM orders WHERE fulfillment_status='completed' AND payout_status='pending'");
+$dbMigrationNeeded = false;
+try {
+  $totalOrdersCount = (int)$db->val("SELECT COUNT(*) FROM orders");
+  $totalVolume = (float)$db->val("SELECT COALESCE(SUM(total_amount), 0) FROM orders WHERE payment_status='paid'");
+  $totalCommissionEarned = (float)$db->val("SELECT COALESCE(SUM(commission_amount), 0) FROM orders WHERE payout_status='approved'");
+  $pendingPayoutAmount = (float)$db->val("SELECT COALESCE(SUM(seller_net_amount), 0) FROM orders WHERE fulfillment_status='completed' AND payout_status='pending'");
 
-// Orders list
-$orders = $db->all(
-  "SELECT o.*, l.title AS listing_title,
-          ub.first_name AS buyer_fname, ub.last_name AS buyer_lname, ub.email AS buyer_email,
-          us.first_name AS seller_fname, us.last_name AS seller_lname, us.email AS seller_email,
-          v.bank_name, v.bank_account_no, v.bank_account_name, v.bank_book_path
-   FROM orders o
-   JOIN listings l ON l.id = o.listing_id
-   JOIN users ub ON ub.id = o.buyer_id
-   JOIN users us ON us.id = o.seller_id
-   LEFT JOIN (SELECT * FROM user_verifications WHERE status='approved' ORDER BY id DESC) v ON v.user_id = o.seller_id
-   ORDER BY o.created_at DESC LIMIT 100"
-);
+  // Orders list
+  $orders = $db->all(
+    "SELECT o.*, l.title AS listing_title,
+            ub.first_name AS buyer_fname, ub.last_name AS buyer_lname, ub.email AS buyer_email,
+            us.first_name AS seller_fname, us.last_name AS seller_lname, us.email AS seller_email,
+            v.bank_name, v.bank_account_no, v.bank_account_name, v.bank_book_path
+     FROM orders o
+     JOIN listings l ON l.id = o.listing_id
+     JOIN users ub ON ub.id = o.buyer_id
+     JOIN users us ON us.id = o.seller_id
+     LEFT JOIN (SELECT * FROM user_verifications WHERE status='approved' ORDER BY id DESC) v ON v.user_id = o.seller_id
+     ORDER BY o.created_at DESC LIMIT 100"
+  );
+} catch (\Throwable $e) {
+  $dbMigrationNeeded = true;
+  $totalOrdersCount = 0;
+  $totalVolume = 0.0;
+  $totalCommissionEarned = 0.0;
+  $pendingPayoutAmount = 0.0;
+  $orders = [];
+}
 
 $active = '/admin/orders';
 $title = 'จัดการคำสั่งซื้อ & อนุมัติคอมมิชชั่น';

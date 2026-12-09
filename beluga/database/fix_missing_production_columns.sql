@@ -26,7 +26,51 @@ ALTER TABLE `listings` ADD COLUMN IF NOT EXISTS `owner_contact` VARCHAR(255) NUL
 ALTER TABLE `listings` ADD COLUMN IF NOT EXISTS `lat` DECIMAL(10,7) NULL AFTER `owner_contact`;
 ALTER TABLE `listings` ADD COLUMN IF NOT EXISTS `lng` DECIMAL(10,7) NULL AFTER `lat`;
 
--- 4. Orders missing columns
+-- 4. Ensure Orders table exists & missing columns
+CREATE TABLE IF NOT EXISTS `orders` (
+  `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `order_no` VARCHAR(40) NOT NULL UNIQUE,
+  `buyer_id` BIGINT UNSIGNED NOT NULL,
+  `seller_id` BIGINT UNSIGNED NOT NULL,
+  `listing_id` BIGINT UNSIGNED NOT NULL,
+  `unit_price` DECIMAL(14,2) NOT NULL,
+  `quantity` INT UNSIGNED NOT NULL DEFAULT 1,
+  `total_amount` DECIMAL(14,2) NOT NULL,
+  `commission_rate` DECIMAL(5,2) NOT NULL DEFAULT 5.00,
+  `commission_amount` DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+  `seller_net_amount` DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+  `shipping_name` VARCHAR(150) NOT NULL DEFAULT '',
+  `shipping_phone` VARCHAR(50) NOT NULL DEFAULT '',
+  `shipping_address` TEXT NOT NULL DEFAULT '',
+  `order_notes` TEXT NULL,
+  `courier_name` VARCHAR(100) NULL,
+  `tracking_no` VARCHAR(100) NULL,
+  `payment_status` ENUM('pending','paid','refunded') NOT NULL DEFAULT 'paid',
+  `payment_method` VARCHAR(50) NOT NULL DEFAULT 'qr_promptpay',
+  `slip_path` VARCHAR(255) NULL,
+  `paid_at` DATETIME NULL,
+  `fulfillment_status` ENUM('pending','shipping','delivered','completed','cancelled') NOT NULL DEFAULT 'pending',
+  `payout_status` ENUM('pending','approved') NOT NULL DEFAULT 'pending',
+  `payout_approved_by` BIGINT UNSIGNED NULL,
+  `payout_approved_at` DATETIME NULL,
+  `status` ENUM('pending_payment','escrow_locked','shipping','delivered','completed','cancelled','disputed') NOT NULL DEFAULT 'pending_payment',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_orders_buyer` (`buyer_id`),
+  INDEX `idx_orders_seller` (`seller_id`),
+  INDEX `idx_orders_listing` (`listing_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `order_trackings` (
+  `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `order_id` BIGINT UNSIGNED NOT NULL,
+  `status` VARCHAR(50) NOT NULL,
+  `location` VARCHAR(150) NOT NULL DEFAULT '',
+  `note` VARCHAR(255) NOT NULL DEFAULT '',
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_track_order` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 ALTER TABLE `orders` ADD COLUMN IF NOT EXISTS `commission_rate` DECIMAL(5,2) NOT NULL DEFAULT 5.00 AFTER `total_amount`;
 ALTER TABLE `orders` ADD COLUMN IF NOT EXISTS `commission_amount` DECIMAL(14,2) NOT NULL DEFAULT 0.00 AFTER `commission_rate`;
 ALTER TABLE `orders` ADD COLUMN IF NOT EXISTS `seller_net_amount` DECIMAL(14,2) NOT NULL DEFAULT 0.00 AFTER `commission_amount`;

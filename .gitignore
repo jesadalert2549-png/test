@@ -4,6 +4,7 @@ beluga/.env
 
 # Runtime logs
 beluga/storage/logs/*.log
+beluga/storage/*.json
 *.log
 
 # Debug screenshots

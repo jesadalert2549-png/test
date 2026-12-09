@@ -131,5 +131,6 @@ try {
 } catch (Throwable $e) {
   error_log('Beluga error: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
   http_response_code(500);
+  $errorException = $e;
   require BELUGA_ROOT . '/views/errors/500.php';
 }

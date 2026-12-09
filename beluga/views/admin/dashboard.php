@@ -1,27 +1,56 @@
 <?php
-use Beluga\Core\{Auth, Database, Security, RBAC};
+use Beluga\Core\{Auth, Database, Security, RBAC, DatabaseMigrator};
+DatabaseMigrator::ensureSchema();
+
 $user = Auth::user();
 $db = Database::i();
 $uid = (int)Auth::id();
 
+$dbMigrationNeeded = false;
+$missingErrors = [];
+
+$safeVal = function(string $sql, array $params = [], mixed $fallback = 0) use ($db, &$dbMigrationNeeded, &$missingErrors): mixed {
+  try {
+    return $db->val($sql, $params) ?? $fallback;
+  } catch (\Throwable $e) {
+    $dbMigrationNeeded = true;
+    $missingErrors[] = $e->getMessage();
+    return $fallback;
+  }
+};
+
+$safeAll = function(string $sql, array $params = [], array $fallback = []) use ($db, &$dbMigrationNeeded, &$missingErrors): array {
+  try {
+    return $db->all($sql, $params);
+  } catch (\Throwable $e) {
+    $dbMigrationNeeded = true;
+    $missingErrors[] = $e->getMessage();
+    return $fallback;
+  }
+};
+
 // System KPIs
 $stats = [
-  'commission_earned' => (float)$db->val("SELECT COALESCE(SUM(commission_amount), 0) FROM orders WHERE payout_status='approved'"),
-  'orders_pending_payout' => (int)$db->val("SELECT COUNT(*) FROM orders WHERE fulfillment_status='completed' AND payout_status='pending'"),
-  'listings_pending' => (int)$db->val("SELECT COUNT(*) FROM listings WHERE status='pending'"),
-  'verifications_pending' => (int)$db->val("SELECT COUNT(*) FROM user_verifications WHERE status='pending'"),
-  'issues_open' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating', 'waiting_user')"),
-  'payments_pending' => (int)$db->val("SELECT COUNT(*) FROM payments WHERE status='pending_verification'"),
-  'users_total' => (int)$db->val("SELECT COUNT(*) FROM users"),
-  'active_listings' => (int)$db->val("SELECT COUNT(*) FROM listings WHERE status='active'"),
+  'commission_earned' => (float)$safeVal("SELECT COALESCE(SUM(commission_amount), 0) FROM orders WHERE payout_status='approved'"),
+  'orders_pending_payout' => (int)$safeVal("SELECT COUNT(*) FROM orders WHERE fulfillment_status='completed' AND payout_status='pending'"),
+  'listings_pending' => (int)$safeVal("SELECT COUNT(*) FROM listings WHERE status='pending'"),
+  'verifications_pending' => (int)$safeVal("SELECT COUNT(*) FROM user_verifications WHERE status='pending'"),
+  'issues_open' => (int)$safeVal("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating', 'waiting_user')"),
+  'payments_pending' => (int)$safeVal("SELECT COUNT(*) FROM payments WHERE status='pending_verification'"),
+  'users_total' => (int)$safeVal("SELECT COUNT(*) FROM users"),
+  'active_listings' => (int)$safeVal("SELECT COUNT(*) FROM listings WHERE status='active'"),
 ];
 
 // Live Traffic Settings (Marketing Booster)
-$trafficSettings = array_column(
-  $db->all("SELECT key_name, value_text FROM settings WHERE group_name='site' AND key_name LIKE 'traffic_%'"),
-  'value_text',
-  'key_name'
-);
+try {
+  $trafficSettings = array_column(
+    $db->all("SELECT key_name, value_text FROM settings WHERE group_name='site' AND key_name LIKE 'traffic_%'"),
+    'value_text',
+    'key_name'
+  );
+} catch (\Throwable $e) {
+  $trafficSettings = [];
+}
 $trafficEnabled = ($trafficSettings['traffic_counter_enabled'] ?? '1') === '1';
 $trafficMode = $trafficSettings['traffic_counter_mode'] ?? 'simulated';
 $trafficBase = (int)($trafficSettings['traffic_base_count'] ?? 1450);
@@ -29,7 +58,7 @@ $trafficFluct = (int)($trafficSettings['traffic_fluctuation_range'] ?? 18);
 $trafficMulti = (float)($trafficSettings['traffic_multiplier'] ?? 3.5);
 
 // Admin's own listings (Seller role)
-$adminListings = $db->all(
+$adminListings = $safeAll(
   "SELECT l.*, c.name_th AS category_name, li.thumb_url, li.file_path
    FROM listings l
    JOIN categories c ON c.id=l.category_id
@@ -40,7 +69,7 @@ $adminListings = $db->all(
 );
 
 // Admin's incoming orders to ship (Seller role)
-$adminSellerOrders = $db->all(
+$adminSellerOrders = $safeAll(
   "SELECT o.*, l.title AS listing_title, u.first_name AS buyer_fname, u.last_name AS buyer_lname
    FROM orders o
    JOIN listings l ON l.id=o.listing_id
@@ -51,7 +80,7 @@ $adminSellerOrders = $db->all(
 );
 
 // Admin's own purchases (Buyer role)
-$adminBuyerOrders = $db->all(
+$adminBuyerOrders = $safeAll(
   "SELECT o.*, l.title AS listing_title, u.first_name AS seller_fname, u.last_name AS seller_lname
    FROM orders o
    JOIN listings l ON l.id=o.listing_id
@@ -62,7 +91,7 @@ $adminBuyerOrders = $db->all(
 );
 
 // System Urgent Action Queue (Pending orders)
-$urgentOrders = $db->all(
+$urgentOrders = $safeAll(
   "SELECT o.*, l.title AS listing_title, u.first_name AS seller_fname, u.last_name AS seller_lname
    FROM orders o
    JOIN listings l ON l.id=o.listing_id
@@ -171,6 +200,20 @@ include BELUGA_ROOT . '/views/layouts/admin-shell.php';
       </a>
     </div>
   </div>
+
+  <!-- Database Migration Status Banner -->
+  <?php if ($dbMigrationNeeded): ?>
+    <div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:14px;padding:16px 20px;margin-bottom:20px;color:#92400e;display:flex;align-items:flex-start;gap:12px;box-shadow:0 4px 12px rgba(245,158,11,0.1);">
+      <span style="font-size:24px;line-height:1;">⚠️</span>
+      <div style="flex:1;">
+        <strong style="font-size:15px;display:block;margin-bottom:4px;">ฐานข้อมูลยังต้องการการอัปเดต (Missing Tables / Columns)</strong>
+        <div style="font-size:13px;line-height:1.6;">
+          ระบบตรวจพบว่าฐานข้อมูลบนเซิร์ฟเวอร์ยังไม่มีบางตารางหรือคอลัมน์ (เช่น <code>issue_reports</code> หรือฟิลด์ใน <code>orders</code>)<br>
+          <strong>วิธีแก้ไขด่วน:</strong> เข้า <strong>phpMyAdmin</strong> ของ Hostinger &rarr; ไปที่แท็บ <strong>SQL</strong> &rarr; ก๊อปปี้คำสั่งในไฟล์ <code>beluga/database/fix_missing_production_columns.sql</code> ไปกด <strong>Go</strong> เพื่อสร้างตารางให้ครบ 100%
+        </div>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <!-- Real-time Module Search Filter -->
   <div style="position:relative;margin-bottom:18px;">

@@ -94,16 +94,27 @@ if ($isStaff) {
             r.created_at DESC
           LIMIT 100";
 
-  $tickets = $db->all($sql, $params);
+  try {
+    $tickets = $db->all($sql, $params);
 
-  // Metrics summary for admin dashboard top bar
-  $metrics = [
-    'total_open' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating', 'waiting_user')"),
-    'money_open' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating', 'waiting_user') AND (category = 'money' OR payment_id IS NOT NULL OR disputed_amount > 0)"),
-    'urgent_open' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating') AND priority IN ('urgent', 'high')"),
-    'resolved_today' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status = 'resolved' AND DATE(resolved_at) = CURDATE()"),
-    'assigned_to_me' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE assigned_to = ? AND status IN ('open', 'investigating', 'waiting_user')", [$userId]),
-  ];
+    // Metrics summary for admin dashboard top bar
+    $metrics = [
+      'total_open' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating', 'waiting_user')"),
+      'money_open' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating', 'waiting_user') AND (category = 'money' OR payment_id IS NOT NULL OR disputed_amount > 0)"),
+      'urgent_open' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status IN ('open', 'investigating') AND priority IN ('urgent', 'high')"),
+      'resolved_today' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE status = 'resolved' AND DATE(resolved_at) = CURDATE()"),
+      'assigned_to_me' => (int)$db->val("SELECT COUNT(*) FROM issue_reports WHERE assigned_to = ? AND status IN ('open', 'investigating', 'waiting_user')", [$userId]),
+    ];
+  } catch (\Throwable $e) {
+    $tickets = [];
+    $metrics = [
+      'total_open' => 0,
+      'money_open' => 0,
+      'urgent_open' => 0,
+      'resolved_today' => 0,
+      'assigned_to_me' => 0,
+    ];
+  }
 
   Response::ok([
     'is_staff' => true,
