@@ -106,7 +106,9 @@ try {
         Auth::releaseSessionLock();
       }
       extract($m, EXTR_SKIP);
+      ob_start([Beluga\Core\HTMLMinifier::class, 'minify']);
       require BELUGA_ROOT . '/views/' . $file;
+      ob_end_flush();
       exit;
     }
   }
@@ -121,7 +123,9 @@ try {
       // enforce 301 redirects on changed slugs
       $red = Beluga\Core\Database::i()->one("SELECT to_path FROM redirects WHERE from_path=?", ['/' . $slug]);
       if ($red) { header('Location: ' . $red['to_path'], true, 301); exit; }
+      ob_start([Beluga\Core\HTMLMinifier::class, 'minify']);
       require BELUGA_ROOT . '/views/pages/page.php';
+      ob_end_flush();
       exit;
     }
   }

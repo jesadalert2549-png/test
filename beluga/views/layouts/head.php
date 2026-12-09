@@ -18,30 +18,12 @@ $sellerColor = !empty($siteTheme['seller_color']) ? $siteTheme['seller_color'] :
 <title><?= Security::e($title ?? 'Beluga.com') ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/tokens.css?v=<?= filemtime(BELUGA_ROOT . '/public/assets/css/tokens.css') ?>">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/beluga.css?v=<?= filemtime(BELUGA_ROOT . '/public/assets/css/beluga.css') ?>">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/apple.css?v=<?= filemtime(BELUGA_ROOT . '/public/assets/css/apple.css') ?>">
-<script defer src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    corePlugins: { preflight: false },
-    theme: {
-      extend: {
-        colors: {
-          apple: {
-            blue: '#0071e3',
-            'blue-hover': '#0077ed',
-            canvas: '#fbfbfd',
-            subtle: '#f5f5f7',
-            slate: '#1d1d1f',
-            muted: '#86868b',
-          }
-        }
-      }
-    }
-  };
-</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap">
+<?php
+$bundleFile = BELUGA_ROOT . '/public/assets/css/beluga.bundle.min.css';
+$bundleVer = is_file($bundleFile) ? filemtime($bundleFile) : '1.0';
+?>
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/beluga.bundle.min.css?v=<?= $bundleVer ?>">
 <style>
 :root {
   --c-primary: <?= htmlspecialchars($primaryColor, ENT_QUOTES, 'UTF-8') ?>;
