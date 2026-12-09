@@ -52,7 +52,7 @@ if (is_array($attachment)) {
 }
 
 try {
-  $id = $db->transaction(function () use ($db, $threadId, $uid, $body, $attachmentPath, $attachmentMime): int {
+  $id = $db->transaction(function () use ($db, $threadId, $uid, $body, $attachmentPath, $attachmentMime, $t): int {
     $messageId = $db->insert(
       "INSERT INTO chat_messages (thread_id, sender_id, body, attachment_path, attachment_mime)
        VALUES (?,?,?,?,?)",
@@ -62,15 +62,21 @@ try {
 
     // Send In-App notification to the recipient so they never miss messages
     $recipientId = ((int)$t['buyer_id'] === $uid) ? (int)$t['seller_id'] : (int)$t['buyer_id'];
-    $senderName = (string)(Auth::user()['first_name'] ?? 'ผู้ใช้ Beluga');
-    $notifPreview = $body !== '' ? mb_substr($body, 0, 80) : '📷 ส่งรูปภาพแนบ';
-    DealNotifier::sendNotification(
-      $recipientId,
-      'chat_message',
-      "💬 ข้อความใหม่จาก {$senderName}",
-      $notifPreview,
-      "/chat?thread={$threadId}"
-    );
+    if ($recipientId > 0) {
+      try {
+        $senderName = (string)(Auth::user()['first_name'] ?? 'ผู้ใช้ Beluga');
+        $notifPreview = $body !== '' ? mb_substr($body, 0, 80) : '📷 ส่งรูปภาพแนบ';
+        DealNotifier::sendNotification(
+          $recipientId,
+          'chat_message',
+          "💬 ข้อความใหม่จาก {$senderName}",
+          $notifPreview,
+          "/chat?thread={$threadId}"
+        );
+      } catch (Throwable) {
+        // Notification failure should never block chat message delivery
+      }
+    }
 
     return $messageId;
   });

@@ -788,12 +788,11 @@ $dockCategories = $dockDb->all("SELECT id, code, name_th, icon FROM categories W
 
   // If any modal/popup opens, hide the dock so it never collides
   const observer = new MutationObserver(() => {
-    const hasOpenPopup = document.querySelector('.popup-overlay.show, .qr-glass-backdrop[style*="display: flex"]');
+    const hasOpenPopup = !!document.querySelector('.popup-overlay.show, .qr-glass-backdrop[style*="display: flex"]');
     if (dock) {
-      if (hasOpenPopup) {
-        dock.style.display = 'none';
-      } else {
-        dock.style.display = '';
+      const targetDisplay = hasOpenPopup ? 'none' : '';
+      if (dock.style.display !== targetDisplay) {
+        dock.style.display = targetDisplay;
       }
     }
   });

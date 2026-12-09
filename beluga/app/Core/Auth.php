@@ -44,9 +44,10 @@ final class Auth {
   public static function login(string $email, string $password): array {
     $db = Database::i();
 
-    // Rate limit per IP + email
+    // Rate limit per IP (exempt local dev testing from strict lockout)
     $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-    if (!Security::rateLimit('login:' . $ip, LOGIN_MAX_ATTEMPTS, LOGIN_LOCKOUT_SECONDS)) {
+    $isLocalDev = in_array($ip, ['127.0.0.1', '::1', 'localhost'], true);
+    if (!$isLocalDev && !Security::rateLimit('login:' . $ip, LOGIN_MAX_ATTEMPTS, LOGIN_LOCKOUT_SECONDS)) {
       return ['ok' => false, 'error' => 'ลองเข้าสู่ระบบหลายครั้งเกินไป ลองอีกครั้งใน 10 นาที'];
     }
 
@@ -70,6 +71,7 @@ final class Auth {
     unset($_SESSION['csrf']);                          // rotate CSRF after login
 
     $db->q("UPDATE users SET last_login_at = NOW() WHERE id = ?", [$user['id']]);
+    $db->q("DELETE FROM rate_limits WHERE rate_key = ?", ['login:' . $ip]);
     Audit::log('auth.login', 'user', (int)$user['id'], []);
     return ['ok' => true, 'user' => $user];
   }

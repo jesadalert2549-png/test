@@ -6075,3 +6075,199 @@ h1, h2, h3, h4, h5, h6 {
 .chat-deal-btn:hover {
   opacity: 0.9;
 }
+
+
+/* =====================================================================
+   Mobile Responsive Chat Engine (<= 860px)
+   Apple-grade single-view navigation with Back Button & Full-width flow
+   ===================================================================== */
+@media (max-width: 860px) {
+  body.page-chat {
+    overflow-x: hidden;
+  }
+
+  /* When inside active chat: Lock outer body height to 100dvh so only messages scroll */
+  body.page-chat.chat-has-active {
+    height: 100dvh !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  body.page-chat.chat-has-active #beluga-top-announcement,
+  body.page-chat.chat-has-active .apple-category-ribbon,
+  body.page-chat.chat-has-active .apple-search-pill {
+    display: none !important;
+  }
+
+  body.page-chat.chat-has-active .marketplace-site-header {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  body.page-chat.chat-has-active .apple-floating-nav {
+    padding: 6px 14px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  }
+
+  body.page-chat.chat-has-active main.marketplace-main {
+    padding: 0 !important;
+    max-width: 100% !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  body.page-chat.chat-has-active .dashboard-chat-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  /* When viewing thread list (no active conversation open) */
+  body.page-chat.chat-no-active .dashboard-chat-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    height: calc(100dvh - 120px) !important;
+  }
+
+  body.page-chat.chat-no-active .dashboard-chat-thread-list {
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    max-height: none !important;
+    padding: 14px !important;
+    margin-bottom: 74px !important; /* Space for mobile dock */
+    border-radius: 18px !important;
+  }
+
+  body.page-chat.chat-no-active .dashboard-chat-current {
+    display: none !important;
+  }
+
+  /* When inside active chat conversation */
+  body.page-chat.chat-has-active .dashboard-chat-thread-list {
+    display: none !important;
+  }
+
+  body.page-chat.chat-has-active .dashboard-chat-current {
+    display: flex !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+
+  /* Hide floating dock while inside active chat to maximize keyboard and composer space */
+  body.page-chat.chat-has-active .beluga-mobile-dock {
+    display: none !important;
+  }
+
+  /* Ergonomic Header & Back Button */
+  .chat-back-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--c-ink) !important;
+    text-decoration: none !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+  .chat-back-btn:hover,
+  .chat-back-btn:active {
+    background: rgba(0, 0, 0, 0.12);
+  }
+
+  .apple-chat-header {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+    border-radius: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .apple-chat-item-card {
+    padding: 4px 8px !important;
+    gap: 8px !important;
+    max-width: 170px !important;
+  }
+
+  .apple-chat-item-card strong {
+    max-width: 110px !important;
+    font-size: 12px !important;
+  }
+
+  .apple-chat-item-card div[style*="font-size:14px"] {
+    font-size: 12px !important;
+  }
+
+  .apple-chat-item-img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .btn-apple-buy {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  .buy-btn-full {
+    display: none !important;
+  }
+
+  .buy-btn-compact {
+    display: inline !important;
+  }
+
+  .secure-full {
+    display: none !important;
+  }
+
+  .secure-compact {
+    display: inline !important;
+  }
+
+  .chat-bubble-mine,
+  .chat-bubble-other {
+    max-width: 86% !important;
+    font-size: 14px !important;
+  }
+
+  .chat-deal-card {
+    width: 95% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (min-width: 861px) {
+  .chat-back-btn {
+    display: none !important;
+  }
+  .buy-btn-compact {
+    display: none !important;
+  }
+  .buy-btn-full {
+    display: inline !important;
+  }
+  .secure-compact {
+    display: none !important;
+  }
+  .secure-full {
+    display: inline !important;
+  }
+}

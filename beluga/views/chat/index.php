@@ -76,7 +76,8 @@ if ($thread && !empty($thread['lid'])) {
   if ($listingCover !== '') $listingCover = BASE_URL . '/' . Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $listingCover), '/'));
 }
 
-$bodyClass = $embedded ? 'dashboard-embed' : '';
+$hasActiveThread = !empty($thread);
+$bodyClass = ($embedded ? 'dashboard-embed ' : '') . 'page-chat ' . ($hasActiveThread ? 'chat-has-active' : 'chat-no-active');
 $title = 'แชทเจรจาซื้อขาย — Beluga.com';
 include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
@@ -149,7 +150,11 @@ include BELUGA_ROOT . '/views/layouts/head.php';
       <?php if ($thread): ?>
         <!-- Apple-Style Chat Top Header with Listing Quick Checkout -->
         <div class="apple-chat-header">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <a href="<?= BASE_URL ?>/chat<?= $embedded ? '?embed=1' : '' ?>" class="chat-back-btn" title="กลับไปหน้ารวมข้อความ" aria-label="กลับไปหน้ารวมข้อความ">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span class="chat-back-label">ข้อความ</span>
+            </a>
             <?php if (!empty($thread['lid'])): ?>
               <a href="<?= BASE_URL ?>/listing/<?= (int)$thread['lid'] ?>" class="apple-chat-item-card" title="คลิกดูหน้าประกาศสินค้า">
                 <?php if ($listingCover): ?>
@@ -188,23 +193,25 @@ include BELUGA_ROOT . '/views/layouts/head.php';
               $chatListingJson = json_encode($chatListingPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
             ?>
               <button type="button" class="btn-apple-buy" onclick='BelugaCart.buyNow(<?= $chatListingJson ?>)' style="padding:8px 16px;font-size:13px;border-radius:10px;">
-                <span>⚡ สั่งซื้อจากในแชท (฿<?= number_format((float)$thread['listing_price'], 0) ?>)</span>
+                <span class="buy-btn-full">⚡ สั่งซื้อจากในแชท (฿<?= number_format((float)$thread['listing_price'], 0) ?>)</span>
+                <span class="buy-btn-compact">⚡ สั่งซื้อ</span>
               </button>
             <?php elseif (!empty($thread['lid'])): ?>
               <a href="<?= BASE_URL ?>/listing/<?= (int)$thread['lid'] ?>" class="btn btn-sm btn-ghost" style="border:1px solid var(--c-line);">
-                ดูหน้าประกาศ →
+                <span class="buy-btn-full">ดูหน้าประกาศ →</span>
+                <span class="buy-btn-compact">ดูประกาศ →</span>
               </a>
             <?php endif; ?>
           </div>
         </div>
 
-        <div style="padding:6px 16px;background:rgba(0,113,227,0.03);border-bottom:1px solid rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--c-muted);">
-          <span>🔒 <strong>Beluga Secure Chat:</strong> สนทนาและตกลงสั่งซื้อผ่านแพลตฟอร์ม เพื่อรับความคุ้มครองคำสั่งซื้อสูงสุด</span>
-          <span>คุยกับ: <strong><?= Security::e($otherPartyName) ?></strong></span>
+        <div class="chat-secure-notice" style="padding:6px 16px;background:rgba(0,113,227,0.03);border-bottom:1px solid rgba(0,0,0,0.04);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--c-muted);">
+          <span>🔒 <strong>Beluga Secure:</strong> <span class="secure-full">สนทนาและตกลงสั่งซื้อผ่านแพลตฟอร์ม คุ้มครองสูงสุด</span><span class="secure-compact">คุ้มครองคำสั่งซื้อ 100%</span></span>
+          <span style="white-space:nowrap;margin-left:6px;">คุยกับ: <strong><?= Security::e($otherPartyName) ?></strong></span>
         </div>
 
         <!-- Messages Feed (iMessage Style) -->
-        <div id="msgs" style="flex:1;overflow-y:auto;padding:16px 20px;background:#fbfbfd;display:flex;flex-direction:column;gap:10px;"></div>
+        <div id="msgs" style="flex:1;overflow-y:auto;padding:16px 16px 24px;background:#fbfbfd;display:flex;flex-direction:column;gap:10px;"></div>
         <p id="chatStatus" class="muted" role="status" aria-live="polite" style="min-height:1.2em;font-size:11px;margin:0;padding:0 20px;"></p>
 
         <!-- Message Input Row (Apple Pill Composer) -->
@@ -233,6 +240,16 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 const THREAD_ID = <?= (int)$threadId ?>;
 let lastMsgId = 0;
 let chatPollFailed = false;
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
 
 async function pollMsgs() {
   try {
@@ -304,14 +321,14 @@ async function pollMsgs() {
         }
 
         const bubble = document.createElement('div');
-        bubble.className = mine ? 'chat-bubble-mine' : 'chat-bubble-other';
-        bubble.style.cssText = 'padding:10px 16px;max-width:72%;position:relative;';
+        const hasText = !!m.body;
+        const hasImage = !!m.attachment_mime;
 
-        if (m.body) {
-          const text = document.createElement('div');
-          text.className = 'chat-bubble-text';
-          text.textContent = m.body;
-          bubble.appendChild(text);
+        bubble.className = mine ? 'chat-bubble-mine' : 'chat-bubble-other';
+        if (!hasText && hasImage) {
+          bubble.style.cssText = 'padding:2px;background:transparent !important;box-shadow:none !important;border:none !important;max-width:78%;position:relative;';
+        } else {
+          bubble.style.cssText = 'padding:10px 16px;max-width:78%;position:relative;';
         }
 
         if (m.attachment_mime) {
@@ -320,9 +337,21 @@ async function pollMsgs() {
           image.alt = 'รูปภาพที่แนบ';
           image.loading = 'lazy';
           image.className = 'dashboard-chat-image';
-          image.style.cssText = 'cursor:pointer;border-radius:12px;margin-top:6px;max-width:100%;';
+          image.style.cssText = hasText 
+            ? 'cursor:pointer;border-radius:12px;margin-bottom:6px;max-width:100%;display:block;' 
+            : 'cursor:pointer;border-radius:16px;max-width:100%;box-shadow:0 4px 16px rgba(0,0,0,0.12);display:block;';
+          image.onload = () => {
+            msgsBox.scrollTop = msgsBox.scrollHeight;
+          };
           image.onclick = () => window.open(image.src, '_blank');
           bubble.appendChild(image);
+        }
+
+        if (m.body) {
+          const text = document.createElement('div');
+          text.className = 'chat-bubble-text';
+          text.textContent = m.body;
+          bubble.appendChild(text);
         }
 
         const meta = document.createElement('div');
@@ -380,6 +409,11 @@ async function sendMsg() {
     document.getElementById('chatStatus').textContent = '';
     document.getElementById('chatStatus').style.color = '';
     await pollMsgs();
+    const box = document.getElementById('msgs');
+    if (box) {
+      box.scrollTop = box.scrollHeight;
+      setTimeout(() => { box.scrollTop = box.scrollHeight; }, 150);
+    }
   } catch (err) {
     BelugaToast.error(err.message || 'ส่งข้อความไม่สำเร็จ');
   } finally {
@@ -406,8 +440,20 @@ document.getElementById('chatAttachmentInput').addEventListener('change', event 
   preview.hidden = false;
 });
 
-setInterval(pollMsgs, 3000);
-pollMsgs();
+function startChatPolling() {
+  if (typeof window.BelugaAPI !== 'undefined') {
+    pollMsgs();
+    setInterval(pollMsgs, 3000);
+  } else {
+    setTimeout(startChatPolling, 80);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startChatPolling);
+} else {
+  startChatPolling();
+}
 </script>
 <?php endif; ?>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

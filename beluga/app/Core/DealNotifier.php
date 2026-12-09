@@ -62,6 +62,9 @@ class DealNotifier
    */
   public static function sendNotification(int $userId, string $type, string $title, string $body, string $linkUrl = ''): int
   {
+    if ($userId <= 0) {
+      return 0;
+    }
     $db = Database::i();
     return (int)$db->insert(
       "INSERT INTO notifications (user_id, type, title, body, link_url, is_read, created_at) VALUES (?, ?, ?, ?, ?, 0, NOW())",
