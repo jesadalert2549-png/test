@@ -3417,6 +3417,65 @@ body:has(.kingdom-header) main {
   color: #ffffff;
 }
 
+/* Category Bento Card Auto-Cycler & Video Loop Enhancements */
+.kingdom-card-cycler {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.kingdom-cycler-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.kingdom-cycler-img.is-active {
+  opacity: 1;
+  transform: scale(1.05);
+  pointer-events: auto;
+}
+
+.kingdom-cycler-dots {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.kingdom-cycler-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: all 0.3s ease;
+}
+
+.kingdom-cycler-dot.is-active {
+  width: 14px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.kingdom-card-media video.kingdom-video-loop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .kingdom-card-body {
   min-width: 0;
   display: flex;

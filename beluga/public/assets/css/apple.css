@@ -59,7 +59,8 @@ body {
 }
 
 /* Apple Floating Navigation Topbar */
-.apple-nav-wrapper {\n  position: sticky;
+.apple-nav-wrapper {
+  position: sticky;
   top: 0;
   z-index: 100;
   width: 100%;
@@ -68,6 +69,14 @@ body {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   padding: 8px 16px 6px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.apple-nav-wrapper.nav-hidden {
+  transform: translateY(-115%) !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
 }
 
 .apple-floating-nav {
@@ -908,12 +917,61 @@ body {
 }
 
 .apple-card-price {
-  font-size: 19px !important;
-  font-weight: 800 !important;
-  color: #1d1d1f !important;
-  letter-spacing: -0.02em !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  color: #e11d48 !important;
+  letter-spacing: -0.025em !important;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Prompt", sans-serif !important;
-  line-height: 1 !important;
+  line-height: 1.1 !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+}
+
+.apple-card-price .price-currency {
+  font-size: 0.72em !important;
+  font-weight: 700 !important;
+  margin-right: 2px !important;
+  color: #e11d48 !important;
+  opacity: 0.88 !important;
+  vertical-align: 0.08em !important;
+  display: inline-block !important;
+}
+
+.apple-card-price .price-val {
+  font-weight: 900 !important;
+  letter-spacing: -0.03em !important;
+  color: #e11d48 !important;
+}
+
+.apple-card-price .price-contact {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--apple-blue) !important;
+}
+
+.apple-hero-price {
+  font-size: 34px !important;
+  font-weight: 900 !important;
+  color: #e11d48 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.03em !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Prompt", sans-serif !important;
+  display: flex !important;
+  align-items: baseline !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+}
+
+.apple-hero-price .hero-price-currency {
+  font-size: 0.68em !important;
+  font-weight: 700 !important;
+  margin-right: 3px !important;
+  opacity: 0.88 !important;
+}
+
+.apple-hero-price .hero-price-val {
+  font-weight: 900 !important;
+  color: #e11d48 !important;
 }
 
 .apple-card-installment {
@@ -1107,7 +1165,11 @@ body {
   }
 
   .apple-card-price {
-    font-size: 15px !important;
+    font-size: 17px !important;
+  }
+
+  .apple-hero-price {
+    font-size: 26px !important;
   }
 
   .apple-card-installment {
@@ -2484,4 +2546,331 @@ textarea.auth-input { height: auto; padding: 12px 14px; line-height: 1.5; }
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+
+/* ===================================================================
+   BELUGA THUMB SWIPER ON LISTING CARDS
+   Seamless thumb swipe gesture, micro dots, and quick navigation
+   =================================================================== */
+.apple-card-thumb-dots {
+  position: absolute !important;
+  bottom: 8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 5 !important;
+  display: flex !important;
+  gap: 4px !important;
+  pointer-events: none !important;
+  background: rgba(0, 0, 0, 0.35) !important;
+  padding: 3px 7px !important;
+  border-radius: 999px !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.apple-card-swipe-badge {
+  position: absolute !important;
+  bottom: 8px !important;
+  right: 8px !important;
+  z-index: 5 !important;
+  background: rgba(0, 0, 0, 0.62) !important;
+  backdrop-filter: blur(8px) !important;
+  color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  pointer-events: none !important;
+  letter-spacing: 0.5px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.apple-card-thumb-arrow {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 6 !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  background: rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(10px) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  opacity: 0 !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  padding: 0 !important;
+  user-select: none !important;
+}
+
+.apple-card-thumb-arrow.prev { left: 8px !important; }
+.apple-card-thumb-arrow.next { right: 8px !important; }
+
+.apple-card-media:hover .apple-card-thumb-arrow {
+  opacity: 1 !important;
+}
+
+.apple-card-thumb-arrow:hover {
+  background: rgba(0, 0, 0, 0.88) !important;
+  transform: translateY(-50%) scale(1.12) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.apple-card-swiper-img {
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+}
+
+
+/* ===================================================================
+   BELUGA HERO GALLERY THUMB SWIPER & ARROWS (LISTING DETAIL)
+   =================================================================== */
+.apple-hero-gallery-arrow {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 10 !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  font-size: 24px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  user-select: none !important;
+}
+
+.apple-hero-gallery-arrow.prev { left: 16px !important; }
+.apple-hero-gallery-arrow.next { right: 16px !important; }
+
+.apple-hero-gallery-arrow:hover {
+  background: rgba(0, 0, 0, 0.8) !important;
+  transform: translateY(-50%) scale(1.1) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.apple-hero-gallery-dots {
+  position: absolute !important;
+  bottom: 14px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 10 !important;
+  display: flex !important;
+  gap: 6px !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(10px) !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.apple-hero-gallery-dots .hero-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.45) !important;
+  transition: all 0.25s ease !important;
+  cursor: pointer !important;
+}
+
+.apple-hero-gallery-dots .hero-dot.active {
+  width: 18px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8) !important;
+}
+
+@media (max-width: 640px) {
+  .apple-hero-gallery-arrow {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 20px !important;
+  }
+  .apple-hero-gallery-arrow.prev { left: 10px !important; }
+  .apple-hero-gallery-arrow.next { right: 10px !important; }
+}
+
+
+/* ===================================================================
+   BELUGA ALL-IN-ONE DISCOVERY SHOWCASE & HORIZONTAL SWIPE TRACK
+   =================================================================== */
+.beluga-discovery-realm {
+  margin-top: 36px;
+  margin-bottom: 48px;
+}
+
+.discovery-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.discovery-header-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #047857;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  margin-bottom: 8px;
+}
+
+.discovery-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px 0;
+}
+
+.discovery-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(225, 29, 72, 0.08);
+  border: 1px solid rgba(225, 29, 72, 0.22);
+  color: #e11d48;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.08);
+}
+
+.discovery-live-badge strong {
+  font-weight: 900;
+  color: #e11d48;
+}
+
+.discovery-filter-strip-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.discovery-filter-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px;
+  scrollbar-width: none;
+}
+
+.discovery-filter-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.discovery-pill {
+  flex-shrink: 0;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.discovery-pill:hover {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(0, 0, 0, 0.16);
+  transform: translateY(-1px);
+}
+
+.discovery-pill.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+}
+
+.discovery-carousel-container {
+  position: relative;
+  background: rgba(248, 250, 252, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.discovery-carousel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.discovery-carousel-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.discovery-carousel-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: #1e293b;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.discovery-carousel-arrow:hover {
+  background: #0f172a;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.discovery-carousel-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 2px 14px 2px;
+}
+
+.discovery-slide-item {
+  flex: 0 0 280px;
+  min-width: 280px;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 640px) {
+  .discovery-slide-item {
+    flex: 0 0 250px;
+    min-width: 250px;
+  }
 }

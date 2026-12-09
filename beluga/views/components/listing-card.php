@@ -230,34 +230,47 @@ $sellerName = !empty($cardItem['owner_name'])
   data-category="<?= Security::e($catCode) ?>"
   data-listing-id="<?= $listingId ?>"
 >
-  <!-- Media Container with Expanded Apple Frame -->
+  <!-- Media Container with Expanded Apple Frame & Thumb Swiper -->
   <div class="apple-card-media <?= $videoSrc ? 'is-video-media' : '' ?>"
-       <?= $hasCycler ? 'data-apple-cycler="true" data-gallery-images="' . Security::e(json_encode($cardGalleryImages, JSON_UNESCAPED_SLASHES)) . '"' : '' ?>>
+       data-thumb-swiper="<?= count($cardGalleryImages) > 1 ? 'true' : 'false' ?>"
+       data-gallery-images="<?= Security::e(json_encode($cardGalleryImages, JSON_UNESCAPED_SLASHES)) ?>"
+       data-listing-url="<?= BASE_URL ?>/listing/<?= $listingId ?>"
+       data-current-idx="0"
+       <?= $hasCycler ? 'data-apple-cycler="true"' : '' ?>>
     <?php if ($videoSrc): ?>
       <video src="<?= Security::e($videoSrc) ?>" 
              <?= $itemImgSrc ? 'poster="' . Security::e($itemImgSrc) . '"' : '' ?>
              autoplay <?= $hasCycler ? '' : 'loop' ?> muted playsinline preload="auto"
              class="apple-card-ambient-video">
       </video>
-      <?php if ($hasCycler): ?>
-        <img src="<?= Security::e($cardGalleryImages[0]) ?>" 
-             alt="<?= Security::e($cardItem['title']) ?>" 
-             class="apple-card-cycler-img" 
-             loading="lazy">
-        <!-- Apple Micro Progress Dots -->
-        <div class="apple-card-cycle-dots">
-          <span class="apple-cycle-dot active" title="วิดีโอ"></span>
-          <?php for ($d = 0; $d < count($cardGalleryImages); $d++): ?>
-            <span class="apple-cycle-dot" title="รูปที่ <?= $d + 1 ?>"></span>
-          <?php endfor; ?>
-        </div>
-      <?php endif; ?>
+      <img src="<?= Security::e($cardGalleryImages[0] ?? $itemImgSrc) ?>" 
+           alt="<?= Security::e($cardItem['title']) ?>" 
+           class="apple-card-cycler-img apple-card-swiper-img" 
+           loading="lazy"
+           style="opacity:0;">
     <?php elseif ($itemImgSrc): ?>
-      <img src="<?= Security::e($itemImgSrc) ?>" alt="<?= Security::e($cardItem['title']) ?>" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\'apple-card-media-placeholder\'><?= $catIcon ?></div>';">
+      <img src="<?= Security::e($itemImgSrc) ?>" 
+           alt="<?= Security::e($cardItem['title']) ?>" 
+           class="apple-card-swiper-img"
+           loading="lazy" 
+           onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\'apple-card-media-placeholder\'><?= $catIcon ?></div>';">
     <?php else: ?>
       <div class="apple-card-media-placeholder">
         <?= $catIcon ?>
       </div>
+    <?php endif; ?>
+
+    <!-- Apple Micro Thumb Progress Dots & Swipe Arrows (if multiple images) -->
+    <?php if (count($cardGalleryImages) > 1): ?>
+      <div class="apple-card-cycle-dots apple-card-thumb-dots" aria-hidden="true">
+        <?php foreach ($cardGalleryImages as $dIdx => $dImg): ?>
+          <span class="apple-cycle-dot <?= $dIdx === 0 ? 'active' : '' ?>"></span>
+        <?php endforeach; ?>
+      </div>
+      <span class="apple-card-swipe-badge"><span class="cur-idx">1</span>/<?= count($cardGalleryImages) ?></span>
+      
+      <button type="button" class="apple-card-thumb-arrow prev" aria-label="รูปก่อนหน้า" onclick="event.preventDefault(); event.stopPropagation(); window.slideAppleCard(this, -1);">‹</button>
+      <button type="button" class="apple-card-thumb-arrow next" aria-label="รูปถัดไป" onclick="event.preventDefault(); event.stopPropagation(); window.slideAppleCard(this, 1);">›</button>
     <?php endif; ?>
 
     <!-- Top-Left Badges Group (Category & Boost) -->
@@ -327,8 +340,12 @@ $sellerName = !empty($cardItem['owner_name'])
     <!-- Card Footer (Price & Meta) -->
     <div class="apple-card-foot">
       <div class="apple-card-price-row">
-        <div class="apple-card-price">
-          <?= $price > 0 ? ('฿' . number_format($price, 0)) : '<span style="font-size:14px;font-weight:700;color:var(--apple-blue);">ติดต่อผู้ขาย</span>' ?>
+        <div class="apple-card-price" aria-label="ราคา <?= number_format($price, 0) ?> บาท">
+          <?php if ($price > 0): ?>
+            <span class="price-currency">฿</span><span class="price-val"><?= number_format($price, 0) ?></span>
+          <?php else: ?>
+            <span class="price-contact">ติดต่อผู้ขาย</span>
+          <?php endif; ?>
         </div>
         <?php if ($installment > 0): ?>
           <span class="apple-card-installment" title="ผ่อนชำระ 0% เริ่มต้น ฿<?= number_format($installment, 0) ?>/เดือน">
@@ -386,70 +403,162 @@ $sellerName = !empty($cardItem['owner_name'])
 </div>
 
 <script>
-if (!window.initAppleCardCyclers) {
-  window.initAppleCardCyclers = function() {
-    document.querySelectorAll('[data-apple-cycler="true"]:not([data-cycler-ready])').forEach(container => {
-      container.setAttribute('data-cycler-ready', '1');
-      const video = container.querySelector('.apple-card-ambient-video');
-      const img = container.querySelector('.apple-card-cycler-img');
-      const dots = container.querySelectorAll('.apple-cycle-dot');
-      let images = [];
+if (!window.initAppleCardThumbSwipers) {
+  window.slideAppleCard = function(btnOrContainer, delta) {
+    const container = btnOrContainer.closest ? btnOrContainer.closest('.apple-card-media') : btnOrContainer;
+    if (!container) return;
+    let images = [];
+    try {
+      images = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
+    } catch (e) { images = []; }
+    if (!images.length) return;
+
+    let curIdx = parseInt(container.getAttribute('data-current-idx') || '0', 10);
+    let nextIdx = (curIdx + delta + images.length) % images.length;
+    container.setAttribute('data-current-idx', nextIdx);
+
+    const img = container.querySelector('.apple-card-swiper-img') || container.querySelector('img');
+    const video = container.querySelector('.apple-card-ambient-video');
+    if (video) video.style.opacity = '0';
+    if (img) {
+      img.style.opacity = '0.65';
+      img.src = images[nextIdx];
+      requestAnimationFrame(() => {
+        setTimeout(() => { img.style.opacity = '1'; }, 30);
+      });
+    }
+
+    const dots = container.querySelectorAll('.apple-cycle-dot');
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === nextIdx);
+    });
+
+    const badgeCur = container.querySelector('.cur-idx');
+    if (badgeCur) badgeCur.textContent = (nextIdx + 1);
+  };
+
+  window.initAppleCardThumbSwipers = function() {
+    const swiperContainers = document.querySelectorAll('[data-thumb-swiper="true"]:not([data-swiper-ready])');
+    swiperContainers.forEach((container, cardIndex) => {
+      container.setAttribute('data-swiper-ready', '1');
+
+      let startX = 0;
+      let startY = 0;
+      let isSwiping = false;
+
+      // Auto-slide loop for cards with multiple images
+      let imagesList = [];
       try {
-        images = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
-      } catch (e) { images = []; }
+        imagesList = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
+      } catch (e) { imagesList = []; }
 
-      if (!video || !images.length) return;
+      if (imagesList.length > 1) {
+        let isCardVisible = true;
+        let isCardPaused = false;
+        let pauseTimer = null;
 
-      let timer = null;
+        const requestCardPause = (duration = 6000) => {
+          isCardPaused = true;
+          if (pauseTimer) clearTimeout(pauseTimer);
+          pauseTimer = setTimeout(() => { isCardPaused = false; }, duration);
+        };
 
-      function setDot(idx) {
-        dots.forEach((d, i) => {
-          d.classList.toggle('active', i === idx);
+        // Desktop hover pause
+        container.addEventListener('mouseenter', () => { isCardPaused = true; });
+        container.addEventListener('mouseleave', () => { isCardPaused = false; });
+
+        // Touch gesture pause
+        container.addEventListener('touchstart', () => { requestCardPause(7000); }, { passive: true });
+
+        // Arrow button click pause
+        container.querySelectorAll('.apple-card-thumb-arrow').forEach(btn => {
+          btn.addEventListener('click', () => { requestCardPause(7000); });
         });
-      }
 
-      function showVideo() {
-        clearTimeout(timer);
-        setDot(0);
-        if (img) img.style.opacity = '0';
-        video.style.opacity = '1';
-        video.currentTime = 0;
-        const p = video.play();
-        if (p !== undefined) p.catch(() => {});
-      }
+        // Stagger intervals across cards (3.8s, 4.4s, 5.0s, 5.6s) so they transition smoothly
+        const autoIntervalTime = 3800 + ((cardIndex % 4) * 600);
+        const autoTimer = setInterval(() => {
+          if (!isCardVisible || isCardPaused || document.hidden) return;
+          window.slideAppleCard(container, 1);
+        }, autoIntervalTime);
 
-      function showImage(idx) {
-        clearTimeout(timer);
-        setDot(idx + 1);
-        video.style.opacity = '0';
-        if (img) {
-          img.src = images[idx];
-          img.style.opacity = '1';
+        container._appleAutoTimer = autoTimer;
+
+        // IntersectionObserver: only cycle cards that are visible in viewport
+        if ('IntersectionObserver' in window) {
+          const cardObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              isCardVisible = entry.isIntersecting;
+            });
+          }, { threshold: 0.1 });
+          cardObserver.observe(container);
         }
-
-        // Show each image for 3 seconds, then advance to next image or loop back to video
-        timer = setTimeout(() => {
-          if (idx + 1 < images.length) {
-            showImage(idx + 1);
-          } else {
-            showVideo();
-          }
-        }, 3000);
       }
 
-      // When video ends, smoothly transition to Image 1
-      video.addEventListener('ended', () => {
-        showImage(0);
+      // Touch thumb gestures (mobile)
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isSwiping = false;
+      }, { passive: true });
+
+      container.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+          isSwiping = true;
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchend', (e) => {
+        if (!isSwiping) return;
+        const endX = e.changedTouches[0].clientX;
+        const dx = endX - startX;
+
+        if (Math.abs(dx) > 30) {
+          window.slideAppleCard(container, dx < 0 ? 1 : -1);
+        }
+        isSwiping = false;
+      }, { passive: true });
+
+      // Mouse drag gesture (desktop)
+      container.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('.apple-card-thumb-arrow') || e.target.closest('.apple-fav-btn')) return;
+        const mStartX = e.clientX;
+        let didMove = false;
+
+        const onMouseMove = (me) => {
+          if (Math.abs(me.clientX - mStartX) > 12) {
+            didMove = true;
+          }
+        };
+
+        const onMouseUp = (ue) => {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+          if (didMove) {
+            const mDx = ue.clientX - mStartX;
+            if (Math.abs(mDx) > 30) {
+              window.slideAppleCard(container, mDx < 0 ? 1 : -1);
+            }
+          }
+        };
+
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
       });
     });
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', window.initAppleCardCyclers);
+    document.addEventListener('DOMContentLoaded', window.initAppleCardThumbSwipers);
   } else {
-    window.initAppleCardCyclers();
+    window.initAppleCardThumbSwipers();
   }
 } else {
-  window.initAppleCardCyclers();
+  window.initAppleCardThumbSwipers();
 }
 </script>

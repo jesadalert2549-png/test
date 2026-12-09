@@ -28,7 +28,8 @@ $allowedKeys = [
   'payment_qr_primary',
 ];
 $isQrKey = str_starts_with($assetKey, 'payment_qr_');
-if (!in_array($assetKey, $allowedKeys, true) && !$isQrKey) {
+$isCatKey = str_starts_with($assetKey, 'category_');
+if (!in_array($assetKey, $allowedKeys, true) && !$isQrKey && !$isCatKey) {
   Response::fail('รหัสสื่อนี้ไม่ได้รับอนุญาต', 422);
 }
 

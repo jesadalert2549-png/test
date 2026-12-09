@@ -29,13 +29,19 @@ $isFavorite = Auth::check() && (int)$l['user_id'] !== Auth::id()
 $attrs = json_decode((string)$l['attrs_json'], true) ?: [];
 $attrRows = $db->all("SELECT * FROM category_attributes WHERE category_id = ? ORDER BY sort_order", [$l['category_id']]);
 $rawImages = $db->all("SELECT file_path, image_url, thumb_url, is_cover, sort_order FROM listing_images WHERE listing_id = ? ORDER BY is_cover DESC, sort_order ASC, id ASC", [$id]);
+$resolveImgUrl = static function(string $path): string {
+  if ($path === '') return '';
+  if (preg_match('#^https?://#i', $path)) return $path;
+  return BASE_URL . '/' . ltrim(str_replace(BELUGA_ROOT . '/public', '', $path), '/');
+};
+
 $images = [];
 foreach ($rawImages as $img) {
   $imgSrc = !empty($img['image_url']) ? $img['image_url'] : ($img['file_path'] ?? '');
   $thumbSrc = !empty($img['thumb_url']) ? $img['thumb_url'] : $imgSrc;
   $images[] = [
-    'file_path' => $imgSrc,
-    'thumb_url' => $thumbSrc,
+    'file_path' => $resolveImgUrl($imgSrc),
+    'thumb_url' => $resolveImgUrl($thumbSrc),
     'is_cover' => $img['is_cover'],
     'sort_order' => $img['sort_order']
   ];
@@ -128,7 +134,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
             $iframeSrc .= $sep . 'autoplay=1&mute=1' . $loopParam . '&playsinline=1&controls=1&rel=0';
           }
 
-          $coverPoster = $images ? (BASE_URL . '/' . Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $images[0]['file_path']), '/'))) : '';
+          $coverPoster = $images ? Security::e($images[0]['file_path']) : '';
         ?>
           <div id="mediaViewerVideo" style="position:relative;width:100%;background:#000;display:block;">
             <div style="position:relative;padding-top:56.25%;width:100%;overflow:hidden;">
@@ -173,10 +179,22 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           </div>
         <?php endif; ?>
 
-        <!-- Image Main Hero Container -->
-        <div id="mediaViewerImage" style="position:relative;width:100%;max-height:680px;text-align:center;background:#05070d;display:<?= (!empty($l['video_embed_url']) || !empty($l['video_path'])) ? 'none' : 'block' ?>;">
+        <!-- Image Main Hero Container with Thumb Swiper -->
+        <div id="mediaViewerImage" style="position:relative;width:100%;max-height:680px;text-align:center;background:#05070d;display:<?= (!empty($l['video_embed_url']) || !empty($l['video_path'])) ? 'none' : 'block' ?>;touch-action:pan-y;">
           <?php if ($images): ?>
-            <img id="mainDisplayImage" src="<?= BASE_URL ?>/<?= Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $images[0]['file_path']), '/')) ?>" alt="<?= Security::e($l['title']) ?>" style="width:100%;max-height:680px;object-fit:contain;background:#05070d;cursor:zoom-in;transition:opacity 0.25s ease;" onclick="openFullscreenLightbox(currentImageIndex)">
+            <img id="mainDisplayImage" src="<?= Security::e($images[0]['file_path']) ?>" alt="<?= Security::e($l['title']) ?>" style="width:100%;max-height:680px;object-fit:contain;background:#05070d;cursor:zoom-in;transition:opacity 0.25s ease;user-select:none;-webkit-user-drag:none;" onclick="openFullscreenLightbox(currentImageIndex)">
+            
+            <?php if (count($images) > 1): ?>
+              <button type="button" class="apple-hero-gallery-arrow prev" aria-label="รูปก่อนหน้า" onclick="event.stopPropagation(); navigateHeroGallery(-1);">‹</button>
+              <button type="button" class="apple-hero-gallery-arrow next" aria-label="รูปถัดไป" onclick="event.stopPropagation(); navigateHeroGallery(1);">›</button>
+              
+              <div class="apple-hero-gallery-dots">
+                <?php foreach ($images as $imIdx => $im): ?>
+                  <span class="hero-dot <?= $imIdx === 0 ? 'active' : '' ?>" id="heroDot-<?= $imIdx ?>" onclick="event.stopPropagation(); selectMediaView('image', <?= $imIdx ?>, galleryImages[<?= $imIdx ?>]);"></span>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+
             <div style="position:absolute;bottom:12px;right:12px;display:flex;gap:8px;z-index:2;">
               <button type="button" class="btn btn-xs" onclick="openFullscreenLightbox(currentImageIndex)" style="background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:4px 12px;font-size:11px;cursor:pointer;">
                 🔍 ดูรูปขนาดเต็ม (<span id="activeImgNum">1</span>/<?= count($images) ?>)
@@ -206,11 +224,9 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           <?php endif; ?>
 
           <!-- Image Thumbnails -->
-          <?php foreach ($images as $idx => $im): 
-            $cleanPath = ltrim(str_replace(BELUGA_ROOT . '/public', '', $im['file_path']), '/');
-          ?>
-            <div onclick="selectMediaView('image', <?= $idx ?>, '<?= BASE_URL ?>/<?= Security::e($cleanPath) ?>')" id="thumb-img-<?= $idx ?>" class="thumb-item <?= (!empty($l['video_embed_url']) || !empty($l['video_path'])) ? '' : ($idx === 0 ? 'active' : '') ?>" style="flex-shrink:0;width:96px;height:68px;border-radius:var(--r-md);overflow:hidden;border:2px solid <?= ((empty($l['video_embed_url']) && empty($l['video_path'])) && $idx === 0) ? 'var(--c-primary)' : 'rgba(0,0,0,0.1)' ?>;cursor:pointer;position:relative;background:#000;transition:all 0.2s ease;">
-              <img src="<?= BASE_URL ?>/<?= Security::e($cleanPath) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
+          <?php foreach ($images as $idx => $im): ?>
+            <div onclick="selectMediaView('image', <?= $idx ?>, '<?= Security::e($im['file_path']) ?>')" id="thumb-img-<?= $idx ?>" class="thumb-item <?= (!empty($l['video_embed_url']) || !empty($l['video_path'])) ? '' : ($idx === 0 ? 'active' : '') ?>" style="flex-shrink:0;width:96px;height:68px;border-radius:var(--r-md);overflow:hidden;border:2px solid <?= ((empty($l['video_embed_url']) && empty($l['video_path'])) && $idx === 0) ? 'var(--c-primary)' : 'rgba(0,0,0,0.1)' ?>;cursor:pointer;position:relative;background:#000;transition:all 0.2s ease;">
+              <img src="<?= Security::e($im['thumb_url']) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
               <?php if (!empty($im['is_cover'])): ?>
                 <span style="position:absolute;bottom:3px;left:3px;background:rgba(0,113,227,0.85);backdrop-filter:blur(4px);color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:3px;">ปก</span>
               <?php endif; ?>
@@ -228,8 +244,8 @@ include BELUGA_ROOT . '/views/layouts/head.php';
         <h1 style="font-size:var(--fs-2xl);font-weight:800;margin-bottom:var(--sp-2);line-height:1.3;">
           <?= Security::e($l['title']) ?>
         </h1>
-        <div class="price" style="font-size:var(--fs-3xl);font-weight:800;color:var(--c-primary);margin-bottom:var(--sp-2);">
-          ฿<?= number_format((float)$l['price'], 0) ?>
+        <div class="apple-hero-price" style="margin-bottom:var(--sp-2);">
+          <span class="hero-price-currency">฿</span><span class="hero-price-val"><?= number_format((float)$l['price'], 0) ?></span>
         </div>
         <div class="row muted" style="font-size:var(--fs-xs);gap:var(--sp-4);">
           <span>📍 จังหวัด: <strong><?= Security::e($l['province'] ?: 'กรุงเทพมหานคร') ?></strong></span>
@@ -351,7 +367,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
               'id' => (int)$l['id'],
               'title' => $l['title'],
               'price' => (float)$l['price'],
-              'image' => !empty($images[0]['file_path']) ? BASE_URL . '/' . Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $images[0]['file_path']), '/')) : '',
+              'image' => !empty($images[0]['file_path']) ? Security::e($images[0]['file_path']) : '',
               'category' => $l['category'],
               'seller_name' => !empty($l['owner_name']) ? $l['owner_name'] : $l['first_name']
             ];
@@ -473,7 +489,7 @@ function book(listingId) {
 let currentImageIndex = 0;
 const galleryImages = [
   <?php foreach ($images as $im): ?>
-    "<?= BASE_URL ?>/<?= Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $im['file_path']), '/')) ?>",
+    "<?= Security::e($im['file_path']) ?>",
   <?php endforeach; ?>
 ];
 
@@ -554,8 +570,89 @@ function selectMediaView(type, idx = 0, url = '') {
     if (numLabel) numLabel.textContent = idx + 1;
     const thumbI = document.getElementById('thumb-img-' + idx);
     if (thumbI) thumbI.style.borderColor = 'var(--c-primary)';
+
+    // Update hero gallery dots
+    document.querySelectorAll('.apple-hero-gallery-dots .hero-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === idx);
+    });
   }
 }
+
+function navigateHeroGallery(delta) {
+  if (!galleryImages.length) return;
+  const newIdx = (currentImageIndex + delta + galleryImages.length) % galleryImages.length;
+  selectMediaView('image', newIdx, galleryImages[newIdx]);
+
+  const targetThumb = document.getElementById('thumb-img-' + newIdx);
+  if (targetThumb) {
+    targetThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+}
+
+// Thumb Swiper Gesture on Hero Media Viewer
+(function initHeroThumbSwiper() {
+  const viewer = document.getElementById('mediaViewerImage');
+  if (!viewer) return;
+
+  let startX = 0;
+  let startY = 0;
+  let isSwiping = false;
+
+  viewer.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isSwiping = false;
+  }, { passive: true });
+
+  viewer.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+      isSwiping = true;
+    }
+  }, { passive: true });
+
+  viewer.addEventListener('touchend', (e) => {
+    if (!isSwiping) return;
+    const endX = e.changedTouches[0].clientX;
+    const dx = endX - startX;
+
+    if (Math.abs(dx) > 30) {
+      navigateHeroGallery(dx < 0 ? 1 : -1);
+    }
+    isSwiping = false;
+  }, { passive: true });
+
+  // Mouse Drag on Desktop
+  viewer.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    const mStartX = e.clientX;
+    let didMove = false;
+
+    const onMouseMove = (me) => {
+      if (Math.abs(me.clientX - mStartX) > 15) {
+        didMove = true;
+      }
+    };
+
+    const onMouseUp = (ue) => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      if (didMove) {
+        const mDx = ue.clientX - mStartX;
+        if (Math.abs(mDx) > 30) {
+          navigateHeroGallery(mDx < 0 ? 1 : -1);
+        }
+      }
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  });
+})();
 
 document.addEventListener('DOMContentLoaded', () => {
   const vid = document.getElementById('heroAmbientVideo');

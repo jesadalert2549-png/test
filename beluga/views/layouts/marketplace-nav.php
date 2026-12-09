@@ -222,3 +222,64 @@ if (\Beluga\Core\Auth::check()) {
     <?php include BELUGA_ROOT . '/views/components/live-traffic-pill.php'; ?>
   </nav>
 </div>
+
+<script>
+(function() {
+  // Smart Auto-Hide Header on Scroll (Mobile & Desktop) - Keeps view clean & uncluttered
+  var lastScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  var isNavHidden = false;
+  var ticking = false;
+  var navWrapper = document.querySelector('.apple-nav-wrapper');
+  if (!navWrapper) return;
+
+  function handleNavScroll() {
+    var currentScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    
+    // Don't auto-hide if search dropdown, category dropdown, or auth modal is open
+    var authOverlay = document.getElementById('authModalOverlay');
+    var isAuthModalOpen = authOverlay && authOverlay.style.display && authOverlay.style.display !== 'none';
+    var isDropdownOpen = !!document.querySelector('.apple-search-dropdown-wrap.is-open, [data-dropdown-trigger][aria-expanded="true"]');
+    if (isAuthModalOpen || isDropdownOpen) {
+      if (isNavHidden) {
+        navWrapper.classList.remove('nav-hidden');
+        isNavHidden = false;
+      }
+      lastScrollY = currentScrollY;
+      ticking = false;
+      return;
+    }
+
+    var scrollDiff = currentScrollY - lastScrollY;
+
+    // At top of page: always restore nav fully
+    if (currentScrollY <= 30) {
+      if (isNavHidden) {
+        navWrapper.classList.remove('nav-hidden');
+        isNavHidden = false;
+      }
+    } else if (scrollDiff > 8 && currentScrollY > 90) {
+      // Scrolling down past threshold -> hide nav smoothly to give full screen view
+      if (!isNavHidden) {
+        navWrapper.classList.add('nav-hidden');
+        isNavHidden = true;
+      }
+    } else if (scrollDiff < -8) {
+      // Scrolling up -> instantly slide nav back down into view
+      if (isNavHidden) {
+        navWrapper.classList.remove('nav-hidden');
+        isNavHidden = false;
+      }
+    }
+
+    lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      window.requestAnimationFrame(handleNavScroll);
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+</script>

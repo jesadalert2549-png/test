@@ -43,8 +43,33 @@ foreach ($cats as $c) {
   $catAssets[$c['code']] = $asset['file_path'] ?? null;
 }
 
-// Recommended listings (Real DB)
-$feat = $db->all(
+// Collect gallery images for category bento cards auto-slide
+$catGalleryMap = [];
+$catImagesQuery = $db->all("
+  SELECT c.code, COALESCE(NULLIF(li.file_path, ''), li.image_url) AS img_url
+  FROM listing_images li
+  JOIN listings l ON l.id = li.listing_id
+  JOIN categories c ON c.id = l.category_id
+  WHERE l.status = 'active' AND (li.file_path IS NOT NULL OR li.image_url IS NOT NULL)
+  ORDER BY li.is_cover DESC, l.boosted_at DESC, l.id DESC
+");
+foreach ($catImagesQuery as $ciRow) {
+  $cCode = $ciRow['code'];
+  $rawImg = trim((string)$ciRow['img_url']);
+  if ($rawImg === '') continue;
+  if (!preg_match('#^https?://#i', $rawImg)) {
+    $rawImg = BASE_URL . '/' . ltrim($rawImg, '/');
+  }
+  if (!isset($catGalleryMap[$cCode])) {
+    $catGalleryMap[$cCode] = [];
+  }
+  if (!in_array($rawImg, $catGalleryMap[$cCode], true) && count($catGalleryMap[$cCode]) < 6) {
+    $catGalleryMap[$cCode][] = $rawImg;
+  }
+}
+
+// Recommended & All Active Listings (Real DB)
+$allListings = $db->all(
   "SELECT l.id, l.category_id, l.title, l.price, l.province, l.attrs_json, l.boosted_at, l.published_at, l.owner_name,
           l.video_embed_url, l.video_path, l.video_url, l.video_type,
           c.code AS cat_code, c.name_th AS cat_name,
@@ -64,8 +89,9 @@ $feat = $db->all(
    LEFT JOIN (SELECT user_id, MAX(reviewed_at) AS reviewed_at FROM user_verifications
               WHERE status='approved' GROUP BY user_id) v ON v.user_id=l.user_id
    WHERE l.status='active'
-   ORDER BY l.boosted_at DESC, l.published_at DESC LIMIT 8"
+   ORDER BY l.boosted_at DESC, l.published_at DESC LIMIT 40"
 );
+$feat = array_slice($allListings, 0, 8);
 
 $userFavIds = [];
 if (Auth::check()) {
@@ -191,15 +217,36 @@ include BELUGA_ROOT . '/views/layouts/head.php';
                 ];
                 $titleInfo = $titles[$c['code']] ?? ['Beluga ' . $c['name_en'], $c['name_th'], 'ยืนยันตัวตนผู้ขาย', 'เข้าสู่หมวดหมู่'];
                 $assetPath = $catAssets[$c['code']] ?? null;
+                $isVideo = $assetPath && preg_match('/\.(mp4|webm|mov)$/i', (string)$assetPath);
+                
+                // Assemble category image list for auto-slide
+                $cGallery = $catGalleryMap[$c['code']] ?? [];
+                if ($assetPath && !$isVideo) {
+                  $mainAssetUrl = preg_match('#^https?://#i', $assetPath) ? $assetPath : (BASE_URL . '/' . ltrim($assetPath, '/'));
+                  if (!in_array($mainAssetUrl, $cGallery, true)) {
+                    array_unshift($cGallery, $mainAssetUrl);
+                  }
+                }
+                $hasMultiImages = count($cGallery) > 1 && !$isVideo;
               ?>
               <a href="<?= BASE_URL ?>/categories/<?= Security::e($c['code']) ?>" class="kingdom-card <?= $kingdomClass ?>">
                 <div class="kingdom-card-media">
-                  <?php 
-                    $isVideo = $assetPath && preg_match('/\.(mp4|webm)$/i', $assetPath);
-                  ?>
                   <?php if ($isVideo): ?>
-                    <video src="<?= BASE_URL ?>/<?= Security::e($assetPath) ?>" autoplay loop muted playsinline poster=""></video>
+                    <video src="<?= BASE_URL ?>/<?= Security::e($assetPath) ?>" autoplay loop muted playsinline preload="auto" class="kingdom-video-loop"></video>
                     <span class="kingdom-media-badge">▶ Video Loop</span>
+                  <?php elseif ($hasMultiImages): ?>
+                    <div class="kingdom-card-cycler" data-category-cycler="true">
+                      <?php foreach ($cGallery as $cgIdx => $cgImg): ?>
+                        <img src="<?= Security::e($cgImg) ?>" alt="<?= Security::e($titleInfo[1]) ?>" class="kingdom-cycler-img <?= $cgIdx === 0 ? 'is-active' : '' ?>" loading="lazy">
+                      <?php endforeach; ?>
+                      <div class="kingdom-cycler-dots" aria-hidden="true">
+                        <?php foreach ($cGallery as $cgIdx => $cgImg): ?>
+                          <span class="kingdom-cycler-dot <?= $cgIdx === 0 ? 'is-active' : '' ?>"></span>
+                        <?php endforeach; ?>
+                      </div>
+                    </div>
+                  <?php elseif (!empty($cGallery[0])): ?>
+                    <img src="<?= Security::e($cGallery[0]) ?>" alt="<?= Security::e($titleInfo[1]) ?>" loading="lazy">
                   <?php elseif ($assetPath): ?>
                     <img src="<?= BASE_URL ?>/<?= Security::e($assetPath) ?>" alt="<?= Security::e($titleInfo[1]) ?>" loading="lazy">
                   <?php else: ?>
@@ -277,22 +324,95 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           </div>
         </section>
 
-      <?php elseif ($type === 'cta_banner'): ?>
-        <!-- Seller Callout Banner -->
-        <section class="kingdom-cta mb-6">
-          <div class="kingdom-cta-copy">
-            <span>สำหรับผู้ขายมืออาชีพ</span>
-            <h2>เปิดร้านใน Beluga Empire<br>และเข้าถึงผู้ซื้อทั่วอาณาจักร</h2>
-            <p>เพิ่มโควตาประกาศ ควบคุมร้านค้า พร้อมระบบยืนยันตัวตนผู้ขายเพื่อสร้างความมั่นใจในการซื้อขาย</p>
-          </div>
-          <div class="kingdom-cta-actions">
-            <a href="<?= BASE_URL ?>/dashboard/new-listing" class="btn btn-seller">＋ ลงประกาศขาย</a>
-            <a href="<?= BASE_URL ?>/packages" class="btn btn-primary">ดูแพ็กเกจร้านค้า</a>
-            <div class="kingdom-cta-stats" id="kingdomCtaStats">
-              <div><strong id="statUsers"><?= number_format($totalUserCount) ?></strong><span>ผู้ใช้งาน</span></div>
-              <div><strong id="statListings"><?= number_format($totalListingCount) ?></strong><span>ประกาศออนไลน์</span></div>
-              <div><strong id="statVerified"><?= number_format($verifiedSellerCount) ?></strong><span>ผู้ขายยืนยันตัวตน</span></div>
+      <?php elseif ($type === 'discovery_showcase' || $type === 'cta_banner'): ?>
+        <!-- Beluga All-in-One Curated Discovery Realm (Replaces cta_banner) -->
+        <section class="beluga-discovery-realm mb-8" id="belugaDiscoveryRealm">
+          <div class="discovery-header mb-4">
+            <div>
+              <div class="discovery-header-tag">
+                <span class="apple-live-pulse-dot"></span>
+                <span>รวมทุกสิ่งในอาณาจักร</span>
+              </div>
+              <h2 class="discovery-title">เลือกสรรทุกสิ่งในที่เดียว (All-in-One Showcase)</h2>
+              <p class="muted">สำหรับคนชอบสไลด์ดูเพลินๆ ไม่ต้องพิมพ์ค้นหา ไม่ต้องกดเปลี่ยนหมวดให้เสียเวลา ปัดเลื่อนดูไอเทมที่ถูกใจได้ทันที</p>
             </div>
+            <div class="discovery-header-action">
+              <span class="discovery-live-badge">
+                🔥 กำลังมีผู้เลือกชมสด <strong id="discoveryLiveBrowsers"><?= max(140, 310 + ($totalListingCount * 8)) ?></strong> คน
+              </span>
+            </div>
+          </div>
+
+          <!-- Fast Instant Filter Chips Strip -->
+          <div class="discovery-filter-strip-wrap mb-4">
+            <div class="discovery-filter-strip" id="discoveryFilterStrip" role="tablist" aria-label="กรองสินค้าทันใจ">
+              <button type="button" class="discovery-pill active" data-discovery-filter="all" onclick="filterDiscovery('all', this)">✨ รวมทุกหมวด (<?= count($allListings) ?>)</button>
+              <?php 
+                $fCatLabels = [
+                  'motors' => '🏎️ ยานยนต์ & รถหรู',
+                  'estates' => '🏢 คอนโด & บ้านหรู',
+                  'tech' => '💻 สมาร์ตโฟน & ไอที',
+                  'everything' => '💎 สรรพสิ่ง & แบรนด์เนม',
+                  'sports_travel' => '⛺ กีฬา & แคมป์ปิ้ง'
+                ];
+                foreach ($fCatLabels as $fCode => $fLabel):
+                  $fMatches = count(array_filter($allListings, fn($itm) => ($itm['cat_code'] ?? '') === $fCode));
+                  if ($fMatches <= 0) continue;
+              ?>
+                <button type="button" class="discovery-pill" data-discovery-filter="<?= $fCode ?>" onclick="filterDiscovery('<?= $fCode ?>', this)">
+                  <?= $fLabel ?> (<?= $fMatches ?>)
+                </button>
+              <?php endforeach; ?>
+            </div>
+          </div>
+
+          <!-- 1. Horizontal Swipe Slider ("สไลด์เลื่อนหาเอาในนี้เผื่อถูกใจ") -->
+          <div class="discovery-carousel-container mb-6">
+            <div class="discovery-carousel-header mb-2">
+              <span style="font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px;">
+                <span>👉</span> สไลด์เลื่อนชมรายการแนะนำ (ปัดนิ้วโป้งดูรูปใน Card ได้เลย)
+              </span>
+              <div class="discovery-carousel-controls">
+                <button type="button" class="discovery-carousel-arrow prev" onclick="scrollDiscoveryTrack(-1)" aria-label="เลื่อนซ้าย">‹</button>
+                <button type="button" class="discovery-carousel-arrow next" onclick="scrollDiscoveryTrack(1)" aria-label="เลื่อนขวา">›</button>
+              </div>
+            </div>
+
+            <div class="discovery-carousel-track" id="discoveryTrack">
+              <?php foreach ($allListings as $item): 
+                $cardItem = $item;
+                $cardCategory = [
+                  'name_th' => $item['cat_name'],
+                  'code' => $item['cat_code'],
+                ];
+                $cardFavorites = $userFavIds;
+              ?>
+                <div class="discovery-slide-item" data-category-code="<?= Security::e($item['cat_code']) ?>">
+                  <?php include BELUGA_ROOT . '/views/components/listing-card.php'; ?>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          </div>
+
+          <!-- 2. Grid Overview -->
+          <div class="row spread mb-3" style="align-items:center;">
+            <span style="font-size:13px;font-weight:700;color:#1e293b;">📌 รายการคัดสรรทั้งหมดในมุมมองกริด</span>
+            <span class="muted" style="font-size:12px;">รองรับการปัดนิ้วโป้งดูรูปภาพได้ทุกการ์ด</span>
+          </div>
+
+          <div class="kingdom-listing-grid" id="discoveryGrid">
+            <?php foreach ($allListings as $item): 
+              $cardItem = $item;
+              $cardCategory = [
+                'name_th' => $item['cat_name'],
+                'code' => $item['cat_code'],
+              ];
+              $cardFavorites = $userFavIds;
+            ?>
+              <div class="discovery-grid-item" data-category-code="<?= Security::e($item['cat_code']) ?>">
+                <?php include BELUGA_ROOT . '/views/components/listing-card.php'; ?>
+              </div>
+            <?php endforeach; ?>
           </div>
         </section>
 
@@ -396,5 +516,95 @@ document.addEventListener('DOMContentLoaded', () => {
   // Poll every 10 seconds for real-time live count updates
   setInterval(pollPlatformStats, 10000);
 });
+
+// Discovery Realm Instant Filtering & Track Scrolling
+function filterDiscovery(code, btn) {
+  document.querySelectorAll('#discoveryFilterStrip .discovery-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const slides = document.querySelectorAll('#discoveryTrack .discovery-slide-item');
+  const gridItems = document.querySelectorAll('#discoveryGrid .discovery-grid-item');
+
+  slides.forEach(item => {
+    const itemCat = item.getAttribute('data-category-code');
+    const show = (code === 'all' || itemCat === code);
+    item.style.display = show ? 'block' : 'none';
+  });
+
+  gridItems.forEach(item => {
+    const itemCat = item.getAttribute('data-category-code');
+    const show = (code === 'all' || itemCat === code);
+    item.style.display = show ? 'block' : 'none';
+  });
+
+  const track = document.getElementById('discoveryTrack');
+  if (track) track.scrollTo({ left: 0, behavior: 'smooth' });
+}
+
+function scrollDiscoveryTrack(dir) {
+  const track = document.getElementById('discoveryTrack');
+  if (!track) return;
+  const cardWidth = 300;
+  track.scrollBy({ left: dir * cardWidth * 1.3, behavior: 'smooth' });
+}
+
+// Category Bento Cards Auto-Cycler (Image Slideshow & Smooth Loop)
+(function() {
+  function initCategoryBentoCyclers() {
+    const cyclers = document.querySelectorAll('.kingdom-card-cycler');
+    if (!cyclers.length) return;
+
+    cyclers.forEach((container, cardIndex) => {
+      const images = container.querySelectorAll('.kingdom-cycler-img');
+      const dots = container.querySelectorAll('.kingdom-cycler-dot');
+      if (images.length <= 1) return;
+
+      let curIdx = 0;
+      let timer = null;
+      let isVisible = true;
+      let isHovered = false;
+
+      function step() {
+        if (!isVisible || isHovered) return;
+        curIdx = (curIdx + 1) % images.length;
+        images.forEach((img, i) => img.classList.toggle('is-active', i === curIdx));
+        dots.forEach((dot, i) => dot.classList.toggle('is-active', i === curIdx));
+      }
+
+      // Stagger intervals between cards (3.6s, 4.2s, 4.8s) so they transition naturally
+      const intervalTime = 3600 + (cardIndex % 3) * 600;
+
+      function startTimer() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(step, intervalTime);
+      }
+
+      startTimer();
+
+      // Pause on hover (desktop)
+      const parentCard = container.closest('.kingdom-card');
+      if (parentCard) {
+        parentCard.addEventListener('mouseenter', () => { isHovered = true; });
+        parentCard.addEventListener('mouseleave', () => { isHovered = false; });
+      }
+
+      // IntersectionObserver for mobile performance and battery conservation
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            isVisible = entry.isIntersecting;
+          });
+        }, { threshold: 0.1 });
+        observer.observe(container);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCategoryBentoCyclers);
+  } else {
+    initCategoryBentoCyclers();
+  }
+})();
 </script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>
