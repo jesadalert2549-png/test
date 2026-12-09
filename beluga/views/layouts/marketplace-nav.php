@@ -188,6 +188,9 @@ if (\Beluga\Core\Auth::check()) {
         <span class="cart-count-badge" data-cart-count style="display:none;">0</span>
       </button>
       <?php if (\Beluga\Core\Auth::check()): ?>
+        <a class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shrink-0" href="<?= BASE_URL ?>/orders" aria-label="คำสั่งซื้อของฉัน" title="คำสั่งซื้อของฉัน">
+          📦
+        </a>
         <a class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shrink-0" href="<?= BASE_URL ?>/chat" aria-label="กล่องข้อความ" title="กล่องข้อความ">
           ✉
           <span class="inbox-count-badge" data-inbox-count style="display:none;">0</span>
@@ -216,5 +219,6 @@ if (\Beluga\Core\Auth::check()) {
       </a>
     <?php endforeach; ?>
     <a href="<?= BASE_URL ?>/compare" class="apple-category-item <?= $marketplaceRequestPath === '/compare' ? 'active' : '' ?>" <?= $marketplaceRequestPath === '/compare' ? 'aria-current="page"' : '' ?>>⚖ เปรียบเทียบประกาศ</a>
+    <?php include BELUGA_ROOT . '/views/components/live-traffic-pill.php'; ?>
   </nav>
 </div>

@@ -37,8 +37,8 @@ if ($envBase !== false && $envBase !== '') {
   $reqUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
   if (preg_match('#^(.*?/beluga/public)#', $reqUri, $matches)) {
     define('BASE_URL', rtrim($matches[1], '/'));
-  } elseif (str_contains($reqUri, '/test/beluga/public')) {
-    define('BASE_URL', '/test/beluga/public');
+  } elseif (preg_match('#^(/test)#', $reqUri, $matches)) {
+    define('BASE_URL', '/test');
   } else {
     // Production default when webroot is pointed directly to public/
     define('BASE_URL', '');

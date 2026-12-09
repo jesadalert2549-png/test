@@ -847,29 +847,41 @@
             </div>
 
             <form id="checkoutSubmitForm" onsubmit="BelugaCart.handleCheckoutSubmit(event, ${JSON.stringify(checkoutItems.map(i => i.id))}, ${totalAmount})">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                <div class="field">
+                  <label style="font-weight:700;font-size:12px;">👤 ชื่อ-นามสกุล ผู้รับ *</label>
+                  <input type="text" class="input" name="shipping_name" required placeholder="เช่น สมชาย ใจดี">
+                </div>
+                <div class="field">
+                  <label style="font-weight:700;font-size:12px;">📞 เบอร์โทรศัพท์ *</label>
+                  <input type="tel" class="input" name="shipping_phone" required placeholder="08x-xxx-xxxx">
+                </div>
+              </div>
+
               <div class="field" style="margin-bottom:12px;">
-                <label style="font-weight:700;font-size:13px;">📍 ที่อยู่สำหรับจัดส่งสินค้า *</label>
-                <textarea class="input" name="shipping_address" rows="2" required placeholder="กรอกชื่อผู้รับ เบอร์โทร และที่อยู่จัดส่งให้ครบถ้วน"></textarea>
+                <label style="font-weight:700;font-size:12px;">📍 ที่อยู่สำหรับจัดส่งสินค้า *</label>
+                <textarea class="input" name="shipping_address" rows="2" required placeholder="บ้านเลขที่, อาคาร, ถนน, แขวง/ตำบล, เขต/อำเภอ, จังหวัด, รหัสไปรษณีย์"></textarea>
               </div>
 
               <div class="field" style="margin-bottom:14px;">
-                <label style="font-weight:700;font-size:13px;">💳 ช่องทางชำระเงิน</label>
-                <div class="glass-soft" style="padding:14px;border-radius:12px;border:1px solid #10b981;background:rgba(16,185,129,0.05);display:flex;align-items:center;gap:12px;">
-                  <div style="font-size:28px;">📱</div>
+                <label style="font-weight:700;font-size:12px;">💳 ช่องทางชำระเงิน</label>
+                <div class="glass-soft" style="padding:12px 14px;border-radius:12px;border:1px solid #10b981;background:rgba(16,185,129,0.05);display:flex;align-items:center;gap:12px;">
+                  <div style="font-size:26px;">📱</div>
                   <div style="flex:1;">
-                    <strong style="color:#065f46;font-size:14px;">พร้อมเพย์ QR Code / โอนเงินผ่านธนาคาร</strong>
-                    <div class="muted" style="font-size:12px;margin-top:2px;">ตรวจสอบสลิปอัตโนมัติ 24 ชม. ผ่าน Slip Verification API</div>
+                    <strong style="color:#065f46;font-size:13px;">พร้อมเพย์ QR Code / โอนเงินผ่านบัญชีธนาคาร</strong>
+                    <div class="muted" style="font-size:11px;margin-top:2px;">คุ้มครองด้วย Beluga Escrow แพลตฟอร์มค้ำประกัน ปลอดภัย 100%</div>
                   </div>
+                  <input type="hidden" name="payment_method" value="qr_promptpay">
                 </div>
               </div>
 
               <div class="glass-soft" style="padding:10px 14px;border-radius:10px;font-size:11px;color:var(--c-muted);margin-bottom:16px;">
-                🛡️ <strong>คุ้มครองโดย Beluga:</strong> ยอดเงินจะเข้าสู่บัญชีกลางของแพลตฟอร์มอย่างปลอดภัย ผู้ขายจะได้รับเงินหลังจัดส่งของสำเร็จ
+                🛡️ <strong>คุ้มครองโดย Beluga Escrow:</strong> ยอดเงินจะเข้าสู่บัญชีกลางของแพลตฟอร์มอย่างปลอดภัย ผู้ขายจะได้รับเงินเมื่อคุณตรวจรับของเรียบร้อย
               </div>
 
               <div class="row" style="gap:8px;justify-content:flex-end;">
                 <button type="button" class="btn btn-ghost" onclick="BelugaPopup.close()">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary" id="btnConfirmPay" style="padding:10px 24px;font-weight:700;">✓ ยืนยันการสั่งซื้อ (฿${totalAmount.toLocaleString('th-TH')})</button>
+                <button type="submit" class="btn btn-primary" id="btnConfirmPay" style="padding:10px 24px;font-weight:700;">✓ สั่งซื้อ &amp; ไปยังหน้าชำระเงิน (฿${totalAmount.toLocaleString('th-TH')})</button>
               </div>
             </form>
           </div>
@@ -884,13 +896,19 @@
       btn.disabled = true;
       btn.textContent = 'กำลังบันทึกคำสั่งซื้อ...';
 
-      const address = form.elements.shipping_address.value.trim();
+      const shippingName = form.elements.shipping_name ? form.elements.shipping_name.value.trim() : '';
+      const shippingPhone = form.elements.shipping_phone ? form.elements.shipping_phone.value.trim() : '';
+      const address = form.elements.shipping_address ? form.elements.shipping_address.value.trim() : '';
+      const paymentMethod = form.elements.payment_method ? form.elements.payment_method.value.trim() : 'qr_promptpay';
 
       try {
         const firstId = listingIds[0];
         const res = await BelugaAPI.post('/orders/create', {
           listing_id: firstId,
-          shipping_address: address
+          shipping_name: shippingName,
+          shipping_phone: shippingPhone,
+          shipping_address: address,
+          payment_method: paymentMethod
         });
 
         // Remove bought items from cart
@@ -900,35 +918,23 @@
 
         const orderId = res.order_id;
         const orderNo = res.order_no;
+        const targetUrl = res.redirect_url || ((window.BELUGA_BASE || '') + '/orders/detail?order_no=' + encodeURIComponent(orderNo));
 
-        BelugaPopup.open({
-          title: '🎉 สั่งซื้อสำเร็จ! สแกนชำระเงิน',
-          size: 'popup',
-          content: `
-            <div style="text-align:center;padding:12px 6px;">
-              <div style="font-size:15px;font-weight:800;color:var(--c-ink);margin-bottom:2px;">คำสั่งซื้อ: ${orderNo}</div>
-              <div style="font-size:14px;font-weight:700;color:var(--c-primary);margin-bottom:12px;">ยอดชำระ: ฿${Number(totalAmount).toLocaleString('th-TH')}</div>
-              <p class="muted" style="font-size:12px;margin:0 0 16px;">กรุณาสแกน QR Code หรือโอนเงินเข้าบัญชีทางการของ Beluga</p>
-              
-              <div style="width:200px;height:200px;margin:0 auto 16px;background:#f8fafc;border:2px dashed #cbd5e1;border-radius:16px;display:grid;place-items:center;">
-                <div style="font-size:48px;">📲</div>
-                <div style="font-size:12px;font-weight:700;color:var(--c-primary);">PromptPay QR Code</div>
-              </div>
+        if (window.BelugaPopup) {
+          BelugaPopup.close();
+        }
+        if (window.BelugaToast) {
+          BelugaToast.success('🎉 สั่งซื้อสำเร็จ! กำลังนำไปยังหน้ารายละเอียดคำสั่งซื้อ...');
+        }
 
-              <div class="field mb-3" style="text-align:left;">
-                <label style="font-size:12px;font-weight:700;">📷 แนบสลิปโอนเงิน (ระบบตรวจจับอัตโนมัติ)</label>
-                <input type="file" class="input" accept="image/*" onchange="BelugaToast.success('กำลังส่งสลิปให้ Slip Verification API ตรวจสอบ...')">
-              </div>
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 400);
 
-              <div class="row" style="gap:8px;margin-top:12px;">
-                <button type="button" class="btn btn-primary" onclick="BelugaTracker.open({orderId: ${orderId}})" style="flex:1;">🗺️ ติดตามสถานะพัสดุ</button>
-                <button type="button" class="btn btn-ghost" onclick="BelugaPopup.close()" style="flex:1;">ปิดหน้าต่าง</button>
-              </div>
-            </div>
-          `
-        });
       } catch (err) {
-        BelugaToast.error(err.message || 'เกิดข้อผิดพลาดในการสั่งซื้อ');
+        if (window.BelugaToast) {
+          BelugaToast.error(err.message || 'เกิดข้อผิดพลาดในการสั่งซื้อ');
+        }
         btn.disabled = false;
         btn.textContent = '✓ ยืนยันการสั่งซื้อ';
       }

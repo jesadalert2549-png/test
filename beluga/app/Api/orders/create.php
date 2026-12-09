@@ -11,6 +11,8 @@ $listingId = (int)($payload['listing_id'] ?? 0);
 $shippingName = trim((string)($payload['shipping_name'] ?? ''));
 $shippingPhone = trim((string)($payload['shipping_phone'] ?? ''));
 $shippingAddress = trim((string)($payload['shipping_address'] ?? ''));
+$paymentMethod = trim((string)($payload['payment_method'] ?? 'qr_promptpay'));
+$orderNotes = trim((string)($payload['order_notes'] ?? ''));
 
 if (!$listingId) {
   Response::fail('ไม่พบรหัสสินค้าที่ต้องการสั่งซื้อ', 422);
@@ -46,17 +48,17 @@ $orderNo = 'ORD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
 $orderId = $db->transaction(function () use (
   $db, $orderNo, $listingId, $uid, $listing, $totalAmount,
   $commissionRate, $commissionAmount, $sellerNetAmount,
-  $shippingName, $shippingPhone, $shippingAddress
+  $shippingName, $shippingPhone, $shippingAddress, $paymentMethod, $orderNotes
 ): int {
   $id = $db->insert(
     "INSERT INTO orders 
       (order_no, listing_id, buyer_id, seller_id, total_amount, commission_rate, commission_amount, seller_net_amount,
-       shipping_name, shipping_phone, shipping_address, payment_status, fulfillment_status, payout_status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', 'pending', 'pending')",
+       shipping_name, shipping_phone, shipping_address, order_notes, payment_status, payment_method, fulfillment_status, payout_status, paid_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, 'pending', 'pending', NOW())",
     [
       $orderNo, $listingId, $uid, (int)$listing['user_id'], $totalAmount,
       $commissionRate, $commissionAmount, $sellerNetAmount,
-      $shippingName, $shippingPhone, $shippingAddress
+      $shippingName, $shippingPhone, $shippingAddress, $orderNotes, $paymentMethod
     ]
   );
 
@@ -97,5 +99,6 @@ Response::ok([
   'total_amount' => $totalAmount,
   'commission_amount' => $commissionAmount,
   'seller_net_amount' => $sellerNetAmount,
+  'redirect_url' => BASE_URL . '/orders/detail?order_no=' . urlencode($orderNo),
   'message' => 'สร้างคำสั่งซื้อและบันทึกการชำระเงินเรียบร้อยแล้ว'
 ]);

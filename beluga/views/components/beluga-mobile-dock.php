@@ -153,7 +153,7 @@ $dockCategories = $dockDb->all("SELECT id, code, name_th, icon FROM categories W
       </button>
 
       <!-- Card 3: คำสั่งซื้อ & พัสดุ -->
-      <a href="<?= BASE_URL ?>/dashboard?section=seller" class="action-card">
+      <a href="<?= BASE_URL ?>/orders" class="action-card">
         <div class="action-card-icon" style="background:rgba(37,99,235,0.12);color:#2563eb;border:1px solid rgba(37,99,235,0.25);">
           📦
         </div>

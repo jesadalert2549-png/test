@@ -92,10 +92,16 @@ foreach ($filterAttributes as $attribute) {
 
 $listings = $db->all(
   "SELECT l.*, u.first_name, u.last_name, u.avatar_path, u.email, v.user_id AS verified_seller_id,
-          li.image_url, li.thumb_url, li.file_path
+          li.image_url, li.thumb_url, li.file_path,
+          limg.all_gallery_images
    FROM listings l
    JOIN users u ON u.id = l.user_id
    LEFT JOIN listing_images li ON li.listing_id = l.id AND li.is_cover = 1
+   LEFT JOIN (
+     SELECT listing_id, GROUP_CONCAT(COALESCE(file_path, image_url, thumb_url) ORDER BY is_cover DESC, sort_order ASC, id ASC SEPARATOR '||') AS all_gallery_images
+     FROM listing_images
+     GROUP BY listing_id
+   ) limg ON limg.listing_id = l.id
    LEFT JOIN (SELECT user_id, MAX(reviewed_at) AS reviewed_at FROM user_verifications
               WHERE status='approved' GROUP BY user_id) v ON v.user_id=l.user_id
    WHERE " . implode(' AND ', $conds) . "
@@ -128,7 +134,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
 <?php include BELUGA_ROOT . '/views/layouts/marketplace-nav.php'; ?>
 
-<main class="marketplace-main" style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)">
+<main class="marketplace-main" style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)" data-current-cat-code="<?= Security::e($cat['code']) ?>" data-current-cat-id="<?= (int)$cat['id'] ?>">
   <!-- Category Header Hero -->
   <div class="glass panel squircle mb-6" style="padding:var(--sp-6);background:var(--c-surface-strong);">
     <div class="row spread" style="align-items:flex-start;flex-wrap:wrap;gap:var(--sp-4);">
@@ -137,7 +143,12 @@ include BELUGA_ROOT . '/views/layouts/head.php';
         <h1 style="font-size:var(--fs-2xl);font-weight:800;margin-bottom:var(--sp-1);"><?= Security::e($curInfo['title']) ?></h1>
         <p class="muted" style="margin:0;max-width:640px;line-height:1.6;"><?= Security::e($curInfo['desc']) ?></p>
       </div>
-      <div class="row" style="gap:var(--sp-2)">
+      <div class="row" style="gap:var(--sp-2);align-items:center;flex-wrap:wrap;">
+        <!-- Apple Real-Time Category Viewers Gimmick -->
+        <div class="apple-cat-live-pill" id="catLivePill" title="สถิติผู้เข้าชมสดในหมวดหมู่นี้">
+          <span class="apple-live-pulse-dot"></span>
+          <span>กำลังมี <strong id="catLiveShopperCount" class="apple-cat-live-num">...</strong> คนเลือกซื้อในหมวดนี้</span>
+        </div>
         <span class="badge info" style="padding:6px 14px;font-size:var(--fs-sm);">พร้อมขาย <?= number_format($activeListingCount) ?> รายการ</span>
         <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/compare">เปรียบเทียบประกาศ</a>
       </div>
@@ -237,4 +248,27 @@ include BELUGA_ROOT . '/views/layouts/head.php';
     </div>
   </div>
 </main>
+
+<script>
+// Synchronize Category Shopper Presence Gimmick
+if (window.BelugaTraffic && window.BelugaTraffic.onUpdate) {
+  window.BelugaTraffic.onUpdate(function(data) {
+    if (!data) return;
+    const catCode = '<?= Security::e($cat['code']) ?>';
+    const shopperCountEl = document.getElementById('catLiveShopperCount');
+    
+    let currentCat = null;
+    if (Array.isArray(data.categories)) {
+      currentCat = data.categories.find(c => c.code === catCode);
+    }
+    if (!currentCat && data.current_cat) {
+      currentCat = data.current_cat;
+    }
+
+    if (shopperCountEl && currentCat && currentCat.online) {
+      shopperCountEl.textContent = Number(currentCat.online).toLocaleString('th-TH');
+    }
+  });
+}
+</script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

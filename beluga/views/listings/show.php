@@ -71,7 +71,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 ?>
 <?php include BELUGA_ROOT . '/views/layouts/marketplace-nav.php'; ?>
 
-<main class="marketplace-main" style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)" data-current-listing-id="<?= (int)$l['id'] ?>" data-category-id="<?= (int)$l['category_id'] ?>">
+<main class="marketplace-main" style="max-width:1280px;margin:0 auto;padding:var(--sp-6) var(--sp-4)" data-current-listing-id="<?= (int)$l['id'] ?>" data-category-id="<?= (int)$l['category_id'] ?>" data-current-cat-code="<?= Security::e($catCode) ?>">
   <!-- Breadcrumb -->
   <div class="muted mb-4" style="font-size:var(--fs-xs);">
     <a href="<?= BASE_URL ?>/">หน้าแรก</a> / 
@@ -86,19 +86,89 @@ include BELUGA_ROOT . '/views/layouts/head.php';
       <div class="glass panel squircle mb-4" style="padding:0;overflow:hidden;background:#05070d;position:relative;box-shadow:var(--sh-2);">
         
         <!-- Video Hero Container (if listing has video) -->
-        <?php if (!empty($l['video_embed_url']) || !empty($l['video_path'])): ?>
+        <?php 
+        $hasVideo = (!empty($l['video_embed_url']) || !empty($l['video_path']) || !empty($l['video_url']));
+        if ($hasVideo): 
+          $rawVideo = !empty($l['video_path']) ? $l['video_path'] : (!empty($l['video_embed_url']) ? $l['video_embed_url'] : ($l['video_url'] ?? ''));
+          $vType = (string)($l['video_type'] ?? '');
+          $isExternal = in_array($vType, ['youtube', 'vimeo', 'tiktok'], true)
+            || str_contains($rawVideo, 'youtube.com')
+            || str_contains($rawVideo, 'youtu.be')
+            || str_contains($rawVideo, 'vimeo.com')
+            || str_contains($rawVideo, 'tiktok.com');
+
+          $videoSrc = '';
+          $iframeSrc = '';
+          if (!$isExternal) {
+            if (str_starts_with($rawVideo, 'http://') || str_starts_with($rawVideo, 'https://')) {
+              $videoSrc = $rawVideo;
+            } else {
+              $cleanRel = ltrim(str_replace(BELUGA_ROOT . '/public', '', $rawVideo), '/');
+              $videoSrc = BASE_URL . '/' . $cleanRel;
+            }
+          } else {
+            $iframeSrc = $rawVideo;
+            if (str_contains($iframeSrc, 'watch?v=')) {
+              preg_match('#[?&]v=([a-zA-Z0-9_-]+)#', $iframeSrc, $vm);
+              if (!empty($vm[1])) {
+                $iframeSrc = 'https://www.youtube.com/embed/' . $vm[1];
+              }
+            } elseif (str_contains($iframeSrc, 'youtu.be/')) {
+              preg_match('#youtu\.be/([a-zA-Z0-9_-]+)#', $iframeSrc, $vm);
+              if (!empty($vm[1])) {
+                $iframeSrc = 'https://www.youtube.com/embed/' . $vm[1];
+              }
+            }
+            $vId = '';
+            if (preg_match('#embed/([a-zA-Z0-9_-]+)#', $iframeSrc, $vm)) {
+              $vId = $vm[1];
+            }
+            $sep = str_contains($iframeSrc, '?') ? '&' : '?';
+            $loopParam = $vId !== '' ? "&loop=1&playlist={$vId}" : '&loop=1';
+            $iframeSrc .= $sep . 'autoplay=1&mute=1' . $loopParam . '&playsinline=1&controls=1&rel=0';
+          }
+
+          $coverPoster = $images ? (BASE_URL . '/' . Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $images[0]['file_path']), '/'))) : '';
+        ?>
           <div id="mediaViewerVideo" style="position:relative;width:100%;background:#000;display:block;">
-            <div style="position:relative;padding-top:56.25%;width:100%;">
-              <?php if (in_array($l['video_type'], ['youtube', 'vimeo', 'tiktok']) && !empty($l['video_embed_url'])): ?>
-                <iframe src="<?= Security::e($l['video_embed_url']) ?>" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-              <?php else: 
-                $videoSrc = !empty($l['video_path']) ? BASE_URL . '/' . Security::e(ltrim(str_replace(BELUGA_ROOT . '/public', '', $l['video_path']), '/')) : Security::e($l['video_embed_url']);
-              ?>
-                <video src="<?= $videoSrc ?>" controls style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>
+            <div style="position:relative;padding-top:56.25%;width:100%;overflow:hidden;">
+              <?php if ($isExternal && $iframeSrc !== ''): ?>
+                <iframe src="<?= Security::e($iframeSrc) ?>" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <?php else: ?>
+                <video id="heroAmbientVideo"
+                       src="<?= Security::e($videoSrc) ?>"
+                       <?= $coverPoster ? 'poster="' . $coverPoster . '"' : '' ?>
+                       autoplay loop muted playsinline preload="auto"
+                       style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;background:#000;display:block;">
+                </video>
+
+                <!-- Floating Ambient Quick Controls (Apple Glass Pill) -->
+                <div style="position:absolute;bottom:14px;right:14px;z-index:10;display:flex;gap:8px;align-items:center;">
+                  <!-- Sound Toggle -->
+                  <button type="button" id="btnToggleSound" onclick="toggleHeroSound()" style="background:rgba(0,0,0,0.65);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:all 0.15s ease;">
+                    <span id="soundIcon" style="font-size:13px;">🔇</span>
+                    <span id="soundLabel">เปิดเสียง</span>
+                  </button>
+
+                  <!-- Play/Pause Toggle -->
+                  <button type="button" id="btnTogglePlay" onclick="toggleHeroPlay()" style="width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.65);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:all 0.15s ease;" title="พัก / เล่น">
+                    <span id="playIcon">⏸️</span>
+                  </button>
+
+                  <!-- Fullscreen Button -->
+                  <button type="button" onclick="openHeroFullscreen()" style="width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.65);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:all 0.15s ease;" title="ขยายเต็มจอ">
+                    ⛶
+                  </button>
+                </div>
               <?php endif; ?>
             </div>
-            <div style="position:absolute;top:12px;left:12px;z-index:2;display:flex;gap:6px;">
-              <span class="badge" style="background:rgba(0,113,227,0.85);backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:11px;padding:4px 10px;border-radius:20px;">🎬 วิดีโอรีวิวสินค้า</span>
+
+            <!-- Top Left Live Badge -->
+            <div style="position:absolute;top:12px;left:12px;z-index:10;display:flex;gap:6px;align-items:center;">
+              <span class="badge" style="background:rgba(0,113,227,0.92);backdrop-filter:blur(10px);color:#fff;font-weight:700;font-size:11px;padding:5px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">
+                <span style="width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 1.8s infinite;display:inline-block;"></span>
+                🎬 วิดีโอรีวิวสินค้า (กำลังเล่นสด)
+              </span>
             </div>
           </div>
         <?php endif; ?>
@@ -165,6 +235,26 @@ include BELUGA_ROOT . '/views/layouts/head.php';
           <span>📍 จังหวัด: <strong><?= Security::e($l['province'] ?: 'กรุงเทพมหานคร') ?></strong></span>
           <span>👁️ เข้าชม: <strong class="num"><?= number_format((int)$l['view_count']) ?></strong> ครั้ง</span>
           <span>🕒 เผยแพร่: <?= Security::e(!empty($l['published_at']) ? substr((string)$l['published_at'], 0, 10) : substr((string)$l['created_at'], 0, 10)) ?></span>
+        </div>
+
+        <!-- Apple Live Viewing Activity Gimmick & Trust Card -->
+        <div class="apple-item-live-proof" id="itemLiveProofBar">
+          <div class="apple-live-badge-row">
+            <span class="apple-live-pulse-dot"></span>
+            <span class="apple-live-label">
+              กำลังมี <strong id="itemLiveViewerCount" class="apple-live-count"><?= max(6, 11 + ($l['id'] % 14)) ?></strong> คนกำลังดูสินค้านี้อยู่ขณะนี้
+            </span>
+            <span class="apple-live-chip-trending" id="itemLiveTrendingBadge">🔥 ได้รับความสนใจสูง</span>
+          </div>
+          <div class="apple-live-meta-row">
+            <span class="apple-live-meta-item">
+              💬 สอบถามแล้ว <strong id="itemLiveInquiriesCount"><?= max(1, 2 + ($l['id'] % 6)) ?></strong> ครั้งใน 24 ชม.
+            </span>
+            <span class="apple-live-dot-sep">·</span>
+            <span class="apple-live-meta-item">
+              🛡️ Beluga Escrow คุ้มครองความปลอดภัย 100%
+            </span>
+          </div>
         </div>
       </div>
 
@@ -319,9 +409,9 @@ include BELUGA_ROOT . '/views/layouts/head.php';
       </div>
 
       <!-- Safety Guideline -->
-      <div class="glass panel squircle" style="padding:var(--sp-4);font-size:12px;">
-        <strong style="display:block;margin-bottom:6px;font-size:13px;">ข้อควรปฏิบัติเพื่อความปลอดภัย:</strong>
-        <ul class="muted" style="margin:0;padding-left:18px;line-height:1.7;">
+      <div class="glass panel squircle" style="padding:var(--sp-4);font-size:12px;background:rgba(255,255,255,0.92);border:1px solid rgba(0,0,0,0.08);box-shadow:var(--sh-1);">
+        <strong style="display:block;margin-bottom:6px;font-size:13px;color:#0f172a;">ข้อควรปฏิบัติเพื่อความปลอดภัย:</strong>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;color:#334155;">
           <li>สั่งซื้อและชำระเงินผ่านระบบของ Beluga เพื่อความคุ้มครองสูงสุด</li>
           <li>นัดตรวจรับสินค้าในสถานที่ปลอดภัยหรือศูนย์บริการมาตรฐาน</li>
           <li>ตรวจสอบเลขอ้างอิงประกาศทุกครั้งก่อนทำธุรกรรม</li>
@@ -387,11 +477,54 @@ const galleryImages = [
   <?php endforeach; ?>
 ];
 
+function toggleHeroSound() {
+  const vid = document.getElementById('heroAmbientVideo');
+  if (!vid) return;
+  vid.muted = !vid.muted;
+  const icon = document.getElementById('soundIcon');
+  const label = document.getElementById('soundLabel');
+  if (vid.muted) {
+    if (icon) icon.textContent = '🔇';
+    if (label) label.textContent = 'เปิดเสียง';
+    if (window.BelugaToast) BelugaToast.info('ปิดเสียงวิดีโอแล้ว');
+  } else {
+    if (icon) icon.textContent = '🔊';
+    if (label) label.textContent = 'ปิดเสียง';
+    if (window.BelugaToast) BelugaToast.success('เปิดเสียงวิดีโอแล้ว');
+  }
+}
+
+function toggleHeroPlay() {
+  const vid = document.getElementById('heroAmbientVideo');
+  if (!vid) return;
+  const icon = document.getElementById('playIcon');
+  if (vid.paused) {
+    vid.play();
+    if (icon) icon.textContent = '⏸️';
+  } else {
+    vid.pause();
+    if (icon) icon.textContent = '▶️';
+  }
+}
+
+function openHeroFullscreen() {
+  const vid = document.getElementById('heroAmbientVideo');
+  if (!vid) return;
+  if (vid.requestFullscreen) {
+    vid.requestFullscreen();
+  } else if (vid.webkitRequestFullscreen) {
+    vid.webkitRequestFullscreen();
+  } else if (vid.msRequestFullscreen) {
+    vid.msRequestFullscreen();
+  }
+}
+
 function selectMediaView(type, idx = 0, url = '') {
   const vidEl = document.getElementById('mediaViewerVideo');
   const imgEl = document.getElementById('mediaViewerImage');
   const mainImg = document.getElementById('mainDisplayImage');
   const numLabel = document.getElementById('activeImgNum');
+  const vid = document.getElementById('heroAmbientVideo');
 
   // Reset borders on thumbnails
   document.querySelectorAll('#mediaThumbStrip > div').forEach(el => {
@@ -403,9 +536,15 @@ function selectMediaView(type, idx = 0, url = '') {
     if (imgEl) imgEl.style.display = 'none';
     const thumbV = document.getElementById('thumb-video');
     if (thumbV) thumbV.style.borderColor = '#0a63e8';
+    if (vid && vid.paused) {
+      vid.play().catch(() => {});
+    }
   } else {
     if (vidEl) vidEl.style.display = 'none';
     if (imgEl) imgEl.style.display = 'block';
+    if (vid && !vid.paused) {
+      vid.pause();
+    }
     if (mainImg) {
       mainImg.style.opacity = '0.4';
       mainImg.src = url;
@@ -417,6 +556,23 @@ function selectMediaView(type, idx = 0, url = '') {
     if (thumbI) thumbI.style.borderColor = 'var(--c-primary)';
   }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const vid = document.getElementById('heroAmbientVideo');
+  if (vid) {
+    vid.muted = true;
+    const p = vid.play();
+    if (p !== undefined) {
+      p.catch(() => {
+        const resumeOnFirstClick = () => {
+          vid.play().catch(() => {});
+          document.removeEventListener('click', resumeOnFirstClick);
+        };
+        document.addEventListener('click', resumeOnFirstClick, { once: true });
+      });
+    }
+  }
+});
 
 function openFullscreenLightbox(startIndex = 0) {
   if (!galleryImages.length) return;
@@ -473,6 +629,30 @@ function openFullscreenLightbox(startIndex = 0) {
     }
   };
   document.addEventListener('keydown', keyHandler);
+}
+
+// Synchronize Listing Live Presence Gimmick
+if (window.BelugaTraffic && window.BelugaTraffic.onUpdate) {
+  window.BelugaTraffic.onUpdate(function(data) {
+    if (!data) return;
+    const countEl = document.getElementById('itemLiveViewerCount');
+    const inqEl = document.getElementById('itemLiveInquiriesCount');
+    const trendingEl = document.getElementById('itemLiveTrendingBadge');
+    
+    if (data.listing_activity) {
+      if (countEl && data.listing_activity.online) {
+        countEl.textContent = Number(data.listing_activity.online).toLocaleString('th-TH');
+      }
+      if (inqEl && data.listing_activity.inquiries_today) {
+        inqEl.textContent = Number(data.listing_activity.inquiries_today).toLocaleString('th-TH');
+      }
+      if (trendingEl) {
+        trendingEl.style.display = data.listing_activity.is_high_interest ? 'inline-flex' : 'none';
+      }
+    } else if (data.listing_online && countEl) {
+      countEl.textContent = Number(data.listing_online).toLocaleString('th-TH');
+    }
+  });
 }
 </script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

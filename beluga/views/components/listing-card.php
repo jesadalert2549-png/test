@@ -66,10 +66,44 @@ if ($rawImg) {
 
 // Media Video Resolution
 $videoSrc = '';
-if (!empty($cardItem['video_url'])) {
-  $rawVid = (string)$cardItem['video_url'];
-  $videoSrc = preg_match('#^https?://#i', $rawVid) ? $rawVid : BASE_URL . '/' . ltrim($rawVid, '/');
+$rawVid = !empty($cardItem['video_path']) ? $cardItem['video_path'] : (!empty($cardItem['video_embed_url']) ? $cardItem['video_embed_url'] : ($cardItem['video_url'] ?? ''));
+if ($rawVid) {
+  $rawVidStr = (string)$rawVid;
+  if (!str_contains($rawVidStr, 'youtube.com') && !str_contains($rawVidStr, 'youtu.be') && !str_contains($rawVidStr, 'vimeo.com') && !str_contains($rawVidStr, 'tiktok.com')) {
+    if (preg_match('#^https?://#i', $rawVidStr)) {
+      $videoSrc = $rawVidStr;
+    } elseif (str_contains($rawVidStr, 'uploads/')) {
+      $videoSrc = BASE_URL . '/uploads/' . ltrim(substr($rawVidStr, strpos($rawVidStr, 'uploads/') + 8), '/');
+    } elseif (str_contains($rawVidStr, 'public/')) {
+      $videoSrc = BASE_URL . '/' . ltrim(substr($rawVidStr, strpos($rawVidStr, 'public/') + 7), '/');
+    } else {
+      $videoSrc = BASE_URL . '/' . ltrim($rawVidStr, '/');
+    }
+  }
 }
+
+// Collect all gallery images for this card (to loop with video)
+$cardGalleryImages = [];
+if (!empty($cardItem['all_gallery_images'])) {
+  $rawParts = explode('||', (string)$cardItem['all_gallery_images']);
+  foreach ($rawParts as $p) {
+    $pStr = trim($p);
+    if ($pStr === '') continue;
+    if (preg_match('#^https?://#i', $pStr)) {
+      $cardGalleryImages[] = $pStr;
+    } elseif (str_contains($pStr, 'uploads/')) {
+      $cardGalleryImages[] = BASE_URL . '/uploads/' . ltrim(substr($pStr, strpos($pStr, 'uploads/') + 8), '/');
+    } elseif (str_contains($pStr, 'public/')) {
+      $cardGalleryImages[] = BASE_URL . '/' . ltrim(substr($pStr, strpos($pStr, 'public/') + 7), '/');
+    } else {
+      $cardGalleryImages[] = BASE_URL . '/' . ltrim($pStr, '/');
+    }
+  }
+} elseif ($itemImgSrc) {
+  $cardGalleryImages[] = $itemImgSrc;
+}
+$cardGalleryImages = array_values(array_unique($cardGalleryImages));
+$hasCycler = ($videoSrc && count($cardGalleryImages) > 0);
 
 // Decode dynamic attributes
 $rawAttrs = $cardItem['attrs_json'] ?? [];
@@ -191,16 +225,33 @@ $sellerName = !empty($cardItem['owner_name'])
       : ($cardItem['seller_name'] ?? 'ผู้ขาย Beluga'));
 ?>
 <div 
-  class="apple-listing-card kingdom-listing-card group" 
+  class="apple-listing-card kingdom-listing-card group <?= $videoSrc ? 'has-promo-video' : '' ?>" 
   onclick="if(!event.target.closest('button, a, input, select, textarea, [data-compare-add]')) location='<?= BASE_URL ?>/listing/<?= $listingId ?>'" 
   data-category="<?= Security::e($catCode) ?>"
   data-listing-id="<?= $listingId ?>"
 >
-  <!-- Media Container with Aspect Ratio 4:3 -->
-  <div class="apple-card-media">
+  <!-- Media Container with Expanded Apple Frame -->
+  <div class="apple-card-media <?= $videoSrc ? 'is-video-media' : '' ?>"
+       <?= $hasCycler ? 'data-apple-cycler="true" data-gallery-images="' . Security::e(json_encode($cardGalleryImages, JSON_UNESCAPED_SLASHES)) . '"' : '' ?>>
     <?php if ($videoSrc): ?>
-      <video src="<?= Security::e($videoSrc) ?>" autoplay loop muted playsinline></video>
-      <span class="apple-badge-video">▶ วิดีโอ</span>
+      <video src="<?= Security::e($videoSrc) ?>" 
+             <?= $itemImgSrc ? 'poster="' . Security::e($itemImgSrc) . '"' : '' ?>
+             autoplay <?= $hasCycler ? '' : 'loop' ?> muted playsinline preload="auto"
+             class="apple-card-ambient-video">
+      </video>
+      <?php if ($hasCycler): ?>
+        <img src="<?= Security::e($cardGalleryImages[0]) ?>" 
+             alt="<?= Security::e($cardItem['title']) ?>" 
+             class="apple-card-cycler-img" 
+             loading="lazy">
+        <!-- Apple Micro Progress Dots -->
+        <div class="apple-card-cycle-dots">
+          <span class="apple-cycle-dot active" title="วิดีโอ"></span>
+          <?php for ($d = 0; $d < count($cardGalleryImages); $d++): ?>
+            <span class="apple-cycle-dot" title="รูปที่ <?= $d + 1 ?>"></span>
+          <?php endfor; ?>
+        </div>
+      <?php endif; ?>
     <?php elseif ($itemImgSrc): ?>
       <img src="<?= Security::e($itemImgSrc) ?>" alt="<?= Security::e($cardItem['title']) ?>" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\'apple-card-media-placeholder\'><?= $catIcon ?></div>';">
     <?php else: ?>
@@ -333,3 +384,72 @@ $sellerName = !empty($cardItem['owner_name'])
     </div>
   </div>
 </div>
+
+<script>
+if (!window.initAppleCardCyclers) {
+  window.initAppleCardCyclers = function() {
+    document.querySelectorAll('[data-apple-cycler="true"]:not([data-cycler-ready])').forEach(container => {
+      container.setAttribute('data-cycler-ready', '1');
+      const video = container.querySelector('.apple-card-ambient-video');
+      const img = container.querySelector('.apple-card-cycler-img');
+      const dots = container.querySelectorAll('.apple-cycle-dot');
+      let images = [];
+      try {
+        images = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
+      } catch (e) { images = []; }
+
+      if (!video || !images.length) return;
+
+      let timer = null;
+
+      function setDot(idx) {
+        dots.forEach((d, i) => {
+          d.classList.toggle('active', i === idx);
+        });
+      }
+
+      function showVideo() {
+        clearTimeout(timer);
+        setDot(0);
+        if (img) img.style.opacity = '0';
+        video.style.opacity = '1';
+        video.currentTime = 0;
+        const p = video.play();
+        if (p !== undefined) p.catch(() => {});
+      }
+
+      function showImage(idx) {
+        clearTimeout(timer);
+        setDot(idx + 1);
+        video.style.opacity = '0';
+        if (img) {
+          img.src = images[idx];
+          img.style.opacity = '1';
+        }
+
+        // Show each image for 3 seconds, then advance to next image or loop back to video
+        timer = setTimeout(() => {
+          if (idx + 1 < images.length) {
+            showImage(idx + 1);
+          } else {
+            showVideo();
+          }
+        }, 3000);
+      }
+
+      // When video ends, smoothly transition to Image 1
+      video.addEventListener('ended', () => {
+        showImage(0);
+      });
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.initAppleCardCyclers);
+  } else {
+    window.initAppleCardCyclers();
+  }
+} else {
+  window.initAppleCardCyclers();
+}
+</script>

@@ -45,6 +45,15 @@ if ($editingListing && !in_array($catId, array_map(static fn(array $category): i
 if (!in_array($catId, array_map(static fn(array $category): int => (int)$category['id'], $cats), true)) {
   $catId = (int)($cats[0]['id'] ?? 0);
 }
+$selectedCategoryObj = null;
+foreach ($cats as $c) {
+  if ((int)$c['id'] === $catId) {
+    $selectedCategoryObj = $c;
+    break;
+  }
+}
+$selectedCatName = $selectedCategoryObj['name_th'] ?? 'หมวดหมู่นี้';
+$selectedCatCode = $selectedCategoryObj['code'] ?? '';
 $attrs = $db->all("SELECT * FROM category_attributes WHERE category_id=? ORDER BY sort_order", [$catId]);
 
 // Check active package
@@ -132,6 +141,26 @@ include BELUGA_ROOT . '/views/layouts/head.php';
         <span class="badge success">พร้อมใช้งาน</span>
       </div>
     <?php endif; ?>
+
+    <!-- Apple Seller Market Demand Gimmick Widget -->
+    <div class="apple-seller-demand-widget" id="sellerDemandWidget">
+      <div class="apple-seller-demand-icon">📈</div>
+      <div class="apple-seller-demand-body">
+        <div class="apple-seller-demand-head">
+          <span class="apple-seller-demand-title">ตลาดกำลังมีความต้องการซื้อสูง (High Buyer Demand)</span>
+          <span class="apple-seller-demand-badge">Active Market</span>
+        </div>
+        <div class="apple-seller-demand-desc">
+          ขณะนี้มีผู้ซื้อกำลังค้นหาสินค้าในระบบกว่า <strong id="sellerDemandTotalBuyers" style="color:#047857;font-weight:800;">1,450+</strong> คนทั่วประเทศ สินค้าที่คุณกำลังจะลงขายมีโอกาสได้รับการมองเห็นทันทีเมื่อเผยแพร่
+        </div>
+        <div class="apple-seller-cat-demand" id="sellerSelectedCatDemand">
+          <span class="apple-live-pulse-dot"></span>
+          <span id="sellerCatDemandText">
+            หมวด <strong><?= Security::e($selectedCatName) ?></strong>: กำลังมีผู้เข้าชมสด <strong id="sellerCatOnlineCount">...</strong> คน · มีผู้ค้นหาเฉลี่ย <strong id="sellerCatDailyCount">...</strong> คน/วัน โอกาสปิดการขายรวดเร็วขึ้น!
+          </span>
+        </div>
+      </div>
+    </div>
 
     <!-- Listing Form -->
     <div class="glass panel squircle" style="padding:var(--sp-6);">
@@ -704,5 +733,48 @@ async function submitListing(e) {
     btn.textContent = editingListingId ? 'บันทึกการแก้ไข' : '+ ยืนยันส่งประกาศขาย';
   }
 }
+
+// Seller Market Demand Live Presence Poller
+(async function initSellerDemand() {
+  const catCode = '<?= Security::e($selectedCatCode) ?>';
+  const catId = <?= (int)$catId ?>;
+
+  async function loadDemand() {
+    try {
+      const res = await fetch('<?= BASE_URL ?>/api/system/live-traffic?cat_code=' + encodeURIComponent(catCode) + '&cat_id=' + catId);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok) return;
+
+      const totalEl = document.getElementById('sellerDemandTotalBuyers');
+      const catCountEl = document.getElementById('sellerCatOnlineCount');
+      const catDailyEl = document.getElementById('sellerCatDailyCount');
+
+      if (totalEl && data.total_online) {
+        totalEl.textContent = Number(data.total_online).toLocaleString('th-TH') + '+';
+      }
+
+      let currentCat = null;
+      if (Array.isArray(data.categories)) {
+        currentCat = data.categories.find(c => c.code === catCode || c.id === catId);
+      }
+      if (!currentCat && data.current_cat) {
+        currentCat = data.current_cat;
+      }
+
+      if (currentCat) {
+        if (catCountEl && currentCat.online) {
+          catCountEl.textContent = Number(currentCat.online).toLocaleString('th-TH');
+        }
+        if (catDailyEl && currentCat.daily_visitors) {
+          catDailyEl.textContent = Number(currentCat.daily_visitors).toLocaleString('th-TH');
+        }
+      }
+    } catch (e) {}
+  }
+
+  loadDemand();
+  setInterval(loadDemand, 8000);
+})();
 </script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

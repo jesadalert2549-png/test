@@ -513,11 +513,148 @@ body {
   position: relative !important;
   width: 100% !important;
   height: auto !important;
-  aspect-ratio: 4 / 3 !important;
-  min-height: 0 !important;
+  aspect-ratio: 16 / 12 !important;
+  min-height: 220px !important;
   overflow: hidden !important;
   background: #f5f5f7 !important;
   flex-shrink: 0 !important;
+  border-radius: 18px 18px 0 0 !important;
+}
+
+.has-promo-video {
+  border-color: rgba(0, 113, 227, 0.28) !important;
+}
+
+.has-promo-video:hover {
+  border-color: #0071e3 !important;
+  box-shadow: 0 20px 45px -8px rgba(0, 113, 227, 0.22) !important;
+}
+
+.has-promo-video .apple-card-media {
+  background: #000000 !important;
+  min-height: 235px !important;
+}
+
+.apple-card-ambient-video {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  opacity: 1;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  z-index: 1 !important;
+  display: block !important;
+  background: #000000 !important;
+}
+
+.apple-card-cycler-img {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  z-index: 2 !important;
+  display: block !important;
+}
+
+/* Apple Micro Progress Dots */
+.apple-card-cycle-dots {
+  position: absolute !important;
+  bottom: 8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 8px !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  pointer-events: none !important;
+}
+
+.apple-cycle-dot {
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.4) !important;
+  transition: all 0.25s ease !important;
+}
+
+.apple-cycle-dot.active {
+  width: 14px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8) !important;
+}
+
+.apple-listing-card:hover .apple-card-ambient-video,
+.apple-listing-card:hover .apple-card-cycler-img {
+  transform: scale(1.05) !important;
+}
+
+.apple-badge-video {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3.5px 9px !important;
+  border-radius: 9999px !important;
+  background: rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+  color: #ffffff !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+}
+
+.apple-live-dot {
+  width: 6.5px !important;
+  height: 6.5px !important;
+  border-radius: 50% !important;
+  background: #4ade80 !important;
+  box-shadow: 0 0 6px #4ade80 !important;
+  animation: pulse 1.8s infinite !important;
+  display: inline-block !important;
+}
+
+.apple-card-sound-btn {
+  position: absolute !important;
+  bottom: 10px !important;
+  right: 10px !important;
+  z-index: 4 !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35) !important;
+  outline: none !important;
+}
+
+.apple-card-sound-btn:hover {
+  background: rgba(0, 0, 0, 0.88) !important;
+  transform: scale(1.1) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
 }
 
 .apple-card-media img,
@@ -2160,4 +2297,191 @@ textarea.auth-input { height: auto; padding: 12px 14px; line-height: 1.5; }
 }
 .social-facebook:hover {
   box-shadow: 0 14px 30px rgba(24, 119, 242, 0.48), 0 2px 6px rgba(24, 119, 242, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+
+/* ===================================================================
+   BELUGA APPLE REAL-TIME LIVE PRESENCE & CREDIBILITY GIMMICKS
+   Subtle, authentic, non-intrusive micro-social proof indicators
+   =================================================================== */
+
+/* 1. Listing Detail Page Live Proof Bar */
+.apple-item-live-proof {
+  margin-top: 14px;
+  padding: 11px 16px;
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.apple-item-live-proof:hover {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.1);
+}
+
+.apple-live-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.apple-live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  animation: belugaPulseDot 2s infinite;
+  flex-shrink: 0;
+}
+
+.apple-live-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #065f46;
+}
+
+.apple-live-count {
+  font-weight: 800;
+  color: #047857;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", monospace;
+}
+
+.apple-live-chip-trending {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  animation: fadeIn 0.3s ease;
+}
+
+.apple-live-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #64748b;
+  flex-wrap: wrap;
+}
+
+.apple-live-meta-item strong {
+  color: #334155;
+}
+
+.apple-live-dot-sep {
+  color: #cbd5e1;
+  font-weight: bold;
+}
+
+/* 2. Category Page Live Shoppers Pill */
+.apple-cat-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #065f46;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+  transition: all 0.2s ease;
+}
+
+.apple-cat-live-pill:hover {
+  background: rgba(16, 185, 129, 0.14);
+  transform: translateY(-1px);
+}
+
+.apple-cat-live-num {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", monospace;
+  font-weight: 800;
+  color: #047857;
+}
+
+/* 3. Seller Demand Gimmick Widget (New Listing Screen) */
+.apple-seller-demand-widget {
+  background: linear-gradient(135deg, rgba(240, 253, 250, 0.95), rgba(240, 249, 255, 0.95));
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 4px 18px rgba(16, 185, 129, 0.08);
+}
+
+.apple-seller-demand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.apple-seller-demand-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.apple-seller-demand-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.apple-seller-demand-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.apple-seller-demand-badge {
+  background: #10b981;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.apple-seller-demand-desc {
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.apple-seller-cat-demand {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(16, 185, 129, 0.25);
+  font-size: 12px;
+  color: #065f46;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }

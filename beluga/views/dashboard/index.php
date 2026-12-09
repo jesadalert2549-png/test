@@ -51,6 +51,17 @@ $chats = $db->all(
   [$uid, $uid, $uid]
 );
 
+// Recent Buyer Orders
+$myRecentOrders = $db->all(
+  "SELECT o.*, l.title AS listing_title, li.thumb_url, li.file_path
+   FROM orders o
+   JOIN listings l ON l.id = o.listing_id
+   LEFT JOIN listing_images li ON li.listing_id = l.id AND li.is_cover = 1
+   WHERE o.buyer_id = ?
+   ORDER BY o.created_at DESC LIMIT 5",
+  [$uid]
+);
+
 $embedded = (string)($_GET['embed'] ?? '') === '1';
 $bodyClass = $embedded ? 'dashboard-embed' : '';
 $title = 'แดชบอร์ดผู้ใช้ — Beluga.com';
@@ -63,6 +74,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
   <div class="row spread" style="flex:1">
     <div style="margin-left:var(--sp-4);" class="row" style="gap:6px;">
       <a class="btn btn-sm btn-ghost active" href="<?= BASE_URL ?>/dashboard">แดชบอร์ดผู้ใช้</a>
+      <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/orders">📦 คำสั่งซื้อของฉัน</a>
       <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/dashboard/seller">แดชบอร์ดผู้ขาย &amp; ร้านค้า</a>
       <a class="btn btn-sm btn-ghost" href="<?= BASE_URL ?>/dashboard/inbox">
         กล่องข้อความ
@@ -116,6 +128,55 @@ include BELUGA_ROOT . '/views/layouts/head.php';
   <div class="bento-grid">
     <!-- Left Column: Upcoming Appointments & Seller Listings -->
     <div class="bento-col-8">
+      <!-- 0. My Recent Orders -->
+      <div class="glass panel squircle mb-4" style="padding:var(--sp-5);">
+        <div class="row spread mb-3">
+          <h3 style="font-size:var(--fs-md);font-weight:700;margin:0;">📦 คำสั่งซื้อล่าสุดของคุณ</h3>
+          <a href="<?= BASE_URL ?>/orders" class="muted" style="font-size:var(--fs-xs);">ดูทั้งหมด (<?= count($myRecentOrders) ?>) →</a>
+        </div>
+
+        <?php if ($myRecentOrders): ?>
+          <div style="overflow-x:auto;">
+            <table class="table">
+              <tr>
+                <th>เลขออเดอร์</th>
+                <th>สินค้า</th>
+                <th>ยอดชำระ</th>
+                <th>สถานะจัดส่ง</th>
+                <th></th>
+              </tr>
+              <?php foreach ($myRecentOrders as $ro): 
+                $rStatus = $ro['fulfillment_status'];
+                $rBadge = 'info';
+                $rText = 'รอจัดส่ง';
+                if ($rStatus === 'shipping') { $rBadge = 'info'; $rText = 'กำลังจัดส่ง'; }
+                elseif ($rStatus === 'delivered') { $rBadge = 'warning'; $rText = 'ถึงแล้ว (รอตรวจ)'; }
+                elseif ($rStatus === 'completed') { $rBadge = 'success'; $rText = 'ได้รับแล้ว'; }
+              ?>
+                <tr>
+                  <td><strong class="num">#<?= Security::e($ro['order_no']) ?></strong></td>
+                  <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    <?= Security::e($ro['listing_title']) ?>
+                  </td>
+                  <td class="num" style="font-weight:700;color:var(--c-primary);">฿<?= number_format((float)$ro['total_amount'], 2) ?></td>
+                  <td><span class="badge <?= $rBadge ?>"><?= $rText ?></span></td>
+                  <td>
+                    <a href="<?= BASE_URL ?>/orders/detail?order_no=<?= urlencode($ro['order_no']) ?>" class="btn btn-sm btn-ghost">
+                      ติดตาม →
+                    </a>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </table>
+          </div>
+        <?php else: ?>
+          <div style="text-align:center;padding:var(--sp-4);">
+            <p class="muted" style="font-size:var(--fs-xs);margin:0 0 8px;">ยังไม่มีคำสั่งซื้อสินค้าในขณะนี้</p>
+            <a href="<?= BASE_URL ?>/" class="btn btn-sm btn-ghost">เริ่มเลือกซื้อสินค้า</a>
+          </div>
+        <?php endif; ?>
+      </div>
+
       <!-- 1. Upcoming Appointments / Test Drives -->
       <div class="glass panel squircle mb-4" style="padding:var(--sp-5);">
         <div class="row spread mb-3">

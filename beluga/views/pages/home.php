@@ -46,14 +46,21 @@ foreach ($cats as $c) {
 // Recommended listings (Real DB)
 $feat = $db->all(
   "SELECT l.id, l.category_id, l.title, l.price, l.province, l.attrs_json, l.boosted_at, l.published_at, l.owner_name,
+          l.video_embed_url, l.video_path, l.video_url, l.video_type,
           c.code AS cat_code, c.name_th AS cat_name,
           li.file_path, li.image_url, li.thumb_url,
+          limg.all_gallery_images,
           u.first_name, u.last_name, u.avatar_path,
           v.user_id AS verified_seller_id
    FROM listings l
    JOIN categories c ON c.id=l.category_id
    JOIN users u ON u.id=l.user_id
    LEFT JOIN listing_images li ON li.listing_id=l.id AND li.is_cover=1
+   LEFT JOIN (
+     SELECT listing_id, GROUP_CONCAT(COALESCE(file_path, image_url, thumb_url) ORDER BY is_cover DESC, sort_order ASC, id ASC SEPARATOR '||') AS all_gallery_images
+     FROM listing_images
+     GROUP BY listing_id
+   ) limg ON limg.listing_id=l.id
    LEFT JOIN (SELECT user_id, MAX(reviewed_at) AS reviewed_at FROM user_verifications
               WHERE status='approved' GROUP BY user_id) v ON v.user_id=l.user_id
    WHERE l.status='active'

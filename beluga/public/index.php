@@ -38,6 +38,8 @@ try {
     '/compare'                 => ['compare/index.php', null],
     '/booking/new'             => ['bookings/new.php', 'user'],
     '/chat'                    => ['chat/index.php', 'user'],
+    '/orders'                  => ['orders/index.php', 'user'],
+    '/orders/detail'           => ['orders/detail.php', 'user'],
     '/dashboard'               => ['dashboard/shell.php', 'user'],
     '/dashboard/seller'        => ['dashboard/shell.php', 'user'],
     '/dashboard/new-listing'   => ['dashboard/shell.php', 'user'],
