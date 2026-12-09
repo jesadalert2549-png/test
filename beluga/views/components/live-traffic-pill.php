@@ -292,7 +292,7 @@ window.BelugaTraffic = (function() {
   let timer = null;
 
   async function fetchTraffic() {
-    if (isFetching) return;
+    if (document.hidden || isFetching) return;
     isFetching = true;
 
     // Detect context from current page
@@ -419,9 +419,9 @@ window.BelugaTraffic = (function() {
       }, { passive: true });
     }
 
-    // Start polling every 7 seconds
+    // Start polling smoothly (30s interval + pause when tab is inactive)
     fetchTraffic();
-    timer = setInterval(fetchTraffic, 7000);
+    timer = setInterval(fetchTraffic, 30000);
   }
 
   if (document.readyState === 'loading') {

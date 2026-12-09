@@ -29,6 +29,7 @@ let lastUnreadCount = null;
 const quickReplies = ['สินค้ายังอยู่ครับ', 'สะดวกนัดดูของวันไหนครับ', 'ขอรายละเอียดเพิ่มเติมได้ครับ'];
 function safeText(value) { return String(value || ''); }
 async function loadInbox() {
+  if (document.hidden) return;
   try {
     const result = await BelugaAPI.get('/inbox');
     inboxData = result.threads || [];
@@ -188,6 +189,9 @@ async function sendReply(text, image = null) {
   } catch (error) { BelugaToast.error(error.message || 'ส่งข้อความไม่สำเร็จ'); }
 }
 loadInbox();
-setInterval(loadInbox, 20000);
+setInterval(loadInbox, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) loadInbox();
+});
 </script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

@@ -239,6 +239,7 @@ async function submitProof(event) {
 }
 
 async function refreshPaymentStatus() {
+  if (document.hidden) return;
   try {
     const response = await BelugaAPI.get('/payments/status?payment_no=' + encodeURIComponent(paymentNumber));
     if (response.status === 'paid') {
@@ -254,6 +255,9 @@ async function refreshPaymentStatus() {
     console.error('Payment status refresh failed:', error);
   }
 }
-setInterval(refreshPaymentStatus, 5000);
+setInterval(refreshPaymentStatus, 8000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshPaymentStatus();
+});
 </script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

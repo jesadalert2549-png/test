@@ -29,6 +29,10 @@ if (is_file($envFile)) {
   }
 }
 
+// --- Environment Check ---
+$isLocal = in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
+  || (PHP_SAPI === 'cli' && getenv('APP_ENV') !== 'production');
+
 // Dynamic base URL detection or environment override
 $envBase = getenv('BASE_URL');
 if ($envBase !== false && $envBase !== '') {
@@ -37,7 +41,7 @@ if ($envBase !== false && $envBase !== '') {
   $reqUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
   if (preg_match('#^(.*?/beluga/public)#', $reqUri, $matches)) {
     define('BASE_URL', rtrim($matches[1], '/'));
-  } elseif (preg_match('#^(/test)#', $reqUri, $matches)) {
+  } elseif ($isLocal && preg_match('#^(/test)#', $reqUri, $matches)) {
     define('BASE_URL', '/test');
   } else {
     // Production default when webroot is pointed directly to public/
@@ -46,9 +50,6 @@ if ($envBase !== false && $envBase !== '') {
 }
 
 // --- Database Configuration (Reads from environment or .env with smart fallbacks) ---
-$isLocal = in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
-  || (PHP_SAPI === 'cli' && getenv('APP_ENV') !== 'production');
-
 if ($isLocal) {
   // Local development defaults (XAMPP)
   define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
@@ -57,12 +58,27 @@ if ($isLocal) {
   define('DB_USER', getenv('DB_USER') ?: 'root');
   define('DB_PASS', getenv('DB_PASS') !== false ? (string)getenv('DB_PASS') : '');
 } else {
-  // Hostinger Production defaults (Auto-configured with user credentials)
-  define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-  define('DB_PORT', getenv('DB_PORT') ?: '3306');
-  define('DB_NAME', getenv('DB_NAME') ?: 'u627869772_jesada');
-  define('DB_USER', getenv('DB_USER') ?: 'u627869772_jesada');
-  define('DB_PASS', getenv('DB_PASS') !== false ? (string)getenv('DB_PASS') : 'Jesada10032549');
+  // Hostinger Production defaults (Ignore accidental local XAMPP .env values like user=root or port=3307)
+  $prodHost = getenv('DB_HOST');
+  $prodUser = getenv('DB_USER');
+  $prodPass = getenv('DB_PASS');
+  $prodName = getenv('DB_NAME');
+  $prodPort = getenv('DB_PORT');
+
+  // If environment has accidental local dev defaults, fallback to Hostinger credentials
+  if ($prodUser === 'root' || $prodHost === '127.0.0.1' || empty($prodUser)) {
+    $prodHost = 'localhost';
+    $prodPort = '3306';
+    $prodName = 'u627869772_jesada';
+    $prodUser = 'u627869772_jesada';
+    $prodPass = 'Jesada10032549';
+  }
+
+  define('DB_HOST', $prodHost ?: 'localhost');
+  define('DB_PORT', $prodPort ?: '3306');
+  define('DB_NAME', $prodName ?: 'u627869772_jesada');
+  define('DB_USER', $prodUser ?: 'u627869772_jesada');
+  define('DB_PASS', $prodPass !== false ? (string)$prodPass : 'Jesada10032549');
 }
 define('DB_CHARSET', getenv('DB_CHARSET') ?: 'utf8mb4');
 

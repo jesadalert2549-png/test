@@ -6,10 +6,6 @@ $db = Database::i();
 $settingsRows = $db->all("SELECT key_name, value_text FROM settings WHERE group_name='site'");
 $settings = array_column($settingsRows, 'value_text', 'key_name');
 
-$logoAsset = $db->one("SELECT file_path FROM site_assets WHERE asset_key='site_logo' AND is_active=1");
-$heroAsset = $db->one("SELECT file_path FROM site_assets WHERE asset_key='homepage_hero' AND is_active=1");
-$bannerAsset = $db->one("SELECT file_path FROM site_assets WHERE asset_key='homepage_banner' AND is_active=1");
-
 $siteName = !empty($settings['site_name']) ? $settings['site_name'] : 'Beluga.com';
 $tagline = !empty($settings['site_tagline']) ? $settings['site_tagline'] : 'ศูนย์รวมมหาตลาดครบวงจร อสังหาฯ ยานยนต์ ไอที และสรรพสิ่ง';
 
@@ -19,11 +15,22 @@ $announcementText = !empty($settings['announcement_text']) ? $settings['announce
 $announcementLink = !empty($settings['announcement_link']) ? $settings['announcement_link'] : '/packages';
 $announcementBg = !empty($settings['announcement_bg']) ? $settings['announcement_bg'] : 'linear-gradient(90deg, var(--c-primary) 0%, #00c6ff 100%)';
 
-// Active categories & real stats
-$cats = $db->all("SELECT * FROM categories WHERE is_enabled=1 ORDER BY sort_order");
+// Active categories and listing counts in one query.
+$cats = $db->all("
+  SELECT c.*, COALESCE(lc.active_listing_count, 0) AS active_listing_count
+  FROM categories c
+  LEFT JOIN (
+    SELECT category_id, COUNT(*) AS active_listing_count
+    FROM listings
+    WHERE status='active'
+    GROUP BY category_id
+  ) lc ON lc.category_id=c.id
+  WHERE c.is_enabled=1
+  ORDER BY c.sort_order
+");
 $catCounts = [];
 foreach ($cats as $c) {
-  $catCounts[$c['code']] = (int)$db->val("SELECT COUNT(*) FROM listings WHERE category_id=? AND status='active'", [$c['id']]);
+  $catCounts[$c['code']] = (int)$c['active_listing_count'];
 }
 
 $totalListingCount = (int)$db->val("SELECT COUNT(*) FROM listings WHERE status='active'");
@@ -38,33 +45,11 @@ foreach ($db->all(
 ) as $attribute) {
   $categoryAttributes[(int)$attribute['category_id']][] = $attribute['attr_label'];
 }
-foreach ($cats as $c) {
-  $asset = $db->one("SELECT file_path FROM site_assets WHERE asset_key=? AND is_active=1", ['category_' . $c['code']]);
-  $catAssets[$c['code']] = $asset['file_path'] ?? null;
-}
-
-// Collect gallery images for category bento cards auto-slide
-$catGalleryMap = [];
-$catImagesQuery = $db->all("
-  SELECT c.code, COALESCE(NULLIF(li.file_path, ''), li.image_url) AS img_url
-  FROM listing_images li
-  JOIN listings l ON l.id = li.listing_id
-  JOIN categories c ON c.id = l.category_id
-  WHERE l.status = 'active' AND (li.file_path IS NOT NULL OR li.image_url IS NOT NULL)
-  ORDER BY li.is_cover DESC, l.boosted_at DESC, l.id DESC
-");
-foreach ($catImagesQuery as $ciRow) {
-  $cCode = $ciRow['code'];
-  $rawImg = trim((string)$ciRow['img_url']);
-  if ($rawImg === '') continue;
-  if (!preg_match('#^https?://#i', $rawImg)) {
-    $rawImg = BASE_URL . '/' . ltrim($rawImg, '/');
-  }
-  if (!isset($catGalleryMap[$cCode])) {
-    $catGalleryMap[$cCode] = [];
-  }
-  if (!in_array($rawImg, $catGalleryMap[$cCode], true) && count($catGalleryMap[$cCode]) < 6) {
-    $catGalleryMap[$cCode][] = $rawImg;
+$catAssets = [];
+foreach ($db->all("SELECT asset_key, file_path FROM site_assets WHERE is_active=1") as $asset) {
+  $assetKey = (string)$asset['asset_key'];
+  if (str_starts_with($assetKey, 'category_')) {
+    $catAssets[substr($assetKey, strlen('category_'))] = $asset['file_path'];
   }
 }
 
@@ -74,23 +59,46 @@ $allListings = $db->all(
           l.video_embed_url, l.video_path, l.video_url, l.video_type,
           c.code AS cat_code, c.name_th AS cat_name,
           li.file_path, li.image_url, li.thumb_url,
-          limg.all_gallery_images,
+          (SELECT GROUP_CONCAT(
+             COALESCE(NULLIF(li_gallery.file_path, ''), NULLIF(li_gallery.image_url, ''), li_gallery.thumb_url)
+             ORDER BY li_gallery.is_cover DESC, li_gallery.sort_order ASC, li_gallery.id ASC
+             SEPARATOR '||'
+           )
+           FROM listing_images li_gallery
+           WHERE li_gallery.listing_id=l.id) AS all_gallery_images,
           u.first_name, u.last_name, u.avatar_path,
           v.user_id AS verified_seller_id
    FROM listings l
    JOIN categories c ON c.id=l.category_id
    JOIN users u ON u.id=l.user_id
    LEFT JOIN listing_images li ON li.listing_id=l.id AND li.is_cover=1
-   LEFT JOIN (
-     SELECT listing_id, GROUP_CONCAT(COALESCE(file_path, image_url, thumb_url) ORDER BY is_cover DESC, sort_order ASC, id ASC SEPARATOR '||') AS all_gallery_images
-     FROM listing_images
-     GROUP BY listing_id
-   ) limg ON limg.listing_id=l.id
    LEFT JOIN (SELECT user_id, MAX(reviewed_at) AS reviewed_at FROM user_verifications
               WHERE status='approved' GROUP BY user_id) v ON v.user_id=l.user_id
    WHERE l.status='active'
    ORDER BY l.boosted_at DESC, l.published_at DESC LIMIT 40"
 );
+
+// Build category sliders from the already-loaded listings instead of scanning every listing image.
+$catGalleryMap = [];
+foreach ($allListings as $listing) {
+  $categoryCode = (string)$listing['cat_code'];
+  if (!isset($catGalleryMap[$categoryCode])) {
+    $catGalleryMap[$categoryCode] = [];
+  }
+  if (count($catGalleryMap[$categoryCode]) >= 6) continue;
+  foreach (explode('||', (string)($listing['all_gallery_images'] ?? '')) as $rawImg) {
+    $rawImg = trim($rawImg);
+    if ($rawImg === '') continue;
+    if (!preg_match('#^https?://#i', $rawImg)) {
+      $rawImg = BASE_URL . '/' . ltrim($rawImg, '/');
+    }
+    if (!in_array($rawImg, $catGalleryMap[$categoryCode], true)) {
+      $catGalleryMap[$categoryCode][] = $rawImg;
+    }
+    if (count($catGalleryMap[$categoryCode]) >= 6) break;
+  }
+}
+
 $feat = array_slice($allListings, 0, 8);
 
 $userFavIds = [];
@@ -232,7 +240,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
               <a href="<?= BASE_URL ?>/categories/<?= Security::e($c['code']) ?>" class="kingdom-card <?= $kingdomClass ?>">
                 <div class="kingdom-card-media">
                   <?php if ($isVideo): ?>
-                    <video src="<?= BASE_URL ?>/<?= Security::e($assetPath) ?>" autoplay loop muted playsinline preload="auto" class="kingdom-video-loop"></video>
+                    <video src="<?= BASE_URL ?>/<?= Security::e($assetPath) ?>" autoplay loop muted playsinline preload="none" class="kingdom-video-loop"></video>
                     <span class="kingdom-media-badge">▶ Video Loop</span>
                   <?php elseif ($hasMultiImages): ?>
                     <div class="kingdom-card-cycler" data-category-cycler="true">
@@ -488,6 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function pollPlatformStats() {
+    if (document.hidden) return;
     try {
       const res = await fetch(BELUGA_BASE + '/api/homepage/stats');
       if (!res.ok) return;
@@ -513,8 +522,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (_) {}
   }
 
-  // Poll every 10 seconds for real-time live count updates
-  setInterval(pollPlatformStats, 10000);
+  // Poll platform stats smoothly (45s interval + pause on inactive tab)
+  setInterval(pollPlatformStats, 45000);
 });
 
 // Discovery Realm Instant Filtering & Track Scrolling

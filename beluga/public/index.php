@@ -101,6 +101,10 @@ try {
       if ($guard === 'staff' || (is_string($guard) && $guard !== 'user')) {
         Security::checkCsrf();
       }
+      // Release session file lock before rendering view so other requests and polling never get blocked
+      if (!in_array($route, ['/login', '/logout'], true)) {
+        Auth::releaseSessionLock();
+      }
       extract($m, EXTR_SKIP);
       require BELUGA_ROOT . '/views/' . $file;
       exit;

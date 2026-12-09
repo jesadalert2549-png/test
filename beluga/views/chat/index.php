@@ -240,6 +240,7 @@ include BELUGA_ROOT . '/views/layouts/head.php';
 const THREAD_ID = <?= (int)$threadId ?>;
 let lastMsgId = 0;
 let chatPollFailed = false;
+let isPollingChat = false;
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -252,6 +253,8 @@ function escapeHtml(str) {
 }
 
 async function pollMsgs() {
+  if (document.hidden || isPollingChat) return;
+  isPollingChat = true;
   try {
     const r = await BelugaAPI.get('/chat/messages?thread_id=' + THREAD_ID + '&after_id=' + lastMsgId);
     if (r.messages && r.messages.length > 0) {
@@ -381,6 +384,8 @@ async function pollMsgs() {
       status.style.color = 'var(--c-danger)';
     }
     chatPollFailed = true;
+  } finally {
+    isPollingChat = false;
   }
 }
 
@@ -443,7 +448,10 @@ document.getElementById('chatAttachmentInput').addEventListener('change', event 
 function startChatPolling() {
   if (typeof window.BelugaAPI !== 'undefined') {
     pollMsgs();
-    setInterval(pollMsgs, 3000);
+    setInterval(pollMsgs, 4000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) pollMsgs();
+    });
   } else {
     setTimeout(startChatPolling, 80);
   }

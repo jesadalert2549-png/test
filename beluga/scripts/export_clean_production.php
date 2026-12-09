@@ -55,6 +55,9 @@ $tables = [
   'notification_channels',
   'user_verifications',
   'omnichannel_messages',
+  'issue_reports',
+  'issue_comments',
+  'password_reset_requests',
   'audit_logs'
 ];
 

@@ -18,6 +18,9 @@
     RewriteRule ^ - [L]
 
     # Hostinger public_html root routing: Send all traffic to beluga/public/
+    RewriteCond %{REQUEST_URI} !^/beluga/public/
     RewriteRule ^$ beluga/public/ [L]
-    RewriteRule ^(.*)$ beluga/public/$1 [L]
+
+    RewriteCond %{REQUEST_URI} !^/beluga/public/
+    RewriteRule ^(.*)$ beluga/public/$1 [QSA,L]
 </IfModule>

@@ -17,6 +17,11 @@ $method = Request::method();
 $csrfExempt = ['/integrations/inbound', '/payments/webhook', '/system/cron-run'];
 if (!($method === 'POST' && in_array($api, $csrfExempt, true))) Security::checkCsrf();
 
+// Release session lock for GET/Read-only API requests so background polling NEVER blocks concurrent page views
+if ($method === 'GET') {
+  Auth::releaseSessionLock();
+}
+
 $routes = [
   'POST /auth/login'      => ['auth/login.php'],
   'POST /auth/social'     => ['auth/social.php'],

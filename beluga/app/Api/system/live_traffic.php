@@ -1,8 +1,41 @@
 <?php
 declare(strict_types=1);
-use Beluga\Core\{Database, Response};
+use Beluga\Core\{Database, Response, Auth};
 
-$db = Database::i();
+Auth::releaseSessionLock();
+
+$cacheFile = BELUGA_ROOT . '/storage/traffic_cache.json';
+$reqCatCode = trim((string)($_GET['cat_code'] ?? ''));
+$reqCatId = (int)($_GET['cat_id'] ?? 0);
+$reqListingId = (int)($_GET['listing_id'] ?? 0);
+
+// Fast micro-cache for base ticker/pill requests to completely eliminate MySQL connection flooding
+if ($reqCatCode === '' && $reqCatId === 0 && $reqListingId === 0 && is_file($cacheFile) && (time() - filemtime($cacheFile)) < 8) {
+  $cached = @file_get_contents($cacheFile);
+  if ($cached !== false) {
+    $cachedData = json_decode($cached, true);
+    if (is_array($cachedData) && !empty($cachedData['ok'])) {
+      Response::ok($cachedData);
+    }
+  }
+}
+
+try {
+  $db = Database::i();
+} catch (\Throwable $e) {
+  // If MySQL is temporarily unreachable or saturated, return resilient fallback data instead of 500 error
+  Response::ok([
+    'enabled' => true,
+    'mode' => 'simulated',
+    'total_online' => 1420 + (int)(sin(time() / 10.0) * 15),
+    'real_sessions' => 1,
+    'categories' => [],
+    'current_cat' => null,
+    'listing_online' => null,
+    'listing_activity' => null,
+    'time_str' => date('H:i:s'),
+  ]);
+}
 
 // Load site settings
 $settingsRows = $db->all("SELECT key_name, value_text FROM settings WHERE group_name='site' AND key_name LIKE 'traffic_%'");
@@ -98,9 +131,7 @@ foreach ($categories as $idx => $cat) {
 }
 
 // 4. Contextual Query Support (cat_code / cat_id / listing_id)
-$reqCatCode = trim((string)($_GET['cat_code'] ?? ''));
-$reqCatId = (int)($_GET['cat_id'] ?? 0);
-$reqListingId = (int)($_GET['listing_id'] ?? 0);
+// (Note: $reqCatCode, $reqCatId, $reqListingId already parsed above)
 
 $currentCatData = null;
 if ($reqCatCode !== '' || $reqCatId > 0) {
@@ -132,7 +163,7 @@ if ($reqListingId > 0) {
   ];
 }
 
-Response::ok([
+$responsePayload = [
   'enabled' => $enabled,
   'mode' => $mode,
   'total_online' => $totalOnline,
@@ -142,4 +173,10 @@ Response::ok([
   'listing_online' => $listingOnline,
   'listing_activity' => $listingActivity,
   'time_str' => date('H:i:s'),
-]);
+];
+
+if ($reqCatCode === '' && $reqCatId === 0 && $reqListingId === 0) {
+  @file_put_contents($cacheFile, json_encode(array_merge(['ok' => true], $responsePayload)));
+}
+
+Response::ok($responsePayload);

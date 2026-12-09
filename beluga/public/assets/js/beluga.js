@@ -952,6 +952,7 @@
     intervalTimer: null,
 
     async fetchUnread() {
+      if (document.hidden) return;
       if (!window.BELUGA_AUTH || !window.BELUGA_USER) {
         this.setCount(0);
         return;
@@ -993,9 +994,12 @@
         return;
       }
       this.fetchUnread();
-      // Poll every 15 seconds only for logged-in user
+      // Poll every 30 seconds only for logged-in user, and refresh immediately when tab becomes visible
       if (!this.intervalTimer) {
-        this.intervalTimer = setInterval(() => this.fetchUnread(), 15000);
+        this.intervalTimer = setInterval(() => this.fetchUnread(), 30000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) this.fetchUnread();
+        });
       }
     }
   };

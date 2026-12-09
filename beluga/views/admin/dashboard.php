@@ -939,6 +939,7 @@ async function saveTrafficSettings() {
 }
 
 async function updateAdminTrafficPreview() {
+  if (document.hidden) return;
   try {
     const res = await fetch('<?= BASE_URL ?>/api/system/live-traffic');
     if (!res.ok) return;
@@ -954,7 +955,7 @@ async function updateAdminTrafficPreview() {
 
 document.addEventListener('DOMContentLoaded', () => {
   updateAdminTrafficPreview();
-  setInterval(updateAdminTrafficPreview, 5000);
+  setInterval(updateAdminTrafficPreview, 30000);
 });
 </script>
 

@@ -41,6 +41,16 @@ final class Auth {
     $_SESSION['last_activity'] = $now;
   }
 
+  /**
+   * Release session lock so concurrent requests (page views, assets, ajax) are not blocked.
+   * Session data remains in memory for reading via $_SESSION.
+   */
+  public static function releaseSessionLock(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+      session_write_close();
+    }
+  }
+
   public static function login(string $email, string $password): array {
     $db = Database::i();
 

@@ -740,6 +740,7 @@ async function submitListing(e) {
   const catId = <?= (int)$catId ?>;
 
   async function loadDemand() {
+    if (document.hidden) return;
     try {
       const res = await fetch('<?= BASE_URL ?>/api/system/live-traffic?cat_code=' + encodeURIComponent(catCode) + '&cat_id=' + catId);
       if (!res.ok) return;
@@ -774,7 +775,7 @@ async function submitListing(e) {
   }
 
   loadDemand();
-  setInterval(loadDemand, 8000);
+  setInterval(loadDemand, 30000);
 })();
 </script>
 <?php include BELUGA_ROOT . '/views/layouts/footer.php'; ?>

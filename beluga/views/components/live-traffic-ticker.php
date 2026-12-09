@@ -208,7 +208,7 @@ $catIcons = [
   let isUpdating = false;
 
   async function fetchLiveTrafficData() {
-    if (isUpdating) return;
+    if (document.hidden || isUpdating) return;
     isUpdating = true;
     try {
       const res = await fetch('<?= BASE_URL ?>/api/system/live-traffic');
@@ -242,7 +242,7 @@ $catIcons = [
     }
   }
 
-  // Poll live count every 6.5 seconds smoothly without page reload
-  setInterval(fetchLiveTrafficData, 6500);
+  // Poll live count smoothly without overloading server (30s interval + pause on inactive tab)
+  setInterval(fetchLiveTrafficData, 30000);
 })();
 </script>
