@@ -103,6 +103,17 @@ if (!empty($cardItem['all_gallery_images'])) {
   $cardGalleryImages[] = $itemImgSrc;
 }
 $cardGalleryImages = array_values(array_unique($cardGalleryImages));
+
+// Unified Media List for Hybrid Loop (Video first, then gallery images)
+$cardMediaList = [];
+if ($videoSrc) {
+  $cardMediaList[] = ['type' => 'video', 'src' => $videoSrc];
+}
+foreach ($cardGalleryImages as $cImg) {
+  $cardMediaList[] = ['type' => 'image', 'src' => $cImg];
+}
+$totalMediaCount = count($cardMediaList);
+$hasMultiMedia = ($totalMediaCount > 1);
 $hasCycler = ($videoSrc && count($cardGalleryImages) > 0);
 
 // Decode dynamic attributes
@@ -231,8 +242,9 @@ $sellerName = !empty($cardItem['owner_name'])
   data-listing-id="<?= $listingId ?>"
 >
   <!-- Media Container with Expanded Apple Frame & Thumb Swiper -->
-  <div class="apple-card-media <?= $videoSrc ? 'is-video-media' : '' ?>"
-       data-thumb-swiper="<?= count($cardGalleryImages) > 1 ? 'true' : 'false' ?>"
+  <div class="apple-card-media <?= $videoSrc ? 'is-video-media has-promo-video' : '' ?>"
+       data-thumb-swiper="<?= $hasMultiMedia ? 'true' : 'false' ?>"
+       data-media-list="<?= Security::e(json_encode($cardMediaList, JSON_UNESCAPED_SLASHES)) ?>"
        data-gallery-images="<?= Security::e(json_encode($cardGalleryImages, JSON_UNESCAPED_SLASHES)) ?>"
        data-listing-url="<?= BASE_URL ?>/listing/<?= $listingId ?>"
        data-current-idx="0"
@@ -260,14 +272,14 @@ $sellerName = !empty($cardItem['owner_name'])
       </div>
     <?php endif; ?>
 
-    <!-- Apple Micro Thumb Progress Dots & Swipe Arrows (if multiple images) -->
-    <?php if (count($cardGalleryImages) > 1): ?>
+    <!-- Apple Micro Thumb Progress Dots & Swipe Arrows (if multiple media items) -->
+    <?php if ($hasMultiMedia): ?>
       <div class="apple-card-cycle-dots apple-card-thumb-dots" aria-hidden="true">
-        <?php foreach ($cardGalleryImages as $dIdx => $dImg): ?>
+        <?php for ($dIdx = 0; $dIdx < $totalMediaCount; $dIdx++): ?>
           <span class="apple-cycle-dot <?= $dIdx === 0 ? 'active' : '' ?>"></span>
-        <?php endforeach; ?>
+        <?php endfor; ?>
       </div>
-      <span class="apple-card-swipe-badge"><span class="cur-idx">1</span>/<?= count($cardGalleryImages) ?></span>
+      <span class="apple-card-swipe-badge"><span class="cur-idx">1</span>/<?= $totalMediaCount ?></span>
       
       <button type="button" class="apple-card-thumb-arrow prev" aria-label="รูปก่อนหน้า" onclick="event.preventDefault(); event.stopPropagation(); window.slideAppleCard(this, -1);">‹</button>
       <button type="button" class="apple-card-thumb-arrow next" aria-label="รูปถัดไป" onclick="event.preventDefault(); event.stopPropagation(); window.slideAppleCard(this, 1);">›</button>
@@ -404,37 +416,73 @@ $sellerName = !empty($cardItem['owner_name'])
 
 <script>
 if (!window.initAppleCardThumbSwipers) {
-  window.slideAppleCard = function(btnOrContainer, delta) {
+  window.slideAppleCard = function(btnOrContainer, delta, targetIdx = null) {
     const container = btnOrContainer.closest ? btnOrContainer.closest('.apple-card-media') : btnOrContainer;
     if (!container) return;
-    let images = [];
+
+    let mediaList = [];
     try {
-      images = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
-    } catch (e) { images = []; }
-    if (!images.length) return;
+      mediaList = JSON.parse(container.getAttribute('data-media-list') || '[]');
+    } catch (e) { mediaList = []; }
+
+    if (!mediaList.length) {
+      try {
+        const imgs = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
+        mediaList = imgs.map(src => ({ type: 'image', src }));
+      } catch (e) { mediaList = []; }
+    }
+    if (!mediaList.length) return;
 
     let curIdx = parseInt(container.getAttribute('data-current-idx') || '0', 10);
-    let nextIdx = (curIdx + delta + images.length) % images.length;
+    let nextIdx = targetIdx !== null ? targetIdx : ((curIdx + delta + mediaList.length) % mediaList.length);
     container.setAttribute('data-current-idx', nextIdx);
 
-    const img = container.querySelector('.apple-card-swiper-img') || container.querySelector('img');
+    const currentItem = mediaList[nextIdx];
     const video = container.querySelector('.apple-card-ambient-video');
-    if (video) video.style.opacity = '0';
-    if (img) {
-      img.style.opacity = '0.65';
-      img.src = images[nextIdx];
-      requestAnimationFrame(() => {
-        setTimeout(() => { img.style.opacity = '1'; }, 30);
-      });
+    const img = container.querySelector('.apple-card-cycler-img') || container.querySelector('.apple-card-swiper-img') || container.querySelector('img');
+
+    if (currentItem && currentItem.type === 'video') {
+      // 1. Smoothly switch to Video
+      if (img) {
+        img.style.opacity = '0';
+      }
+      if (video) {
+        video.style.opacity = '1';
+        video.currentTime = 0;
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
+        }
+      }
+    } else {
+      // 2. Smoothly switch to Image
+      if (video) {
+        video.style.opacity = '0';
+        video.pause();
+      }
+      if (img && currentItem) {
+        img.style.opacity = '0.4';
+        img.src = currentItem.src;
+        requestAnimationFrame(() => {
+          setTimeout(() => { img.style.opacity = '1'; }, 30);
+        });
+      }
     }
 
+    // Update Dots indicator
     const dots = container.querySelectorAll('.apple-cycle-dot');
     dots.forEach((d, i) => {
       d.classList.toggle('active', i === nextIdx);
     });
 
+    // Update Counter Badge (e.g. 1/2 -> 2/2)
     const badgeCur = container.querySelector('.cur-idx');
     if (badgeCur) badgeCur.textContent = (nextIdx + 1);
+
+    // If container has an active auto scheduler, trigger schedule for next step
+    if (typeof container._appleScheduleLoop === 'function') {
+      container._appleScheduleLoop();
+    }
   };
 
   window.initAppleCardThumbSwipers = function() {
@@ -446,53 +494,132 @@ if (!window.initAppleCardThumbSwipers) {
       let startY = 0;
       let isSwiping = false;
 
-      // Auto-slide loop for cards with multiple images
-      let imagesList = [];
+      let mediaList = [];
       try {
-        imagesList = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
-      } catch (e) { imagesList = []; }
+        mediaList = JSON.parse(container.getAttribute('data-media-list') || '[]');
+      } catch (e) { mediaList = []; }
 
-      if (imagesList.length > 1) {
+      if (!mediaList.length) {
+        try {
+          const imgs = JSON.parse(container.getAttribute('data-gallery-images') || '[]');
+          mediaList = imgs.map(src => ({ type: 'image', src }));
+        } catch (e) { mediaList = []; }
+      }
+
+      if (mediaList.length > 1) {
         let isCardVisible = true;
         let isCardPaused = false;
         let pauseTimer = null;
+        let loopTimer = null;
 
-        const requestCardPause = (duration = 6000) => {
+        const requestCardPause = (duration = 7000) => {
           isCardPaused = true;
           if (pauseTimer) clearTimeout(pauseTimer);
-          pauseTimer = setTimeout(() => { isCardPaused = false; }, duration);
+          if (loopTimer) clearTimeout(loopTimer);
+          pauseTimer = setTimeout(() => {
+            isCardPaused = false;
+            scheduleNextLoop();
+          }, duration);
         };
 
+        const scheduleNextLoop = () => {
+          if (loopTimer) clearTimeout(loopTimer);
+          if (!isCardVisible || isCardPaused || document.hidden) return;
+
+          const curIdx = parseInt(container.getAttribute('data-current-idx') || '0', 10);
+          const currentItem = mediaList[curIdx];
+
+          // Exactly as requested: Video 3s -> Photo 3s -> Video 3s -> Photo 3s ...
+          const waitTime = (currentItem && currentItem.type === 'video') ? 3000 : 3000;
+
+          loopTimer = setTimeout(() => {
+            if (!isCardVisible || isCardPaused || document.hidden) {
+              scheduleNextLoop();
+              return;
+            }
+            window.slideAppleCard(container, 1);
+          }, waitTime);
+        };
+
+        container._appleLoopTimer = loopTimer;
+        container._appleScheduleLoop = scheduleNextLoop;
+
+        // Video ended event listener (if video finishes before 3s or naturally reaches end)
+        const video = container.querySelector('.apple-card-ambient-video');
+        if (video) {
+          video.addEventListener('ended', () => {
+            const curIdx = parseInt(container.getAttribute('data-current-idx') || '0', 10);
+            if (mediaList[curIdx] && mediaList[curIdx].type === 'video') {
+              if (!isCardPaused && isCardVisible && !document.hidden) {
+                if (loopTimer) clearTimeout(loopTimer);
+                window.slideAppleCard(container, 1);
+              }
+            }
+          });
+        }
+
+        // Start initial auto-loop
+        scheduleNextLoop();
+
         // Desktop hover pause
-        container.addEventListener('mouseenter', () => { isCardPaused = true; });
-        container.addEventListener('mouseleave', () => { isCardPaused = false; });
+        container.addEventListener('mouseenter', () => {
+          isCardPaused = true;
+          if (loopTimer) clearTimeout(loopTimer);
+        });
+        container.addEventListener('mouseleave', () => {
+          isCardPaused = false;
+          scheduleNextLoop();
+        });
 
         // Touch gesture pause
-        container.addEventListener('touchstart', () => { requestCardPause(7000); }, { passive: true });
+        container.addEventListener('touchstart', () => {
+          requestCardPause(7000);
+        }, { passive: true });
 
         // Arrow button click pause
         container.querySelectorAll('.apple-card-thumb-arrow').forEach(btn => {
-          btn.addEventListener('click', () => { requestCardPause(7000); });
+          btn.addEventListener('click', () => {
+            requestCardPause(7000);
+          });
         });
 
-        // Stagger intervals across cards (3.8s, 4.4s, 5.0s, 5.6s) so they transition smoothly
-        const autoIntervalTime = 3800 + ((cardIndex % 4) * 600);
-        const autoTimer = setInterval(() => {
-          if (!isCardVisible || isCardPaused || document.hidden) return;
-          window.slideAppleCard(container, 1);
-        }, autoIntervalTime);
-
-        container._appleAutoTimer = autoTimer;
-
-        // IntersectionObserver: only cycle cards that are visible in viewport
+        // IntersectionObserver: only loop when in visible viewport (saves battery & CPU)
         if ('IntersectionObserver' in window) {
           const cardObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
               isCardVisible = entry.isIntersecting;
+              if (isCardVisible) {
+                const curIdx = parseInt(container.getAttribute('data-current-idx') || '0', 10);
+                if (mediaList[curIdx] && mediaList[curIdx].type === 'video') {
+                  const vid = container.querySelector('.apple-card-ambient-video');
+                  if (vid) vid.play().catch(() => {});
+                }
+                scheduleNextLoop();
+              } else {
+                if (loopTimer) clearTimeout(loopTimer);
+                const vid = container.querySelector('.apple-card-ambient-video');
+                if (vid) vid.pause();
+              }
             });
-          }, { threshold: 0.1 });
+          }, { threshold: 0.15 });
           cardObserver.observe(container);
         }
+
+        // Tab visibility change
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (loopTimer) clearTimeout(loopTimer);
+            const vid = container.querySelector('.apple-card-ambient-video');
+            if (vid) vid.pause();
+          } else if (isCardVisible && !isCardPaused) {
+            const curIdx = parseInt(container.getAttribute('data-current-idx') || '0', 10);
+            if (mediaList[curIdx] && mediaList[curIdx].type === 'video') {
+              const vid = container.querySelector('.apple-card-ambient-video');
+              if (vid) vid.play().catch(() => {});
+            }
+            scheduleNextLoop();
+          }
+        });
       }
 
       // Touch thumb gestures (mobile)
